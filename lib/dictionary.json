@@ -918,5 +918,205 @@
   "Retry": [
     "Réessayer",
     "Reintentar"
+  ],
+  "Verify": [
+    "Vérifier",
+    "Verificar"
+  ],
+  "At least 15 characters.": [
+    "Au moins 15 caractères.",
+    "Al menos 15 caracteres."
+  ],
+  "Service tracking": [
+    "Suivi du service",
+    "Seguimiento del servicio"
+  ],
+  "Sign out and sign in again to continue.": [
+    "Déconnectez-vous et reconnectez-vous pour continuer.",
+    "Cierra la sesión y vuelve a entrar para continuar."
+  ],
+  "Back to sign in": [
+    "Retour à la connexion",
+    "Volver al inicio de sesión"
+  ],
+  "Welcome back": [
+    "Bon retour",
+    "Te damos la bienvenida"
+  ],
+  "Sign in": [
+    "Se connecter",
+    "Iniciar sesión"
+  ],
+  "Username": [
+    "Nom d’utilisateur",
+    "Nombre de usuario"
+  ],
+  "Company sign-in": [
+    "Connexion d’entreprise",
+    "Acceso corporativo"
+  ],
+  "Enable two-step verification before joining the team.": [
+    "Activez la vérification en deux étapes avant de rejoindre l’équipe.",
+    "Activa la verificación en dos pasos antes de unirte al equipo."
+  ],
+  "Generate invitation": [
+    "Créer une invitation",
+    "Crear invitación"
+  ],
+  "Check the fields and try again.": [
+    "Vérifiez les champs et réessayez.",
+    "Verifica los campos e inténtalo de nuevo."
+  ],
+  "Sign out": [
+    "Se déconnecter",
+    "Cerrar sesión"
+  ],
+  "3–48 letters, numbers, dots, dashes or underscores.": [
+    "3 à 48 lettres, chiffres, points, tirets ou tirets bas.",
+    "De 3 a 48 letras, números, puntos, guiones o guiones bajos."
+  ],
+  "One account for your appointments, updates and team.": [
+    "Un seul compte pour vos rendez-vous, vos actualités et votre équipe.",
+    "Una cuenta para tus citas, tus novedades y tu equipo."
+  ],
+  "This code has expired, was used, or belongs to another account.": [
+    "Ce code est expiré, déjà utilisé ou associé à un autre compte.",
+    "El código caducó, ya se usó o pertenece a otra cuenta."
+  ],
+  "Join": [
+    "Rejoindre",
+    "Unirse"
+  ],
+  "Choose another username.": [
+    "Choisissez un autre nom d’utilisateur.",
+    "Elige otro nombre de usuario."
+  ],
+  "Enter another registered username.": [
+    "Entrez le nom d’un autre utilisateur inscrit.",
+    "Introduce el nombre de otro usuario registrado."
+  ],
+  "Invite a member": [
+    "Inviter un membre",
+    "Invitar a un miembro"
+  ],
+  "Password": [
+    "Mot de passe",
+    "Contraseña"
+  ],
+  "Know when your car is ready.": [
+    "Sachez quand votre voiture sera prête.",
+    "Entérate cuando tu coche esté listo."
+  ],
+  "See the latest pickup time directly from the garage.": [
+    "Consultez l’heure de retrait annoncée par le garage.",
+    "Consulta la última hora de recogida que indicó el taller."
+  ],
+  "Use invitation code": [
+    "Utiliser un code d’invitation",
+    "Usar código de invitación"
+  ],
+  "Two-step verification enabled": [
+    "Vérification en deux étapes activée",
+    "Verificación en dos pasos activada"
+  ],
+  "Check your username and password.": [
+    "Vérifiez votre nom d’utilisateur et votre mot de passe.",
+    "Verifica tu nombre de usuario y contraseña."
+  ],
+  "Already registered? Sign in": [
+    "Déjà inscrit ? Se connecter",
+    "¿Ya tienes cuenta? Inicia sesión"
+  ],
+  "Create your account": [
+    "Créez votre compte",
+    "Crea tu cuenta"
+  ],
+  "Authenticator code": [
+    "Code de l’application d’authentification",
+    "Código del autenticador"
+  ],
+  "Copy code": [
+    "Copier le code",
+    "Copiar código"
+  ],
+  "Back": [
+    "Retour",
+    "Volver"
+  ],
+  "Invitation code": [
+    "Code d’invitation",
+    "Código de invitación"
+  ],
+  "Display name": [
+    "Nom affiché",
+    "Nombre visible"
+  ],
+  "You already belong to this team.": [
+    "Vous faites déjà partie de cette équipe.",
+    "Ya perteneces al equipo."
+  ],
+  "Verify your sign-in": [
+    "Confirmez votre connexion",
+    "Verifica tu inicio de sesión"
+  ],
+  "Scan with your authenticator or enter this key. Keep it private.": [
+    "Scannez avec votre application ou entrez cette clé. Gardez-la secrète.",
+    "Escanea con tu autenticador o introduce esta clave. Mantenla en privado."
+  ],
+  "Enter a new code from your authenticator.": [
+    "Entrez un nouveau code depuis votre application.",
+    "Introduce un código nuevo desde el autenticador."
+  ],
+  "Test accounts only. Do not enter health information.": [
+    "Comptes de test seulement. Ne saisissez aucune donnée médicale.",
+    "Solo cuentas de prueba. No introduzcas información médica."
+  ],
+  "Access": [
+    "Accès",
+    "Acceso"
+  ],
+  "Team members must enable two-step verification first.": [
+    "Les membres doivent d’abord activer la vérification en deux étapes.",
+    "Los miembros deben activar la verificación en dos pasos primero."
+  ],
+  "Too many attempts. Try again later.": [
+    "Trop de tentatives. Réessayez plus tard.",
+    "Demasiados intentos. Inténtalo más tarde."
+  ],
+  "Enable two-step verification": [
+    "Activer la vérification en deux étapes",
+    "Activar verificación en dos pasos"
+  ],
+  "Share privately with the recipient. Expires in 24 hours.": [
+    "Envoyez ce code en privé. Il expire dans 24 heures.",
+    "Comparte el código en privado. Caduca en 24 horas."
+  ],
+  "Create account": [
+    "Créer un compte",
+    "Crear cuenta"
+  ],
+  "Use the six-digit code from your authenticator.": [
+    "Entrez les six chiffres de votre application d’authentification.",
+    "Usa los seis dígitos de tu autenticador."
+  ],
+  "Remove access for": [
+    "Retirer l’accès de",
+    "Quitar el acceso a"
+  ],
+  "Account & access": [
+    "Compte et accès",
+    "Cuenta y acceso"
+  ],
+  "Remove access": [
+    "Retirer l’accès",
+    "Quitar acceso"
+  ],
+  "This provider requires a personal invitation code.": [
+    "Ce prestataire exige un code d’invitation personnel.",
+    "Este proveedor requiere un código de invitación personal."
+  ],
+  "Unassigned": [
+    "Non attribué",
+    "Sin asignar"
   ]
 }

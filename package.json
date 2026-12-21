@@ -9,20 +9,32 @@
   "scripts": {
     "start": "node --import tsx server.ts",
     "test": "node --import tsx --test tests/*.test.ts",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "invite": "node --import tsx backend/admin.ts invite",
+    "migrate": "node --import tsx backend/admin.ts migrate"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.3.16",
+    "esbuild": "0.28.0",
+    "ioredis": "5.11.1",
+    "lucide-react": "1.31.0",
+    "openid-client": "6.9.1",
+    "otpauth": "9.6.0",
+    "pg": "8.23.1",
+    "qrcode": "1.5.4",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "lucide-react": "1.31.0",
-    "zod": "3.25.76",
     "tsx": "4.22.1",
-    "esbuild": "0.28.0"
+    "zod": "3.25.76"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
+    "@types/jsdom": "27.0.0",
     "@types/node": "22.19.19",
+    "@types/pg": "8.23.1",
+    "@types/qrcode": "1.5.6",
     "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3"
+    "@types/react-dom": "19.2.3",
+    "jsdom": "27.4.0",
+    "typescript": "5.9.3"
   }
 }

@@ -51,13 +51,20 @@ export type Row = {
   employee: number
   outcome: 'ok' | 'blocked'
 }
-export type World = State & { actor: Person; reminders: Reminder[]; log: Row[] }
+export type World = State & {
+  actor: Person
+  reminders: Reminder[]
+  log: Row[]
+  runtime?: { name: string; staff: Record<number, string> }
+}
 export type View = {
   revision: number
   actor: Person
   orders: Booking[]
   reminders: Reminder[]
   log: Row[]
+  staff?: Record<number, string>
+  customers?: Record<number, string>
   registered: number[]
   me: State['profiles'][number] | null
   busy: Record<string, number[]>
@@ -151,7 +158,11 @@ export const action = z.discriminatedUnion('op', [
   z.object({ op: z.literal('advance'), id: code }),
   z.object({ op: z.literal('eta'), id: code, at: time }),
   z.object({ op: z.literal('message'), id: code, note: z.number().int().min(0).max(3) }),
-  z.object({ op: z.literal('assign'), id: code, employee: member }),
+  z.object({
+    op: z.literal('assign'),
+    id: code,
+    employee: z.number().int().positive().max(2147483647),
+  }),
   z.object({ op: z.literal('preferences'), email: z.boolean(), sms: z.boolean() }),
   z.object({ op: z.literal('read') }),
   z.object({
@@ -226,7 +237,7 @@ function log(
   const a = w.actor,
     customer = a.role === 'customer'
   w.log.push({
-    by: ownerLabel(a),
+    by: w.runtime?.name ?? ownerLabel(a),
     role: a.role,
     office: o?.pid ?? (customer ? office : a.office),
     at,
@@ -266,6 +277,7 @@ export function apply(w: World, c: Action, now: number) {
   const a = w.actor,
     customer = a.role === 'customer',
     me = w.profiles.find((p) => p.key === a.who)!
+  if (w.runtime && (c.op === 'signup' || c.op === 'switch' || c.op === 'tick')) throw Error('forbidden')
   const isTime = (t: number) => t > now && t - now <= 90 * 86400000
   function checkSlot(slot: number, pid: string, ignore = '') {
     allow(isTime(slot) && hours.some((h) => instant(day(slot), h) === slot), 'time')
@@ -290,7 +302,7 @@ export function apply(w: World, c: Action, now: number) {
     return
   }
   if (c.op === 'connect') {
-    allow(customer)
+    allow(customer && (!w.runtime || !provider(c.pid).private))
     if (!me.links.includes(c.pid)) me.links.push(c.pid)
     log(w, c.op, now, undefined, '', c.pid)
     return
@@ -311,7 +323,7 @@ export function apply(w: World, c: Action, now: number) {
   if (c.op === 'remind') {
     allow(customer)
     allow(isTime(c.at), 'time')
-    const id = 'RM-' + ++w.seq
+    const id = 'RM-' + (w.runtime ? crypto.randomUUID().replaceAll('-', '').slice(0, 20) : ++w.seq)
     w.reminders.push({ id, who: a.who, at: c.at, type: c.type, created: now, channels: [] })
     log(w, c.op, now, undefined, id)
     return id
@@ -332,7 +344,7 @@ export function apply(w: World, c: Action, now: number) {
     const p = provider(c.pid)
     allow(customer && p.services[c.service] && me.links.includes(c.pid))
     checkSlot(c.slot, c.pid)
-    const id = 'NX-' + ++w.seq
+    const id = 'NX-' + (w.runtime ? crypto.randomUUID().replaceAll('-', '').slice(0, 20) : ++w.seq)
     const o: Booking = {
       id,
       pid: c.pid,
@@ -358,10 +370,11 @@ export function apply(w: World, c: Action, now: number) {
   }
   allow(!closed(o.stage), 'closed')
   if (c.op === 'assign') {
-    allow(a.role === 'manager' && roster(o.pid)[c.employee])
+    const target = w.runtime ? w.runtime.staff[c.employee] : roster(o.pid)[c.employee]
+    allow(a.role === 'manager' && target)
     o.assignee = c.employee
     log(w, 'assign', now, o, undefined)
-    w.log.at(-1)!.ref = o.id + ' · ' + roster(o.pid)[c.employee]
+    w.log.at(-1)!.ref = o.id + ' · ' + target
     return
   }
   if (c.op === 'move' || c.op === 'cancel') {

@@ -1,4 +1,5 @@
 'use client'
+import { type Access, Workspaces, account } from './access'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   LayoutGrid,
@@ -58,7 +59,6 @@ import {
   partners,
   provider,
   lines,
-  profileNames,
   day,
   instant,
   hours,
@@ -73,15 +73,7 @@ import {
   type EventItem,
   type Provider,
 } from '../lib/hub'
-import {
-  labels,
-  roster,
-  ownerLabel,
-  type Action,
-  type View,
-  type Role,
-  type Reminder,
-} from '../lib/engine'
+import { labels, type Action, type View, type Role, type Reminder } from '../lib/engine'
 import {
   native,
   translate,
@@ -110,7 +102,7 @@ function Badge({ kind, small = false }: { kind: string; small?: boolean }) {
     </span>
   )
 }
-function Logo() {
+export function Logo() {
   return (
     <div className="logo">
       <svg viewBox="0 0 42 40" width="39" height="38" aria-hidden>
@@ -216,31 +208,30 @@ const recent = (w: View) =>
   w.orders.flatMap((o) => o.events.map((e) => ({ o, e }))).sort((a, b) => b.e.at - a.e.at)
 
 function MemberPicker({
-  office,
+  staff,
   value,
   onChange,
   title,
   search,
 }: {
-  office: string
+  staff: Record<number, string>
   value: number
   onChange: (id: number) => void
   title: string
   search: string
 }) {
   const [filter, setFilter] = useState('')
-  const staff = roster(office)
-  const available = staff
-    .map((name, id) => ({ name, id }))
+  const available = Object.entries(staff)
+    .map(([key, name]) => ({ name, id: Number(key) }))
     .filter((m) => m.name.toLowerCase().includes(filter.trim().toLowerCase()))
   return (
     <div className="stackSmall">
-      {staff.length > 25 && (
+      {Object.keys(staff).length > 25 && (
         <label>
-          {search} · {staff.length}
+          {search} · {Object.keys(staff).length}
           <input
             type="search"
-            placeholder="WB-1200"
+            placeholder={search}
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
           />
@@ -255,7 +246,7 @@ function MemberPicker({
             setFilter('')
           }}
         >
-          <option value={value}>{staff[value]} ✓</option>
+          <option value={value}>{staff[value] ?? '—'}</option>
           {available
             .filter((m) => m.id !== value)
             .map((m) => (
@@ -268,7 +259,7 @@ function MemberPicker({
     </div>
   )
 }
-export default function Home() {
+export default function Home({ access }: { access: Access }) {
   const [v, setV] = useState<View>(empty),
     [page, setPage] = useState('home'),
     [panel, setPanel] = useState(''),
@@ -290,8 +281,7 @@ export default function Home() {
     [when, setWhen] = useState(''),
     [note, setNote] = useState(0),
     [rem, setRem] = useState(0)
-  const [chosen, setChosen] = useState(empty.actor),
-    [signup, setSignup] = useState(2),
+  const [entry, setEntry] = useState(''),
     [pick, setPick] = useState('de'),
     [progress, setProgress] = useState('')
   const [ask, setAsk] = useState(''),
@@ -311,7 +301,8 @@ export default function Home() {
     client = a.role === 'customer',
     manager = a.role === 'manager',
     me = v.me
-  const team = roster(a.office)
+  const team = v.staff ?? {}
+  const staffList = Object.entries(team).map(([id, name]) => ({ name, i: Number(id) }))
   const [limit, setLimit] = useState(25)
   const roleName = (role: Role) =>
     role === 'customer'
@@ -319,7 +310,7 @@ export default function Home() {
       : role === 'manager'
         ? t('Manager', 'Manadjè')
         : t('Employee', 'Anplwaye')
-  const user = ownerLabel(a),
+  const user = access.user.name,
     business = provider(a.office),
     p = provider(pid),
     o = orders.find((b) => b.id === oid)
@@ -419,17 +410,24 @@ export default function Home() {
       setWarning('')
     }
     try {
+      const headers = { 'X-Nexus-Account': String(access.user.id), 'X-Nexus-Office': access.office }
       const res = await fetch(
         '/api/hub',
         c
           ? {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'X-Nexus': 'hub' },
+              headers: { ...headers, 'Content-Type': 'application/json', 'X-Nexus': 'hub' },
               body: JSON.stringify({ revision: version.current, command: c }),
             }
-          : { cache: 'no-store' },
+          : { headers, cache: 'no-store' },
       )
       const data = (await res.json()) as { data?: View; id?: string; error?: string }
+      if (res.status === 401 || (res.status === 403 && !data.data && !!access.office)) {
+        setV(empty)
+        modal('')
+        access.refresh()
+        return
+      }
       if (data.data) {
         const nw: View = data.data
         if (
@@ -461,6 +459,13 @@ export default function Home() {
       if (c) setWait(false)
     }
   }
+  useEffect(
+    () => () => {
+      recognizer.current?.abort()
+      window.speechSynthesis?.cancel()
+    },
+    [],
+  )
   const refresh = useRef(sync)
   refresh.current = sync
   useEffect(() => {
@@ -503,7 +508,7 @@ export default function Home() {
     await sync({ op: 'open', id: b.id })
   }
   function switcher() {
-    setChosen(a)
+    setEntry('')
     modal('workspace')
   }
   function book(biz: string, previous?: Booking) {
@@ -530,10 +535,6 @@ export default function Home() {
       setOid(result.id || old)
       modal('detail')
     }
-  }
-  async function enter() {
-    const r = await act({ op: 'switch', ...chosen })
-    if (r) go('home')
   }
   async function speak(q: string) {
     if (!q.trim() || thinking) return
@@ -746,14 +747,9 @@ export default function Home() {
         </div>
       )}
       <div className="sidefoot">
-        <button
-          onClick={() => {
-            setChosen({ ...a, role: client ? 'manager' : 'customer' })
-            modal('workspace')
-          }}
-        >
-          {client ? <Building2 size={19} /> : <UserRound size={19} />}
-          {client ? t('Business portal', 'Espas biznis') : t('Personal portal', 'Espas pèsonèl')}
+        <button onClick={switcher}>
+          <Building2 size={19} />
+          {t('Account & access', 'Kont ak aksè')}
         </button>
         <button onClick={() => modal('settings')}>
           <Settings size={19} />
@@ -779,7 +775,7 @@ export default function Home() {
         <Badge kind={biz.sector} />
         <div className="grow">
           <strong>{txt(biz.services[b.service])}</strong>
-          <small>{client ? biz.name : profileNames[b.who] + ' · ' + b.id}</small>
+          <small>{client ? biz.name : (v.customers?.[b.who] ?? '—') + ' · ' + b.id}</small>
         </div>
         {page === 'home' && client && b.stage === 'confirmed' ? (
           <div className="right">
@@ -1039,7 +1035,7 @@ export default function Home() {
             provider(b.pid).name,
             txt(provider(b.pid).services[b.service]),
             b.id,
-            client ? '' : profileNames[b.who],
+            client ? '' : (v.customers?.[b.who] ?? '—'),
           ].join(' '),
         ),
     )
@@ -1051,8 +1047,8 @@ export default function Home() {
         ['active', t('Active', 'Aktif')],
         ['past', t('Past', 'Achiv')],
         ...(manager
-          ? team.flatMap((n, i) =>
-              team.length < 20 || filter === 'emp' + i || openJobs.some((b) => b.assignee === i)
+          ? staffList.flatMap(({ name: n, i }) =>
+              staffList.length < 20 || filter === 'emp' + i || openJobs.some((b) => b.assignee === i)
                 ? [['emp' + i, n] as [string, string]]
                 : [],
             )
@@ -1265,20 +1261,29 @@ export default function Home() {
       {audit()}
     </>
   )
-  const directory =
-    page === 'team' ? team.map((name, i) => ({ name, i })).filter((m) => searched(m.name)) : []
+  const directory = page === 'team' ? staffList.filter((m) => searched(m.name)) : []
   const teamPage = (
     <>
+      <button
+        className="primary"
+        onClick={() => {
+          setEntry('invite')
+          modal('workspace')
+        }}
+      >
+        <UserPlus size={17} />
+        {t('Invite a member', 'Envite yon manm')}
+      </button>
       {search}
       <div className="between">
         <h3>{t('My team', 'Ekip mwen')}</h3>
         <small>
-          {directory.length} / {team.length} · {t('Demo profiles', 'Pwofil fiktif')}
+          {directory.length} / {staffList.length} · {t('My team', 'Ekip mwen')}
         </small>
       </div>
       <section className="card gap">
         {directory.slice(0, limit).map(({ name, i }) => (
-          <div key={name} className="row wrap">
+          <div key={i} className="row wrap">
             <span className="avatar">{initials(name)}</span>
             <div className="grow">
               <strong>{name}</strong>
@@ -1289,6 +1294,21 @@ export default function Home() {
             </div>
             <button className="ghost" onClick={() => go('bookings', 'emp' + i)}>
               {t('View work', 'Wè travay')}
+            </button>
+            <button
+              className="link warn"
+              onClick={async () => {
+                if (!window.confirm(t('Remove access for', 'Retire aksè pou') + ' ' + name + '?'))
+                  return
+                try {
+                  await account({ op: 'revoke', uid: i, office: access.office }, access.user.id)
+                  await sync()
+                } catch {
+                  notify(errorMsg('forbidden'))
+                }
+              }}
+            >
+              {t('Remove access', 'Retire aksè')}
             </button>
           </div>
         ))}
@@ -1370,7 +1390,7 @@ export default function Home() {
         <div className="infobox">
           <div>
             <small>{client ? t('Location', 'Adrès') : t('Customer', 'Kliyan')}</small>
-            <strong>{client ? biz.area + ', NY' : profileNames[b.who]}</strong>
+            <strong>{client ? biz.area + ', NY' : (v.customers?.[b.who] ?? '—')}</strong>
           </div>
           <div>
             <small>{t('Appointment', 'Randevou')}</small>
@@ -1385,7 +1405,7 @@ export default function Home() {
           {!client && (
             <div>
               <small>{t('Assigned to', 'Responsab')}</small>
-              <strong>{team[b.assignee ?? 0]}</strong>
+              <strong>{team[b.assignee ?? 0] ?? t('Unassigned', 'San responsab')}</strong>
             </div>
           )}
         </div>
@@ -1404,7 +1424,7 @@ export default function Home() {
             {manager && (
               <MemberPicker
                 key={b.id}
-                office={b.pid}
+                staff={team}
                 title={t('Assign employee', 'Chwazi anplwaye')}
                 search={t('Search', 'Chèche')}
                 value={b.assignee ?? 0}
@@ -1520,91 +1540,12 @@ export default function Home() {
     provider: p.name,
     add: t('Add reminder', 'Ajoute rapèl'),
     cancel: t('Cancel booking?', 'Anile randevou a?'),
-    workspace: t('Switch workspace', 'Chanje espas'),
+    workspace: t('Account & access', 'Kont ak aksè'),
     language: t('Language', 'Lang'),
     ask: t('Ask Nexus', 'Mande Nexus'),
-    signup: t('Create a demo profile', 'Kreye yon pwofil demo'),
   }
   const linked = me?.links.includes(pid)
-  const actorModal = (
-    <div className="stack">
-      <div className="callout">
-        <Info />
-        {t(
-          'You control all roles in this private simulation. Each role has a different view.',
-          'Se ou ki kontwole tout wòl nan demo prive sa a. Chak wòl gen pwòp espas li.',
-        )}
-      </div>
-      <div className="roles">
-        {(['customer', 'employee', 'manager'] as Role[]).map((role) => (
-          <button
-            key={role}
-            className={chosen.role === role ? 'selected' : ''}
-            onClick={() => setChosen({ ...chosen, role })}
-          >
-            {roleName(role)}
-          </button>
-        ))}
-      </div>
-      {chosen.role === 'customer' ? (
-        <>
-          <label>
-            {t('Profile', 'Pwofil')}
-            <select value={chosen.who} onChange={(e) => setChosen({ ...chosen, who: +e.target.value })}>
-              {v.registered.map((k) => (
-                <option value={k} key={k}>
-                  {profileNames[k]}
-                </option>
-              ))}
-            </select>
-          </label>
-          {client && v.registered.length < profileNames.length && (
-            <button
-              className="link"
-              onClick={() => {
-                setSignup(profileNames.findIndex((_, i) => !v.registered.includes(i)))
-                modal('signup')
-              }}
-            >
-              <UserPlus size={16} />
-              {t('Create a demo profile', 'Kreye yon pwofil demo')}
-            </button>
-          )}
-        </>
-      ) : (
-        <>
-          <label>
-            {t('Provider', 'Patnè')}
-            <select
-              value={chosen.office}
-              onChange={(e) => setChosen({ ...chosen, office: e.target.value, employee: 0 })}
-            >
-              {partners.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          {chosen.role === 'employee' ? (
-            <MemberPicker
-              key={chosen.office}
-              office={chosen.office}
-              title={t('Employee', 'Anplwaye')}
-              search={t('Search', 'Chèche')}
-              value={chosen.employee}
-              onChange={(employee) => setChosen({ ...chosen, employee })}
-            />
-          ) : (
-            <small>{t('Manager', 'Manadjè')} · Jamie Park</small>
-          )}
-        </>
-      )}
-      <button className="primary" onClick={enter}>
-        {t('Open workspace', 'Louvri espas la')}
-      </button>
-    </div>
-  )
+  const actorModal = <Workspaces t={t} access={access} initial={entry} />
   const bookingPanel = (
     <div className="stack">
       <div className="row plain">
@@ -1620,8 +1561,8 @@ export default function Home() {
             <ShieldCheck />
             {p.private
               ? t(
-                  'Simulate a verified membership with this fictional provider. No patient information is collected.',
-                  'Simile yon manm verifye ak patnè fiktif sa a. Nou pa kolekte enfòmasyon pasyan.',
+                  'This provider requires a personal invitation code.',
+                  'Patnè sa a mande yon kòd envitasyon pèsonèl.',
                 )
               : t(
                   'Add this provider to your profile to manage bookings and updates in one place.',
@@ -1630,10 +1571,15 @@ export default function Home() {
           </div>
           <button
             className="primary"
-            onClick={() => act({ op: 'connect', pid }, t('Provider connected', 'Patnè konekte'))}
+            onClick={() => {
+              if (p.private) {
+                setEntry('join')
+                modal('workspace')
+              } else void act({ op: 'connect', pid }, t('Provider connected', 'Patnè konekte'))
+            }}
           >
             {p.private
-              ? t('Simulate verification', 'Simile verifikasyon')
+              ? t('Use invitation code', 'Itilize kòd envitasyon')
               : t('Connect provider', 'Konekte ak patnè')}
           </button>
         </>
@@ -1937,33 +1883,6 @@ export default function Home() {
     workspace: actorModal,
     book: bookingPanel,
     ask: askPanel,
-    signup: (
-      <div className="stack">
-        <small>
-          {t(
-            'Choose a fictional name. Your new profile starts with no bookings.',
-            'Chwazi yon non fiktif. Pwofil la pap gen okenn randevou.',
-          )}
-        </small>
-        <select value={signup} onChange={(e) => setSignup(+e.target.value)}>
-          {profileNames.map((n, i) =>
-            v.registered.includes(i) ? null : (
-              <option key={i} value={i}>
-                {n}
-              </option>
-            ),
-          )}
-        </select>
-        <button
-          className="primary"
-          onClick={async () => {
-            if (await act({ op: 'signup', who: signup })) go('explore')
-          }}
-        >
-          {t('Create profile', 'Kreye pwofil')}
-        </button>
-      </div>
-    ),
     detail: o ? serviceInfo(o) : <p>{t('Booking unavailable', 'Dosye a pa disponib')}</p>,
     provider: (
       <div className="stack">
@@ -2079,7 +1998,7 @@ export default function Home() {
           <span className="grow">
             <strong>{user}</strong>
             <small>
-              {roleName(a.role)} · {t('Switch workspace', 'Chanje espas')}
+              {roleName(a.role)} · {t('Account & access', 'Kont ak aksè')}
             </small>
           </span>
           <ChevronRight size={17} />
@@ -2122,8 +2041,8 @@ export default function Home() {
         <div className="callout">
           <LockKeyhole />
           {t(
-            'Private demo. All businesses, people and services here are fictional. Times are shown in New York time.',
-            'Demo prive. Tout biznis, moun ak sèvis yo fiktif. Lè yo se lè New York.',
+            'Test accounts only. Do not enter health information.',
+            'Sèvi ak kont tès sèlman. Pa antre done medikal.',
           )}
         </div>
       </div>
@@ -2221,10 +2140,10 @@ export default function Home() {
                         : staff}
           <footer>
             <span>
-              {t('Demo data', 'Done demo')} · {t('New York time', 'Lè New York')}
+              {t('Local workspace', 'Espas lokal')} · {t('New York time', 'Lè New York')}
             </span>
             <button onClick={switcher}>
-              {t('Switch workspace', 'Chanje espas')} <ChevronDown size={14} />
+              {t('Account & access', 'Kont ak aksè')} <ChevronDown size={14} />
             </button>
           </footer>
         </div>

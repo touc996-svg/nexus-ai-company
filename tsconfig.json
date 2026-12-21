@@ -13,5 +13,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["app", "lib", "server.ts", "tests"]
+  "include": ["app", "backend", "lib", "server.ts", "tests"]
 }
