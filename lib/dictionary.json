@@ -1,0 +1,922 @@
+{
+  "Customer": [
+    "Client",
+    "Cliente"
+  ],
+  "Manager": [
+    "Responsable",
+    "Gerente"
+  ],
+  "Employee": [
+    "Employé",
+    "Empleado"
+  ],
+  "Today": [
+    "Aujourd’hui",
+    "Hoy"
+  ],
+  "Tomorrow": [
+    "Demain",
+    "Mañana"
+  ],
+  "Just now": [
+    "À l’instant",
+    "Ahora mismo"
+  ],
+  "min ago": [
+    "min",
+    "min"
+  ],
+  "hr ago": [
+    "h",
+    "h"
+  ],
+  "Choose a future time within 90 days.": [
+    "Choisissez une heure future dans les 90 jours.",
+    "Elige una hora futura dentro de los próximos 90 días."
+  ],
+  "This time is taken. Choose another.": [
+    "Ce créneau est pris. Choisissez-en un autre.",
+    "Ese horario está ocupado. Elige otro."
+  ],
+  "This action is outside your role.": [
+    "Votre rôle ne permet pas cette action.",
+    "Tu rol no permite esta acción."
+  ],
+  "Data changed in another tab. Review and retry.": [
+    "Les données ont changé. Vérifiez et réessayez.",
+    "Los datos cambiaron en otra pestaña. Revisa e inténtalo de nuevo."
+  ],
+  "Could not sync. Try again.": [
+    "Échec de la synchronisation. Réessayez.",
+    "Error de sincronización. Inténtalo de nuevo."
+  ],
+  "Appointment rescheduled": [
+    "Rendez-vous déplacé",
+    "Cita reprogramada"
+  ],
+  "Booking confirmed": [
+    "Réservation confirmée",
+    "Reserva confirmada"
+  ],
+  "Local dictation is unavailable. Type or tap a question.": [
+    "Dictée locale indisponible. Écrivez ou choisissez une question.",
+    "Dictado local no disponible. Escribe o elige una pregunta."
+  ],
+  "No local voice for this language.": [
+    "Aucune voix locale pour cette langue.",
+    "No hay voz local para este idioma."
+  ],
+  "This browser only supports the four built-in languages here.": [
+    "Seules les quatre langues intégrées sont disponibles dans ce navigateur.",
+    "Este navegador solo admite los cuatro idiomas integrados."
+  ],
+  "Translation unavailable. Choose a built-in language.": [
+    "Traduction indisponible. Choisissez une langue intégrée.",
+    "Traducción no disponible. Elige un idioma integrado."
+  ],
+  "Overview": [
+    "Accueil",
+    "Inicio"
+  ],
+  "My bookings": [
+    "Mes réservations",
+    "Mis reservas"
+  ],
+  "Work queue": [
+    "Dossiers",
+    "Tareas"
+  ],
+  "Find services": [
+    "Trouver un service",
+    "Buscar servicios"
+  ],
+  "Reminders": [
+    "Rappels",
+    "Recordatorios"
+  ],
+  "Notifications": [
+    "Notifications",
+    "Notificaciones"
+  ],
+  "My team": [
+    "Mon équipe",
+    "Mi equipo"
+  ],
+  "Monitoring": [
+    "Suivi",
+    "Monitoreo"
+  ],
+  "Activity log": [
+    "Historique",
+    "Historial"
+  ],
+  "Welcome back,": [
+    "Bon retour,",
+    "Hola,"
+  ],
+  "Personal": [
+    "Personnel",
+    "Personal"
+  ],
+  "My providers": [
+    "Mes prestataires",
+    "Mis proveedores"
+  ],
+  "Add provider": [
+    "Ajouter un prestataire",
+    "Añadir proveedor"
+  ],
+  "Current location": [
+    "Site actuel",
+    "Sede actual"
+  ],
+  "Business portal": [
+    "Espace entreprise",
+    "Portal de empresa"
+  ],
+  "Personal portal": [
+    "Espace personnel",
+    "Portal personal"
+  ],
+  "Settings": [
+    "Paramètres",
+    "Ajustes"
+  ],
+  "View all": [
+    "Tout voir",
+    "Ver todo"
+  ],
+  "Est. pickup": [
+    "Retrait prévu",
+    "Recogida aprox."
+  ],
+  "Est. finish": [
+    "Fin prévue",
+    "Fin estimado"
+  ],
+  "Track progress": [
+    "Suivre l’avancement",
+    "Ver progreso"
+  ],
+  "Welcome to Nexus": [
+    "Bienvenue sur Nexus",
+    "Te damos la bienvenida a Nexus"
+  ],
+  "Find your next service": [
+    "Trouver un service",
+    "Encontrar un servicio"
+  ],
+  "Connect with a provider to book your first visit.": [
+    "Ajoutez un prestataire pour votre premier rendez-vous.",
+    "Conecta un proveedor para reservar tu primera cita."
+  ],
+  "View details": [
+    "Voir les détails",
+    "Ver detalles"
+  ],
+  "Reminder due": [
+    "Rappel en attente",
+    "Recordatorio pendiente"
+  ],
+  "Book a service": [
+    "Réserver un service",
+    "Reservar un servicio"
+  ],
+  "Upcoming bookings": [
+    "Prochains rendez-vous",
+    "Próximas citas"
+  ],
+  "No upcoming bookings": [
+    "Aucun rendez-vous prévu",
+    "No hay próximas citas"
+  ],
+  "Recent updates": [
+    "Dernières nouvelles",
+    "Novedades"
+  ],
+  "No updates yet": [
+    "Aucune nouveauté",
+    "No hay novedades"
+  ],
+  "Search": [
+    "Rechercher",
+    "Buscar"
+  ],
+  "All services": [
+    "Tous les services",
+    "Todos los servicios"
+  ],
+  "Connected": [
+    "Connecté",
+    "Conectado"
+  ],
+  "Book now": [
+    "Réserver",
+    "Reservar"
+  ],
+  "Connect & book": [
+    "Associer et réserver",
+    "Conectar y reservar"
+  ],
+  "Details": [
+    "Détails",
+    "Detalles"
+  ],
+  "No matching services": [
+    "Aucun service trouvé",
+    "No se encontraron servicios"
+  ],
+  "All": [
+    "Tout",
+    "Todo"
+  ],
+  "Active": [
+    "Actifs",
+    "Activos"
+  ],
+  "Past": [
+    "Passés",
+    "Anteriores"
+  ],
+  "No matching bookings": [
+    "Aucune réservation trouvée",
+    "No hay reservas que coincidan"
+  ],
+  "Acknowledged": [
+    "Confirmé",
+    "Visto"
+  ],
+  "Scheduled": [
+    "Programmé",
+    "Programado"
+  ],
+  "Simulated alerts": [
+    "Alertes simulées",
+    "Alertas simuladas"
+  ],
+  "Postponed by 10 minutes": [
+    "Reporté de 10 minutes",
+    "Pospuesto 10 minutos"
+  ],
+  "Dismiss": [
+    "Acquitter",
+    "Descartar"
+  ],
+  "Remove reminder": [
+    "Supprimer le rappel",
+    "Eliminar recordatorio"
+  ],
+  "Reminder removed": [
+    "Rappel supprimé",
+    "Recordatorio eliminado"
+  ],
+  "Personal reminders only. Use fictional data. Alerts refresh while this demo is open.": [
+    "Rappels personnels. Données fictives uniquement. Les alertes s’affichent quand la démo est ouverte.",
+    "Recordatorios personales. Usa datos ficticios. Las alertas se actualizan con la demo abierta."
+  ],
+  "Add reminder": [
+    "Ajouter un rappel",
+    "Añadir recordatorio"
+  ],
+  "No pending reminders": [
+    "Aucun rappel en attente",
+    "No hay recordatorios pendientes"
+  ],
+  "Alert preferences": [
+    "Préférences d’alerte",
+    "Ajustes de alertas"
+  ],
+  "Booking updates marked as read": [
+    "Mises à jour marquées comme lues",
+    "Actualizaciones marcadas como leídas"
+  ],
+  "Mark all as read": [
+    "Tout marquer comme lu",
+    "Marcar todo como leído"
+  ],
+  "Email and SMS are previews. Private messages only direct you to sign in.": [
+    "Aperçus des courriels et SMS. Les messages privés invitent uniquement à se connecter.",
+    "Los correos y SMS son simulados. Los mensajes privados solo indican que inicies sesión."
+  ],
+  "A private update is available. Sign in to view it.": [
+    "Une mise à jour privée est disponible. Connectez-vous pour la consulter.",
+    "Hay una actualización privada. Inicia sesión para verla."
+  ],
+  "Workspace opened": [
+    "Espace ouvert",
+    "Portal abierto"
+  ],
+  "Profile created": [
+    "Profil créé",
+    "Perfil creado"
+  ],
+  "Provider connected": [
+    "Prestataire associé",
+    "Proveedor conectado"
+  ],
+  "Booking viewed": [
+    "Réservation consultée",
+    "Reserva consultada"
+  ],
+  "Canceled": [
+    "Annulé",
+    "Cancelada"
+  ],
+  "Assigned": [
+    "Attribué",
+    "Asignada"
+  ],
+  "Update sent": [
+    "Mise à jour envoyée",
+    "Aviso enviado"
+  ],
+  "Alert preferences changed": [
+    "Préférences modifiées",
+    "Preferencias actualizadas"
+  ],
+  "Notifications read": [
+    "Notifications lues",
+    "Notificaciones leídas"
+  ],
+  "Reminder created": [
+    "Rappel créé",
+    "Recordatorio creado"
+  ],
+  "Reminder dismissed": [
+    "Rappel acquitté",
+    "Recordatorio descartado"
+  ],
+  "Reminder postponed": [
+    "Rappel reporté",
+    "Recordatorio pospuesto"
+  ],
+  "Reminder triggered": [
+    "Rappel déclenché",
+    "Recordatorio activado"
+  ],
+  "Estimated time updated": [
+    "Heure estimée modifiée",
+    "Hora estimada actualizada"
+  ],
+  "Blocked": [
+    "Bloqué",
+    "Bloqueado"
+  ],
+  "No matching activity": [
+    "Aucune activité correspondante",
+    "Sin actividad coincidente"
+  ],
+  "Successful": [
+    "Réussis",
+    "Correctos"
+  ],
+  "Active assignments": [
+    "Dossiers actifs",
+    "Tareas activas"
+  ],
+  "View work": [
+    "Voir les tâches",
+    "Ver tareas"
+  ],
+  "Open a booking to reassign it. Each employee sees only their assigned work.": [
+    "Ouvrez une réservation pour la réattribuer. Chaque employé ne voit que ses dossiers.",
+    "Abre una reserva para reasignarla. Cada empleado solo ve su trabajo asignado."
+  ],
+  "Local audit view for this provider. AWS CloudWatch is not connected.": [
+    "Journal local de ce prestataire. AWS CloudWatch n’est pas connecté.",
+    "Registro local de este proveedor. AWS CloudWatch no está conectado."
+  ],
+  "Events": [
+    "Événements",
+    "Eventos"
+  ],
+  "Updates": [
+    "Mises à jour",
+    "Actualizaciones"
+  ],
+  "Open bookings": [
+    "Dossiers ouverts",
+    "Reservas abiertas"
+  ],
+  "In progress": [
+    "En cours",
+    "En curso"
+  ],
+  "Completed": [
+    "Terminé",
+    "Completada"
+  ],
+  "No active bookings": [
+    "Aucun dossier actif",
+    "Sin reservas activas"
+  ],
+  "Location": [
+    "Lieu",
+    "Lugar"
+  ],
+  "Appointment": [
+    "Rendez-vous",
+    "Cita"
+  ],
+  "Estimated finish": [
+    "Fin estimée",
+    "Fin estimado"
+  ],
+  "Assigned to": [
+    "Responsable",
+    "Responsable"
+  ],
+  "Reschedule": [
+    "Déplacer",
+    "Reprogramar"
+  ],
+  "Cancel booking": [
+    "Annuler la réservation",
+    "Cancelar reserva"
+  ],
+  "Assign employee": [
+    "Attribuer à",
+    "Asignar empleado"
+  ],
+  "Status updated": [
+    "Statut mis à jour",
+    "Estado actualizado"
+  ],
+  "Next status": [
+    "Étape suivante",
+    "Siguiente estado"
+  ],
+  "Update": [
+    "Modifier",
+    "Actualizar"
+  ],
+  "Send portal update": [
+    "Envoyer une mise à jour",
+    "Enviar aviso al portal"
+  ],
+  "Send": [
+    "Envoyer",
+    "Enviar"
+  ],
+  "Book again": [
+    "Réserver à nouveau",
+    "Volver a reservar"
+  ],
+  "Medication reminder": [
+    "Rappel de médicament",
+    "Recordatorio de medicación"
+  ],
+  "Service history": [
+    "Historique du service",
+    "Historial del servicio"
+  ],
+  "Fictional records only. No medical advice or coverage decisions.": [
+    "Données fictives. Aucun avis médical ni décision de couverture.",
+    "Datos ficticios. Sin consejos médicos ni decisiones de cobertura."
+  ],
+  "Cancel booking?": [
+    "Annuler la réservation ?",
+    "¿Cancelar reserva?"
+  ],
+  "Switch workspace": [
+    "Changer d’espace",
+    "Cambiar de portal"
+  ],
+  "Language": [
+    "Langue",
+    "Idioma"
+  ],
+  "Ask Nexus": [
+    "Demander à Nexus",
+    "Preguntar a Nexus"
+  ],
+  "Create a demo profile": [
+    "Créer un profil démo",
+    "Crear un perfil de prueba"
+  ],
+  "You control all roles in this private simulation. Each role has a different view.": [
+    "Vous contrôlez les rôles de cette démo privée. Chacun dispose d’une vue différente.",
+    "Controlas todos los roles en esta simulación privada. Cada rol tiene su propia vista."
+  ],
+  "Profile": [
+    "Profil",
+    "Perfil"
+  ],
+  "Provider": [
+    "Prestataire",
+    "Proveedor"
+  ],
+  "Open workspace": [
+    "Ouvrir l’espace",
+    "Abrir portal"
+  ],
+  "Simulate a verified membership with this fictional provider. No patient information is collected.": [
+    "Simulez la vérification auprès de ce prestataire fictif. Aucune information patient n’est recueillie.",
+    "Simula una afiliación verificada con este proveedor ficticio. No se recopila información de pacientes."
+  ],
+  "Add this provider to your profile to manage bookings and updates in one place.": [
+    "Ajoutez ce prestataire pour regrouper réservations et mises à jour.",
+    "Añade este proveedor para gestionar reservas y avisos en un solo lugar."
+  ],
+  "Simulate verification": [
+    "Simuler la vérification",
+    "Simular verificación"
+  ],
+  "Connect provider": [
+    "Associer le prestataire",
+    "Conectar proveedor"
+  ],
+  "Service": [
+    "Service",
+    "Servicio"
+  ],
+  "Date": [
+    "Date",
+    "Fecha"
+  ],
+  "Available times": [
+    "Créneaux libres",
+    "Horas disponibles"
+  ],
+  "Confirm new time": [
+    "Confirmer l’heure",
+    "Confirmar hora"
+  ],
+  "Confirm booking": [
+    "Confirmer la réservation",
+    "Confirmar reserva"
+  ],
+  "When is my car ready?": [
+    "Quand ma voiture sera-t-elle prête ?",
+    "¿Cuándo estará listo mi coche?"
+  ],
+  "My next appointment": [
+    "Mon prochain rendez-vous",
+    "Mi próxima cita"
+  ],
+  "Book a haircut": [
+    "Réserver une coupe",
+    "Reservar un corte de pelo"
+  ],
+  "My reminders": [
+    "Mes rappels",
+    "Mis recordatorios"
+  ],
+  "No matching upcoming service.": [
+    "Aucune réservation à venir pour ce service.",
+    "No hay próximas citas para ese servicio."
+  ],
+  "Choose a provider, then confirm the time.": [
+    "Choisissez le prestataire puis confirmez le créneau.",
+    "Elige un proveedor y confirma la hora."
+  ],
+  "Review your recent activity.": [
+    "Consultez votre historique récent.",
+    "Revisa tu actividad reciente."
+  ],
+  "Which service do you mean? I can check bookings, updates and reminders.": [
+    "Quel service cherchez-vous ? Je peux vérifier les réservations, les notifications et les rappels.",
+    "¿A qué servicio te refieres? Puedo consultar reservas, novedades y recordatorios."
+  ],
+  "How can I help?": [
+    "Comment puis-je vous aider ?",
+    "¿En qué puedo ayudarte?"
+  ],
+  "Private demo. Use sample questions only. No medical advice.": [
+    "Démo privée. Utilisez des questions fictives. Aucun avis médical.",
+    "Demo privada. Usa preguntas de ejemplo. Sin consejos médicos."
+  ],
+  "On-device language model": [
+    "Modèle de langue local",
+    "Modelo de lenguaje local"
+  ],
+  "Local service lookup": [
+    "Recherche de services locale",
+    "Búsqueda local de servicios"
+  ],
+  "Ask about a service…": [
+    "Question sur un service…",
+    "Pregunta por un servicio…"
+  ],
+  "Choose a fictional name. Your new profile starts with no bookings.": [
+    "Choisissez un nom fictif. Votre nouveau profil ne contiendra aucune réservation.",
+    "Elige un nombre ficticio. El nuevo perfil empieza sin reservas."
+  ],
+  "Create profile": [
+    "Créer le profil",
+    "Crear perfil"
+  ],
+  "Booking unavailable": [
+    "Réservation indisponible",
+    "Reserva no disponible"
+  ],
+  "Booking canceled": [
+    "Réservation annulée",
+    "Reserva cancelada"
+  ],
+  "Yes, cancel booking": [
+    "Oui, annuler",
+    "Sí, cancelar"
+  ],
+  "Keep booking": [
+    "Conserver la réservation",
+    "Mantener reserva"
+  ],
+  "Reminder": [
+    "Rappel",
+    "Recordatorio"
+  ],
+  "Date and time": [
+    "Date et heure",
+    "Fecha y hora"
+  ],
+  "One-time reminder. No prescription or dosage data.": [
+    "Rappel unique. Aucune ordonnance ni posologie.",
+    "Un recordatorio único. Sin datos de recetas ni dosis."
+  ],
+  "Save reminder": [
+    "Enregistrer le rappel",
+    "Guardar recordatorio"
+  ],
+  "More languages on this device": [
+    "Autres langues sur cet appareil",
+    "Otros idiomas en este dispositivo"
+  ],
+  "Optional machine translation. Your browser may need a language pack.": [
+    "Traduction automatique en option. Un module linguistique peut être nécessaire.",
+    "Traducción automática opcional. El navegador puede necesitar un paquete de idioma."
+  ],
+  "Try on-device translation": [
+    "Essayer la traduction locale",
+    "Probar traducción local"
+  ],
+  "Preferences saved": [
+    "Préférences enregistrées",
+    "Preferencias guardadas"
+  ],
+  "In-app updates stay on. Email and SMS are simulated. No real messages are sent.": [
+    "Les notifications intégrées restent actives. Les courriels et SMS sont simulés, aucun envoi réel.",
+    "Los avisos internos siguen activos. El correo y los SMS son simulados. No se envían mensajes reales."
+  ],
+  "Private demo. All businesses, people and services here are fictional. Times are shown in New York time.": [
+    "Démo privée avec des prestataires, personnes et services fictifs. Heure de New York.",
+    "Demo privada con empresas, personas y servicios ficticios. Hora de Nueva York."
+  ],
+  "Demo data": [
+    "Données fictives",
+    "Datos de prueba"
+  ],
+  "New York time": [
+    "Heure de New York",
+    "Hora de Nueva York"
+  ],
+  "Auto care": [
+    "Automobile",
+    "Automóvil"
+  ],
+  "Barber & beauty": [
+    "Coiffure et beauté",
+    "Barbería y belleza"
+  ],
+  "Healthcare": [
+    "Santé",
+    "Salud"
+  ],
+  "Insurance": [
+    "Assurance",
+    "Seguros"
+  ],
+  "Home services": [
+    "Maison",
+    "Hogar"
+  ],
+  "Electronics": [
+    "Électronique",
+    "Electrónica"
+  ],
+  "Tire replacement": [
+    "Changement de pneus",
+    "Cambio de neumáticos"
+  ],
+  "Wheel alignment": [
+    "Parallélisme",
+    "Alineación de ruedas"
+  ],
+  "Tire rotation": [
+    "Permutation des pneus",
+    "Rotación de neumáticos"
+  ],
+  "Haircut & beard trim": [
+    "Coupe et taille de barbe",
+    "Corte de pelo y barba"
+  ],
+  "Haircut": [
+    "Coupe de cheveux",
+    "Corte de pelo"
+  ],
+  "Beard trim": [
+    "Taille de barbe",
+    "Arreglo de barba"
+  ],
+  "General appointment": [
+    "Consultation générale",
+    "Cita general"
+  ],
+  "Follow-up visit": [
+    "Visite de suivi",
+    "Cita de seguimiento"
+  ],
+  "Records pickup": [
+    "Retrait du dossier",
+    "Recogida de documentos"
+  ],
+  "Benefits consultation": [
+    "Consultation des garanties",
+    "Consulta de beneficios"
+  ],
+  "Member support": [
+    "Aide aux adhérents",
+    "Atención a miembros"
+  ],
+  "Claim status review": [
+    "Suivi de la demande",
+    "Estado de reclamación"
+  ],
+  "Appliance repair": [
+    "Réparation d’appareil",
+    "Reparación de electrodomésticos"
+  ],
+  "Home cleaning": [
+    "Ménage à domicile",
+    "Limpieza del hogar"
+  ],
+  "Plumbing visit": [
+    "Visite de plomberie",
+    "Visita de plomería"
+  ],
+  "Screen repair": [
+    "Réparation d’écran",
+    "Reparación de pantalla"
+  ],
+  "Device diagnostics": [
+    "Diagnostic d’appareil",
+    "Diagnóstico de equipo"
+  ],
+  "Battery replacement": [
+    "Changement de batterie",
+    "Cambio de batería"
+  ],
+  "Oil change": [
+    "Vidange",
+    "Cambio de aceite"
+  ],
+  "Brake inspection": [
+    "Vérification des freins",
+    "Revisión de frenos"
+  ],
+  "Hair styling": [
+    "Coiffure",
+    "Peinado"
+  ],
+  "Braids": [
+    "Tresses",
+    "Trenzas"
+  ],
+  "Office visit": [
+    "Consultation",
+    "Consulta"
+  ],
+  "Confirmed": [
+    "Confirmé",
+    "Confirmada"
+  ],
+  "Team arrived": [
+    "Équipe arrivée",
+    "El equipo llegó"
+  ],
+  "Checked in": [
+    "Arrivée enregistrée",
+    "Llegada registrada"
+  ],
+  "Ready for pickup": [
+    "Prêt au retrait",
+    "Listo para recoger"
+  ],
+  "Update available": [
+    "Mise à jour disponible",
+    "Actualización disponible"
+  ],
+  "Service finished": [
+    "Service terminé",
+    "Servicio finalizado"
+  ],
+  "We received your request. Our team will follow up.": [
+    "Demande reçue. Notre équipe vous recontactera.",
+    "Recibimos tu solicitud. Nuestro equipo te contactará."
+  ],
+  "Please contact the front desk to confirm your details.": [
+    "Contactez l’accueil pour confirmer vos coordonnées.",
+    "Contacta con recepción para confirmar tus datos."
+  ],
+  "Your appointment information is available in this portal.": [
+    "Votre rendez-vous est consultable sur ce portail.",
+    "Los datos de tu cita están disponibles en este portal."
+  ],
+  "Your document is available at the front desk.": [
+    "Votre document est disponible à l’accueil.",
+    "Tu documento está disponible en recepción."
+  ],
+  "Service started": [
+    "Service commencé",
+    "Servicio iniciado"
+  ],
+  "Call the hospital": [
+    "Appeler l’hôpital",
+    "Llamar al hospital"
+  ],
+  "Check my portal": [
+    "Vérifier mon portail",
+    "Consultar mi portal"
+  ],
+  "Pickup reminder": [
+    "Rappel de retrait",
+    "Recordatorio de recogida"
+  ],
+  "Appointment reminder": [
+    "Rappel de rendez-vous",
+    "Recordatorio de cita"
+  ],
+  "at": [
+    "à",
+    "a las"
+  ],
+  "Your appointment with": [
+    "Vous avez rendez-vous chez",
+    "Tienes una cita con"
+  ],
+  "expects your car to be ready": [
+    "prévoit que votre voiture sera prête",
+    "estima que tu coche estará listo"
+  ],
+  "expects to finish": [
+    "prévoit de terminer",
+    "prevé terminar"
+  ],
+  "Your car is ready for pickup at": [
+    "Vous pouvez récupérer votre voiture chez",
+    "Puedes recoger tu coche en"
+  ],
+  "The estimate has passed. I don’t have a new time yet.": [
+    "L’heure prévue est passée. Je n’ai pas encore reçu de nouvelle estimation.",
+    "La hora prevista ya pasó. Aún no tengo una nueva estimación."
+  ],
+  "Open a confirmed booking to change it. Nothing has changed yet.": [
+    "Ouvrez un rendez-vous confirmé pour le modifier. Aucun changement effectué.",
+    "Abre una cita confirmada para cambiarla. Aún no se ha hecho ningún cambio."
+  ],
+  "I found several bookings. Which one do you mean?": [
+    "J’ai trouvé plusieurs rendez-vous. Lequel souhaitez-vous consulter ?",
+    "Encontré varias reservas. ¿Cuál quieres consultar?"
+  ],
+  "You can review the change before confirming.": [
+    "Vous pourrez vérifier la modification avant de confirmer.",
+    "Puedes revisar el cambio antes de confirmar."
+  ],
+  "Listen": [
+    "Écouter",
+    "Escuchar"
+  ],
+  "Dictate": [
+    "Dicter",
+    "Dictar"
+  ],
+  "Refresh": [
+    "Actualiser",
+    "Actualizar"
+  ],
+  "Close": [
+    "Fermer",
+    "Cerrar"
+  ],
+  "Ask in English, Creole, French or Spanish. Use fictional details only. No medical advice.": [
+    "Écrivez en français, créole, anglais ou espagnol. Données fictives uniquement. Aucun avis médical.",
+    "Escribe en español, criollo, francés o inglés. Solo datos ficticios. Sin consejos médicos."
+  ],
+  "Demo profiles": [
+    "Profils fictifs",
+    "Perfiles ficticios"
+  ],
+  "Show more": [
+    "Afficher plus",
+    "Mostrar más"
+  ],
+  "Local workspace": [
+    "Espace local",
+    "Espacio local"
+  ],
+  "Retry": [
+    "Réessayer",
+    "Reintentar"
+  ]
+}
