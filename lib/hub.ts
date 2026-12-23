@@ -11,10 +11,24 @@ export const lines: Record<string, Copy> = {
 export type Provider = {
   id: string
   sector: string
+  industry?: string
+  companySize?: 'small'|'medium'|'enterprise'
+  objectives?: string[]
+  preferredLanguage?: 'en'|'fr'|'ht'|'es'
+  industryProfile?: {
+    agents: string[]
+    workflows: string[]
+    services: string[]
+    receptionist: string[]
+    analytics: string[]
+    integrations: string[]
+    compliance: string[]
+  }
   name: string
   area: string
   services: Copy[]
   private?: boolean
+  hours?: number[]
 }
 export const partners: Provider[] = [
   {

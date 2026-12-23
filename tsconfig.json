@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["esnext", "dom", "dom.iterable"],
+    "lib": [
+      "esnext",
+      "dom",
+      "dom.iterable"
+    ],
     "strict": true,
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
@@ -11,7 +15,16 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["app", "backend", "lib", "server.ts", "tests"]
+  "include": [
+    "app",
+    "backend",
+    "lib",
+    "server.ts",
+    "tests",
+    "scripts"
+  ]
 }

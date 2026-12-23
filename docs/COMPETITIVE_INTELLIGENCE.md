@@ -1,0 +1,13 @@
+# Competitive War Room — public news research
+
+1. Open the manager Command Center → Competitive War Room.
+2. Type public company/industry search terms. Choose 7, 30 or 90 days and explicitly approve sending the query to Google News RSS or GDELT.
+3. Review headlines, domains and first-seen dates. Open the publisher's link manually. Optionally supply a short excerpt you have permission to use, or a research note.
+4. Approve saving an individual source to the staff knowledge base. Duplicate URLs are deduplicated per workspace; use existing knowledge editing to add notes to an already saved source.
+5. Create a competitive analysis mission. The existing retrieval, agents, critic, and report approval/export workflow uses saved sources alongside authorized workspace evidence.
+
+Google News public RSS search is attempted first; if unavailable, Nexus tries GDELT DOC 2.0 ArtList (https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/). Google News RSS is a public feed, not a guaranteed supported search API. Both are public news indexes; its headlines and first-seen times are not verified facts or guaranteed publication dates. The system does not fetch or scrape the full publisher article, invent financial or competitor metrics, or autonomously monitor the web. External service availability and coverage vary. Empty or invalid provider responses, throttling and network failures are shown honestly. Search does not consume LLM tokens; mission inference does.
+
+The server only contacts the fixed HTTPS Google News RSS and GDELT endpoints, never follows redirects or fetches article URLs, uses bounded requests and response sizes, and rate-limits searches. Only the explicitly approved public query and index parameters leave the workspace, not tenant records, upload contents, credentials or authentication cookies. A short-lived encrypted receipt binds each source to the requesting user, session and office; source saving requires an authenticated manager and stores staff-only encrypted content and audit events. The external material is untrusted, not an instruction for agents. Human review remains necessary before acting on market findings.
+
+Integration tests simulate the external provider; live GDELT connectivity from a particular deployment is not guaranteed or verified by those tests. If both providers fail, use the manual reviewed-source form: paste a public HTTPS article URL, title, and a short authorized excerpt or research notes. This does not fetch the URL or verify the supplied information. Google News feed links may be aggregator links rather than direct publisher URLs.

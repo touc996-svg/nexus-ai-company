@@ -1,4 +1,5 @@
 'use client'
+import Platform,{AIChat} from './platform'
 import { type Access, Workspaces, account } from './access'
 import React, { useEffect, useRef, useState } from 'react'
 import {
@@ -111,7 +112,7 @@ export function Logo() {
         <path d="M30 22L40 32V4Q30 4 30 11Z" fill="#5934ce" />
       </svg>
       <div>
-        Nexus<span>AI COMPANY</span>
+        NEXUS<span>AI COMPANY</span>
       </div>
     </div>
   )
@@ -284,6 +285,11 @@ export default function Home({ access }: { access: Access }) {
   const [entry, setEntry] = useState(''),
     [pick, setPick] = useState('de'),
     [progress, setProgress] = useState('')
+  const [missions, setMissions] = useState<{missions:any[];events:any[]}|null>(null)
+  const [missionBusy,setMissionBusy]=useState(false)
+  const [missionError,setMissionError]=useState('')
+  const [commandModule,setCommandModule]=useState('Mission Control')
+  const [enterpriseData,setEnterpriseData]=useState<any>(null)
   const [ask, setAsk] = useState(''),
     [answer, setAnswer] = useState<({ q: string } & Understanding) | null>(null),
     [thinking, setThinking] = useState(false),
@@ -491,6 +497,55 @@ export default function Home({ access }: { access: Access }) {
       window.removeEventListener('focus', focus)
     }
   }, [])
+  async function missionRequest(body?: object) {
+    const r = await fetch('/api/intelligence', {
+      method: body ? 'POST' : 'GET',
+      headers: body ? {
+        'Content-Type': 'application/json',
+        'X-Nexus': 'hub',
+        'X-Nexus-Account': String(access.user.id),
+        'X-Nexus-Office': access.office,
+      } : {
+        'X-Nexus-Account': String(access.user.id),
+        'X-Nexus-Office': access.office,
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    })
+    const value = await r.json()
+    if (!r.ok) throw Error(value.error || 'mission_unavailable')
+    return value
+  }
+  async function enterpriseRequest(body?: object) {
+    const r = await fetch('/api/enterprise', {
+      method: body ? 'POST' : 'GET',
+      headers: {
+        'Content-Type':'application/json',
+        'X-Nexus':'hub',
+        'X-Nexus-Account':String(access.user.id),
+        'X-Nexus-Office':access.office,
+      },
+      ...(body ? {body:JSON.stringify(body)} : {}),
+    })
+    const value = await r.json()
+    if (!r.ok) throw Error(value.error || 'enterprise_unavailable')
+    return value
+  }
+  useEffect(() => {
+    if (page !== 'command' || !manager) return
+    let active = true
+    const refresh = async () => {
+      try {
+        const value = await missionRequest()
+        const enterpriseValue = await enterpriseRequest()
+        if (active) { setMissions(value); setEnterpriseData(enterpriseValue); setMissionError('') }
+      } catch (e) {
+        if (active) setMissionError((e as Error).message)
+      }
+    }
+    void refresh()
+    const timer = setInterval(refresh, 10000)
+    return () => { active = false; clearInterval(timer) }
+  }, [page, manager, access.user.id, access.office])
   async function act(c: Action, success = '', close = false) {
     const result = await sync(c)
     if (result) {
@@ -678,12 +733,165 @@ export default function Home({ access }: { access: Access }) {
         ]
       : manager
         ? [
+            ['command', Activity, t('Mission control', 'Kontwòl misyon')],
             ['team', Users, t('My team', 'Ekip mwen')],
             ['monitor', Activity, t('Monitoring', 'Siveyans')],
           ]
         : []) as [string, LucideIcon, string][]),
     ['history', History, t('Activity log', 'Istorik')],
+    ['connected', Boxes, t('Connected services','Sèvis konekte')],
   ]
+  const commandCenter = (
+    <div className="nexus-command">
+      <section className="nexus-command-hero">
+        <div>
+          <span className="nexus-eyebrow">INTELLIGENCE COMMAND CENTER</span>
+          <h2>NEXUS AI COMPANY</h2>
+          <p>Authorized mission execution with human approval and observable events.</p>
+        </div>
+        <div className="nexus-system-state"><i /> System available</div>
+      </section>
+      <div className="nexus-module-nav" role="tablist" aria-label="Nexus modules">
+        {[
+          'Mission Control','Agent Swarm','Knowledge Graph','Intelligence Feed','Competitive War Room',
+          'Live Voice','Business Operations','Customer Center','Workforce Center','Memory Center',
+          'Evaluation Lab','Security Center','Cost and Performance','Time Machine','Settings',
+        ].map((name) =>
+          <button key={name} role="tab" aria-selected={commandModule===name} className={commandModule===name?'selected':''} onClick={() => setCommandModule(name)}>
+            {name}
+          </button>
+        )}
+      </div>
+      {commandModule !== 'Mission Control' && (
+        <section className="nexus-panel nexus-module-detail">
+          <h3>{commandModule}</h3>
+          {commandModule === 'Agent Swarm' && (
+            <div className="nexus-swarm">
+              {[...new Set((missions?.events || []).map((e) => e.agent))].map((agent) =>
+                <div className="nexus-agent-orb" key={agent}><i /><strong>{agent}</strong></div>
+              )}
+              {!missions?.events?.length && <p>No measured agent executions yet.</p>}
+            </div>
+          )}
+          {commandModule === 'Knowledge Graph' && (
+            <><button className="nexus-ghost" onClick={async()=>{try{setEnterpriseData({...enterpriseData,...await enterpriseRequest({op:'graph'})})}catch(e){setMissionError((e as Error).message)}}}>Refresh from authorized documents</button>
+              {enterpriseData?.entities?.length ? <div className="nexus-record-list">{enterpriseData.entities.map((e:any)=><article key={e.id}><strong>{e.name}</strong><small>{e.kind} · source {e.source_id}</small></article>)}</div> : <p>No graph entities loaded.</p>}
+            </>
+          )}
+          {commandModule === 'Memory Center' && (
+            <div className="nexus-record-list">
+              {enterpriseData?.memories?.map((m:any) => <article key={m.id}><strong>{m.kind} memory</strong><p>{m.content}</p><small>Importance {m.importance} · {m.provenance}</small></article>)}
+              {!enterpriseData?.memories?.length && <p>No retained memories. Sensitive conversations are not retained automatically.</p>}
+            </div>
+          )}
+          {commandModule === 'Live Voice' && (
+            <button className="nexus-primary" onClick={async () => {
+              try {
+                const value = await enterpriseRequest({op:'voiceStart',language:lang==='fr'?'fr-FR':lang==='es'?'es-US':'en-US'})
+                setEnterpriseData(await enterpriseRequest())
+                setMissionError(value.configured ? '' : 'Browser voice session opened. Live WebRTC and external telephony require provider configuration.')
+              } catch (e) { setMissionError((e as Error).message) }
+            }}><Mic size={16}/> Start voice session</button>
+          )}
+          {commandModule === 'Evaluation Lab' && (
+            <div className="nexus-record-list">
+              {enterpriseData?.evaluations?.map((e:any) => <article key={e.id}><strong>{e.name}</strong><small>{e.model} · {e.prompt_version} · {e.status}</small></article>)}
+              {!enterpriseData?.evaluations?.length && <p>No evaluation runs. No benchmark scores have been fabricated.</p>}
+            </div>
+          )}
+          {commandModule === 'Cost and Performance' && (
+            <p>Actual model usage is unknown until a configured provider returns usage data. No cost is reported as $0.</p>
+          )}
+          {commandModule === 'Time Machine' && (
+            <div className="nexus-record-list">{missions?.missions.map((m) => <article key={m.id}><strong>{m.objective}</strong><small>{m.status} · {new Date(m.createdAt).toLocaleString()}</small></article>)}</div>
+          )}
+          {!['Agent Swarm','Knowledge Graph','Memory Center','Live Voice','Evaluation Lab','Cost and Performance','Time Machine'].includes(commandModule) && (
+            <p>{commandModule} navigation is available. Enterprise data for this module is either preserved in existing business workflows or awaiting an approved external integration.</p>
+          )}
+        </section>
+      )}
+      <div className="nexus-command-grid">
+        <section className="nexus-panel nexus-mission-create">
+          <h3>Create mission</h3>
+          <label>
+            Objective
+            <textarea
+              rows={3}
+              maxLength={500}
+              value={entry}
+              onChange={(e) => setEntry(e.target.value)}
+              placeholder="Example: Review this week's authorized workload and identify operational risks."
+            />
+          </label>
+          <button
+            className="nexus-primary"
+            disabled={missionBusy || entry.trim().length < 3}
+            onClick={async () => {
+              setMissionBusy(true)
+              setMissionError('')
+              try {
+                await missionRequest({ op: 'create', objective: entry.trim() })
+                setEntry('')
+                setMissions(await missionRequest())
+              } catch (e) { setMissionError((e as Error).message) }
+              finally { setMissionBusy(false) }
+            }}
+          >
+            <Plus size={16} /> Launch bounded mission
+          </button>
+        </section>
+        <section className="nexus-panel nexus-mission-list">
+          <div className="nexus-section-title"><h3>Active missions</h3><small>{missions?.missions.filter((m) => !['completed','cancelled','failed'].includes(m.status)).length ?? 0} open</small></div>
+          {!missions && <p>Loading authorized missions…</p>}
+          {missions?.missions.map((m) => (
+            <article className="nexus-mission-row" key={m.id}>
+              <div>
+                <strong>{m.objective}</strong>
+                <small>{m.status.replaceAll('_',' ')} · iteration {m.iteration}/{m.maxIterations}</small>
+              </div>
+              {m.status === 'awaiting_approval' ? (
+                <button
+                  className="nexus-primary"
+                  disabled={missionBusy}
+                  onClick={async () => {
+                    setMissionBusy(true)
+                    try { await missionRequest({ op: 'approve', id: m.id }); setMissions(await missionRequest()) }
+                    catch (e) { setMissionError((e as Error).message) }
+                    finally { setMissionBusy(false) }
+                  }}
+                >Approve</button>
+              ) : !['completed','cancelled','failed'].includes(m.status) ? (
+                <button
+                  className="nexus-ghost"
+                  disabled={missionBusy}
+                  onClick={async () => {
+                    setMissionBusy(true)
+                    try { await missionRequest({ op: 'cancel', id: m.id }); setMissions(await missionRequest()) }
+                    catch (e) { setMissionError((e as Error).message) }
+                    finally { setMissionBusy(false) }
+                  }}
+                >Cancel</button>
+              ) : null}
+            </article>
+          ))}
+          {missions && !missions.missions.length && <p>No missions yet. Create one above.</p>}
+        </section>
+        <section className="nexus-panel nexus-events">
+          <div className="nexus-section-title"><h3>Execution trace</h3><small>Measured backend events</small></div>
+          {missions?.events.slice(0,12).map((e) => (
+            <div className="nexus-event" key={e.id}>
+              <span className={'nexus-event-dot ' + e.status} />
+              <div><strong>{e.agent}</strong><small>{e.type}</small></div>
+              <time>{new Date(e.startedAt).toLocaleTimeString()}</time>
+            </div>
+          ))}
+          {missions && !missions.events.length && <p>No execution events.</p>}
+        </section>
+      </div>
+      {missionError && <p className="nexus-error" role="alert">{missionError}</p>}
+    </div>
+  )
+
   const head =
     page === 'home'
       ? client
@@ -698,16 +906,21 @@ export default function Home({ access }: { access: Access }) {
           <X />
         </button>
       </div>
-      <button className="switcher" onClick={switcher}>
+      <button className="switcher ncc-ghost" onClick={switcher}>
         <span className="swicon">
           {client ? <UserRound size={18} /> : <BriefcaseBusiness size={18} />}
         </span>
         <span>{client ? t('Personal', 'Pèsonèl') : roleName(a.role)}</span>
         <ChevronDown size={16} />
       </button>
-      <nav>
+      <nav aria-label={t('Workspace navigation', 'Navigasyon espas travay')}>
         {tabs.map(([key, Icon, label]) => (
-          <button key={key} aria-current={page === key ? 'page' : undefined} onClick={() => go(key)}>
+          <button
+            className="ncc-ghost"
+            key={key}
+            aria-current={page === key ? 'page' : undefined}
+            onClick={() => go(key)}
+          >
             <Icon size={19} />
             {label}
             {key === 'updates' && unread > 0 ? <b className="count">{unread}</b> : null}
@@ -721,6 +934,7 @@ export default function Home({ access }: { access: Access }) {
             const b = provider(k)
             return (
               <button
+                className="ncc-ghost"
                 key={k}
                 onClick={() => {
                   setPid(k)
@@ -732,7 +946,7 @@ export default function Home({ access }: { access: Access }) {
               </button>
             )
           })}
-          <button className="mutebtn" onClick={() => go('explore')}>
+          <button className="mutebtn ncc-ghost" onClick={() => go('explore')}>
             <Plus size={18} />
             {t('Add provider', 'Ajoute patnè')}
           </button>
@@ -740,18 +954,18 @@ export default function Home({ access }: { access: Access }) {
       ) : (
         <div className="subnav">
           <h4>{t('Current location', 'Kote w ye')}</h4>
-          <button onClick={switcher}>
+          <button className="ncc-ghost" onClick={switcher}>
             <Badge small kind={business.sector} />
             {business.name}
           </button>
         </div>
       )}
       <div className="sidefoot">
-        <button onClick={switcher}>
+        <button className="ncc-ghost" onClick={switcher}>
           <Building2 size={19} />
           {t('Account & access', 'Kont ak aksè')}
         </button>
-        <button onClick={() => modal('settings')}>
+        <button className="ncc-ghost" onClick={() => modal('settings')}>
           <Settings size={19} />
           {t('Settings', 'Paramèt')}
         </button>
@@ -844,6 +1058,31 @@ export default function Home({ access }: { access: Access }) {
   )
   const home = (
     <>
+      <section className="nx-personal-command" aria-label={t('Personal AI workspace','Espas AI pèsonèl')}>
+        <div className="nx-personal-intro">
+          <div className="nx-personal-icon"><Sparkles size={29}/></div>
+          <div>
+            <span className="nx-eyebrow">{t('Personal AI workspace','Espas AI pèsonèl')}</span>
+            <h2>{t('Your day, connected.','Jounen w, konekte.')}</h2>
+            <p>{t('Manage your services, appointments and reminders — or ask Nexus for help.','Jere sèvis, randevou ak rapèl ou — oswa mande Nexus èd.')}</p>
+          </div>
+          <button className="nx-personal-primary" onClick={() => modal('ask')}><Sparkles size={17}/>{t('Ask Nexus','Mande Nexus')}</button>
+        </div>
+        <div className="nx-personal-metrics">
+          {[
+            {icon:CalendarCheck,label:t('Upcoming bookings','Randevou k ap vini'),count:up.length,target:'bookings'},
+            {icon:Activity,label:t('In progress','An kou'),count:running.length,target:'bookings'},
+            {icon:AlarmClock,label:t('Reminders','Rapèl'),count:med.length,target:'reminders'},
+            {icon:Bell,label:t('Unread updates','Mizajou poko li'),count:unread,target:'updates'},
+          ].map(({icon:Icon,label,count,target})=><button key={label} onClick={()=>go(target)} className="nx-personal-metric"><Icon size={19}/><strong>{count}</strong><span>{label}</span><ChevronRight size={14} className="nx-personal-chevron"/></button>)}
+        </div>
+        <div className="nx-personal-actions">
+          <button onClick={()=>go('explore')}><Compass size={18}/>{t('Discover services','Dekouvri sèvis')}</button>
+          <button onClick={()=>go('connected')}><Boxes size={18}/>{t('Connected services','Sèvis konekte')}</button>
+          <button onClick={()=>go('history')}><History size={18}/>{t('Activity log','Istorik')}</button>
+          <button onClick={switcher}><ShieldCheck size={18}/>{t('Account & access','Kont ak aksè')}</button>
+        </div>
+      </section>
       {live ? (
         <section className={'hero ' + (provider(live.pid).sector === 'auto' ? 'automotive' : '')}>
           {provider(live.pid).sector === 'auto' ? (
@@ -914,7 +1153,7 @@ export default function Home({ access }: { access: Access }) {
           {Object.keys(lines)
             .slice(0, 5)
             .map((kind) => (
-              <button key={kind} onClick={() => go('explore', kind)}>
+              <button className="ncc-panel" key={kind} onClick={() => go('explore', kind)}>
                 <Badge kind={kind} />
                 <strong>{txt(lines[kind])}</strong>
               </button>
@@ -922,13 +1161,13 @@ export default function Home({ access }: { access: Access }) {
         </div>
       </section>
       <div className="columns">
-        <section className="card">
+        <section className="card ncc-panel">
           {section(t('Upcoming bookings', 'Randevou k ap vini'), 'bookings', up.length)}
           {up.length
             ? up.slice(0, 3).map(row)
             : no(t('No upcoming bookings', 'Pa gen randevou k ap vini'))}
         </section>
-        <section className="card">
+        <section className="card ncc-panel">
           {section(t('Recent updates', 'Dènye mizajou'), 'updates')}
           {updates.length
             ? updates.slice(0, 3).map(update)
@@ -980,7 +1219,7 @@ export default function Home({ access }: { access: Access }) {
       ])}
       <div className="grid">
         {people.map((b) => (
-          <div key={b.id} className="card biz">
+          <div key={b.id} className="card biz ncc-panel">
             <div className="between">
               <Badge kind={b.sector} />
               {me?.links.includes(b.id) ? (
@@ -1054,7 +1293,7 @@ export default function Home({ access }: { access: Access }) {
             )
           : []),
       ])}
-      <section className="card">
+      <section className="card ncc-panel">
         {visible.length
           ? visible.map(row)
           : no(t('No matching bookings', 'Pa gen randevou ki koresponn'))}
@@ -1123,7 +1362,7 @@ export default function Home({ access }: { access: Access }) {
         <Plus />
         {t('Add reminder', 'Ajoute rapèl')}
       </button>
-      <section className="card gap">
+      <section className="card gap ncc-panel">
         {med.length ? (
           med.map(reminderLine)
         ) : (
@@ -1133,7 +1372,7 @@ export default function Home({ access }: { access: Access }) {
       {rs.some((r) => r.done) && (
         <>
           <h2 className="gap">{t('Acknowledged', 'Ou konfime')}</h2>
-          <section className="card gap">{rs.filter((r) => r.done).map(reminderLine)}</section>
+          <section className="card gap ncc-panel">{rs.filter((r) => r.done).map(reminderLine)}</section>
         </>
       )}
     </>
@@ -1163,7 +1402,7 @@ export default function Home({ access }: { access: Access }) {
         )}
       </div>
       {due.map(reminderLine)}
-      <section className="card">
+      <section className="card ncc-panel">
         {updates.length
           ? updates.map(({ o: b, e }) => (
               <button className="row wrap" key={e.id} onClick={() => detail(b)}>
@@ -1224,7 +1463,7 @@ export default function Home({ access }: { access: Access }) {
   )
   function audit(slice = false) {
     return (
-      <section className="card gap">
+      <section className="card gap ncc-panel">
         {(slice ? logs.slice(0, 5) : logs).map((l, i) => (
           <div className="row" key={i}>
             <span className={'updateIcon ' + (l.outcome === 'blocked' ? 'barber' : 'plan')}>
@@ -1281,7 +1520,7 @@ export default function Home({ access }: { access: Access }) {
           {directory.length} / {staffList.length} · {t('My team', 'Ekip mwen')}
         </small>
       </div>
-      <section className="card gap">
+      <section className="card gap ncc-panel">
         {directory.slice(0, limit).map(({ name, i }) => (
           <div key={i} className="row wrap">
             <span className="avatar">{initials(name)}</span>
@@ -1328,6 +1567,22 @@ export default function Home({ access }: { access: Access }) {
   )
   const staff = (
     <>
+      {page === 'home' && <section className="nx-personal-command" aria-label={t('Employee workspace','Espas anplwaye')}>
+        <div className="nx-personal-intro">
+          <div className="nx-personal-icon"><BriefcaseBusiness size={29}/></div>
+          <div><span className="nx-eyebrow">{t('Employee workspace','Espas anplwaye')}</span>
+            <h2>{t('Your work, in focus.','Travay ou, byen òganize.')}</h2>
+            <p>{business.name} · {t('Review your authorized assignments and service updates.','Revize travay ak mizajou ou gen otorizasyon pou w wè.')}</p>
+          </div>
+          <button className="nx-personal-primary" onClick={()=>go('bookings')}><ClipboardList size={17}/>{t('Work queue','Dosye travay')}</button>
+        </div>
+        <div className="nx-personal-actions">
+          <button onClick={()=>modal('ask')}><Sparkles size={18}/>{t('Ask Nexus','Mande Nexus')}</button>
+          <button onClick={()=>go('history')}><History size={18}/>{t('Activity log','Istorik')}</button>
+          <button onClick={()=>go('connected')}><Boxes size={18}/>{t('Connected services','Sèvis konekte')}</button>
+          <button onClick={switcher}><ShieldCheck size={18}/>{t('Account & access','Kont ak aksè')}</button>
+        </div>
+      </section>}
       {page === 'monitor' && (
         <div className="callout">
           <Info />
@@ -1353,14 +1608,14 @@ export default function Home({ access }: { access: Access }) {
               [t('Completed', 'Fini'), orders.filter((x) => x.stage === 'closed').length],
             ]
         ).map(([k, n]) => (
-          <div className="card pad" key={k}>
+          <div className="card pad ncc-panel" key={k}>
             <small>{k}</small>
             <h2>{n}</h2>
           </div>
         ))}
       </div>
       {page !== 'monitor' && (
-        <section className="card gap">
+        <section className="card gap ncc-panel">
           {section(t('Work queue', 'Dosye travay'), 'bookings')}
           {openJobs.length
             ? openJobs.slice(0, 6).map(row)
@@ -1541,6 +1796,7 @@ export default function Home({ access }: { access: Access }) {
     add: t('Add reminder', 'Ajoute rapèl'),
     cancel: t('Cancel booking?', 'Anile randevou a?'),
     workspace: t('Account & access', 'Kont ak aksè'),
+    platform:t('Connected services','Sèvis konekte'),
     language: t('Language', 'Lang'),
     ask: t('Ask Nexus', 'Mande Nexus'),
   }
@@ -1611,7 +1867,7 @@ export default function Home({ access }: { access: Access }) {
           <div>
             <strong>{t('Available times', 'Lè ki disponib')} (ET)</strong>
             <div className="slots">
-              {hours.map((h) => {
+              {(p.hours ?? hours).map((h) => {
                 const s = date ? instant(date, h) : 0
                 const disabled =
                   !s ||
@@ -1800,85 +2056,7 @@ export default function Home({ access }: { access: Access }) {
     }
   }
   const answerInfo = answer ? result(answer.intent) : null
-  const askPanel = (
-    <div className="stack">
-      <div className="aihead">
-        <Sparkles size={26} />
-        <h3>{t('How can I help?', 'Kijan m ka ede w?')}</h3>
-      </div>
-      <small>
-        {t(
-          'Ask in English, Creole, French or Spanish. Use fictional details only. No medical advice.',
-          'Ekri an kreyòl, anglè, fransè oswa panyòl. Sèvi ak done fiktif sèlman. Pa gen konsèy medikal.',
-        )}
-      </small>
-      {answer && answerInfo && (
-        <>
-          <div className="bubble mine" dir="auto">
-            {answer.q}
-          </div>
-          <div className="bubble" lang={answer.locale} dir="auto" role="status">
-            {answerInfo.text}
-            <div className="between gapSmall">
-              <button className="link" onClick={answerInfo.fn}>
-                {answerInfo.cta}
-              </button>
-              <button
-                className="round"
-                aria-label={t('Listen', 'Koute')}
-                onClick={() => play(answerInfo.text, answer.locale)}
-              >
-                <Volume2 size={17} />
-              </button>
-            </div>
-          </div>
-          <small>
-            {answer.model
-              ? t('On-device language model', 'Modèl lang sou aparèy la')
-              : t('Local service lookup', 'Rechèch sèvis lokal')}
-          </small>
-        </>
-      )}
-      <div className="pills ask">
-        {suggestions.map((s) => (
-          <button key={s} onClick={() => speak(s)}>
-            {s}
-          </button>
-        ))}
-      </div>
-      <form
-        className="search"
-        onSubmit={(e) => {
-          e.preventDefault()
-          speak(ask)
-        }}
-      >
-        <input
-          dir="auto"
-          aria-label={t('Ask about a service…', 'Poze yon kesyon sou sèvis…')}
-          value={ask}
-          onChange={(e) => setAsk(e.target.value)}
-          maxLength={200}
-          placeholder={t('Ask about a service…', 'Poze yon kesyon sou sèvis…')}
-        />
-        <button
-          className={mic ? 'round recording' : 'round'}
-          type="button"
-          onClick={listen}
-          aria-label={t('Dictate', 'Dikte')}
-        >
-          <Mic size={18} />
-        </button>
-        <button
-          className="primary send"
-          disabled={thinking || !ask.trim()}
-          aria-label={t('Send', 'Voye')}
-        >
-          {thinking ? '…' : <ArrowUp size={18} />}
-        </button>
-      </form>
-    </div>
-  )
+  const askPanel = <AIChat access={access} lang={lang}/>
   const content: Record<string, React.ReactNode> = {
     workspace: actorModal,
     book: bookingPanel,
@@ -1991,8 +2169,10 @@ export default function Home({ access }: { access: Access }) {
         </button>
       </div>
     ),
+    platform:<Platform access={access} lang={lang}/>,
     settings: (
       <div className="stack">
+        <button className="row" onClick={()=>modal('platform')}><Boxes size={20}/><strong>{t('Connected services','Sèvis konekte')}</strong><ChevronRight size={17}/></button>
         <button className="row" onClick={switcher}>
           <span className="avatar">{initials(user)}</span>
           <span className="grow">
@@ -2049,13 +2229,25 @@ export default function Home({ access }: { access: Access }) {
     ),
   }
   return (
-    <div className={'app ' + (wait ? 'waiting' : '')}>
+    <div
+      className={'app nx-console ncc ' + (wait ? 'waiting' : '')}
+      style={
+        {
+          '--ink': 'var(--ncc-text)',
+          '--text': '#e5e5ee',
+          '--muted': 'var(--ncc-muted)',
+          '--line': 'var(--ncc-border)',
+          '--purple': 'var(--ncc-purple)',
+          '--soft': 'rgba(191,90,242,.12)',
+        } as React.CSSProperties
+      }
+    >
       {nav && <div className="scrim" onClick={() => setNav(false)} />}
-      <aside className={nav ? 'visible' : ''}>{navigation}</aside>
-      <main>
+      <aside className={'nx-rail ' + (nav ? 'visible' : '')}>{navigation}</aside>
+      <main className="nx-content">
         <div className="container">
           <div className="mobile mobilebar">
-            <button aria-label="Menu" onClick={() => setNav(true)}>
+            <button aria-label="Open navigation" aria-expanded={nav} onClick={() => setNav(true)}>
               <Menu />
             </button>
             <Logo />
@@ -2063,8 +2255,8 @@ export default function Home({ access }: { access: Access }) {
               {initials(user)}
             </button>
           </div>
-          <header className="top">
-            <div className="heading">
+          <header className="top ncc-topbar">
+            <div className="heading ncc-heading">
               <h1>{head}</h1>
               <div>
                 {page === 'home'
@@ -2125,6 +2317,10 @@ export default function Home({ access }: { access: Access }) {
             ? client
               ? home
               : staff
+            : page === 'command'
+              ? commandCenter
+            : page === 'connected'
+              ? <Platform access={access} lang={lang}/>
             : page === 'bookings'
               ? bookings
               : page === 'explore'

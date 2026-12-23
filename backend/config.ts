@@ -1,3 +1,6 @@
+import { aiConfig } from './ai.ts'
+import { deliveryConfig } from './delivery.ts'
+import { integrationConfig } from './integrations.ts'
 import type { Identity } from './identity.ts'
 export function config(env: NodeJS.ProcessEnv = process.env) {
   const live = env.NODE_ENV === 'production'
@@ -29,6 +32,11 @@ export function config(env: NodeJS.ProcessEnv = process.env) {
     sso = { issuer: env.OIDC_ISSUER, client: env.OIDC_CLIENT_ID, secret: env.OIDC_CLIENT_SECRET }
   }
   return {
+    ai:aiConfig(env),delivery:deliveryConfig(origin,env),integrations:integrationConfig(env.INTEGRATIONS_JSON||'{}'),
+    visionModel:env.NEXUS_VISION_MODEL || '',
+    media:{whisperModel:env.NEXUS_WHISPER_MODEL,ffmpegPath:env.NEXUS_FFMPEG_PATH,whisperPath:env.NEXUS_WHISPER_PATH},
+    voiceOffice:env.VOICE_OFFICE||'',
+    workers:env.NODE_ENV!=='test'&&env.NEXUS_WORKERS!=='off',
     port,
     origin,
     db,

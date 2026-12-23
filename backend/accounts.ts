@@ -27,6 +27,7 @@ export const accountInput = z.discriminatedUnion('op', [
     .strict(),
   z.object({ op: z.literal('login'), login: username, password: z.string().min(1).max(160) }).strict(),
   z.object({ op: z.literal('logout') }).strict(),
+  z.object({op:z.literal('recover'),login:username,code:z.string().length(43),password}).strict(),
   z.object({ op: z.literal('setup') }).strict(),
   z.object({ op: z.literal('verify'), code: z.string().regex(/^\d{6}$/) }).strict(),
   z.object({ op: z.literal('join'), code: z.string().length(43) }).strict(),
@@ -52,11 +53,12 @@ export async function issue(q: SQL, uid: number, old: string, now: number, stron
     now - idle,
     now - lifetime,
   ])
-  await q('INSERT INTO sessions(digest,uid,issued,touched,strong) VALUES($1,$2,$3,$3,$4)', [
+  await q('INSERT INTO sessions(digest,uid,issued,touched,strong,stepup_at) VALUES($1,$2,$3,$3,$4,$5)', [
     digest(id),
     uid,
     now,
     strong,
+    strong?now:null,
   ])
   return id
 }
@@ -68,8 +70,8 @@ export async function authenticate(
   challenge = false,
 ) {
   const [user] = await q(
-    `SELECT s.digest,s.issued,s.strong,s.pending_box,p.id,p.login,p.otp_box,p.otp_step,p.display_box FROM sessions s
- JOIN people p ON s.uid=p.id WHERE s.digest=$1 AND s.touched>$2 AND s.issued>$3
+    `SELECT s.digest,s.issued,s.strong,s.stepup_at,s.pending_box,p.id,p.login,p.otp_box,p.otp_step,p.display_box FROM sessions s
+ JOIN people p ON s.uid=p.id WHERE s.digest=$1 AND s.touched>$2 AND s.issued>$3 AND p.disabled=false
  ${write ? 'FOR UPDATE OF s' : 'FOR SHARE OF s'}`,
     [digest(cookie), now - idle, now - lifetime],
   )
@@ -78,8 +80,12 @@ export async function authenticate(
   if (write) await q('UPDATE sessions SET touched=$1 WHERE digest=$2', [now, user.digest])
   return user
 }
+export function hasRecentStepUp(user:Record<string,unknown>,now:number){
+  const latest=Math.max(Number(user.issued),Number(user.stepup_at||0))
+  return user.strong===true&&Number.isFinite(latest)&&now-latest<600000
+}
 export async function membership(q: SQL, uid: number, office: string, strong: boolean) {
-  requireAccess(strong && provider(office))
+  requireAccess(strong && /^[a-z0-9-]{1,24}$/.test(office))
   const [m] = await q('SELECT role FROM members WHERE uid=$1 AND office=$2 AND active FOR SHARE', [
     uid,
     office,
@@ -96,7 +102,7 @@ export async function invite(
   issuer?: number,
 ) {
   requireAccess(provider(office) && (!issuer || role !== 'manager'))
-  const [target] = await q('SELECT id FROM people WHERE login=$1 FOR UPDATE', [username.parse(login)])
+  const [target] = await q('SELECT id FROM people WHERE login=$1 AND disabled=false FOR UPDATE', [username.parse(login)])
   requireAccess(target && target.id !== issuer, 'recipient', 400)
   const code = token()
   await q('UPDATE invites SET used=$1 WHERE office=$2 AND recipient=$3 AND used IS NULL AND role=$4', [
@@ -116,7 +122,11 @@ export function accounts(db: Store, v: Vault) {
   async function info(cookie: string, now: number) {
     return db.tx(async (q) => {
       const u = await authenticate(q, cookie, now, false, true)
-      if (u.otp_box && !u.strong) return { challenge: true }
+      if (u.otp_box && !u.strong) {
+        await scope(q,u.id)
+        const [credential]=await q('SELECT 1 FROM nexus_passkeys WHERE uid=$1 LIMIT 1',[u.id])
+        return { challenge: true,id:u.id,passkey:!!credential }
+      }
       const memberships = u.strong
         ? await q('SELECT role,office FROM members WHERE uid=$1 AND active ORDER BY office', [u.id])
         : []
@@ -146,7 +156,7 @@ export function accounts(db: Store, v: Vault) {
         return { cookie: await issue(q, p.id, cookie, now) }
       })
     }
-    const [p] = await db.tx((q) => q('SELECT id,password_hash FROM people WHERE login=$1', [c.login]))
+    const [p] = await db.tx((q) => q('SELECT id,password_hash FROM people WHERE login=$1 AND disabled=false', [c.login]))
     const ok = await matches(c.password, p?.password_hash)
     if (!ok) {
       await db.tx((q) => audit(q, p?.id ?? null, 'login', false))
@@ -164,10 +174,20 @@ export function accounts(db: Store, v: Vault) {
     expected?: number,
   ): Promise<{ cookie?: string; body?: object }> {
     if (c.op === 'login' || c.op === 'register') return passwordLogin(c, cookie, now)
+    if(c.op==='recover'){
+      const hash=await passwordHash(c.password)
+      return db.tx(async q=>{
+        const [u]=await q('SELECT id FROM people WHERE login=$1 AND disabled=false FOR UPDATE',[c.login]);requireAccess(u,'recovery',401)
+        const rows=await q('DELETE FROM recovery_codes WHERE uid=$1 AND digest=$2 RETURNING uid',[u.id,digest(c.code)]);requireAccess(rows.length,'recovery',401)
+        await q('UPDATE people SET password_hash=$1,otp_box=NULL,otp_step=-1 WHERE id=$2',[hash,u.id])
+        await q('DELETE FROM sessions WHERE uid=$1',[u.id]);await q('DELETE FROM phone_sessions WHERE uid=$1',[u.id])
+        await audit(q,u.id,'account.recovered');return {cookie:await issue(q,u.id,cookie,now)}
+      })
+    }
     if (c.op === 'logout') {
       await db.tx(async (q) => {
         const [s] = await q('DELETE FROM sessions WHERE digest=$1 RETURNING uid', [digest(cookie)])
-        if (s) await audit(q, s.uid, 'logout')
+        if (s) { await q('DELETE FROM phone_sessions WHERE uid=$1',[s.uid]); await audit(q, s.uid, 'logout') }
       })
       return { cookie: '' }
     }
@@ -235,6 +255,7 @@ export function accounts(db: Store, v: Vault) {
         await audit(q, u.id, 'join.' + i.role, true, i.office)
         return { body: { office: i.office, role: i.role } }
       }
+      if(c.op==='invite'||c.op==='revoke')requireAccess(hasRecentStepUp(u,now),'reauth',403)
       requireAccess((await membership(q, u.id, c.office, u.strong)) === 'manager')
       if (c.op === 'invite')
         return { body: { code: await invite(q, c.office, c.role, c.login, now, u.id) } }

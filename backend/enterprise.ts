@@ -1,0 +1,306 @@
+import { randomUUID } from 'node:crypto'
+import { z } from 'zod'
+import { authenticate, hasRecentStepUp, membership } from './accounts.ts'
+import { audit, requireAccess, scope, type Store } from './db.ts'
+import { agentMarketplace } from '../lib/agent-marketplace.ts'
+import { hybridRetrieve } from './ai.ts'
+import type { Vault } from './security.ts'
+import { loadKnowledgeSources } from './knowledge.ts'
+import { describeImage, analyzeMedia, type MediaOptions } from './media.ts'
+import { extractDocumentText } from './document-extraction.ts'
+import { indexDocumentGraph, graphRelatedSourceIds } from './graph.ts'
+
+const command = z.discriminatedUnion('op', [
+  z.object({ op: z.literal('overview') }).strict(),
+  z.object({ op: z.literal('memoryCreate'), kind: z.enum(['short','long','episodic']), content: z.string().trim().min(1).max(4000), importance: z.number().int().min(0).max(100).optional(), expiresAt: z.number().int().positive().optional() }).strict(),
+  z.object({ op: z.literal('memoryDelete'), id: z.string().uuid() }).strict(),
+  z.object({ op: z.literal('telemetry') }).strict(),
+  z.object({ op: z.literal('graph') }).strict(),
+  z.object({ op: z.literal('evaluationCreate'), name: z.string().trim().min(1).max(120), model: z.string().trim().min(1).max(120), promptVersion: z.string().trim().min(1).max(120) }).strict(),
+  z.object({ op: z.literal('toolPropose'), name: z.string().trim().min(1).max(120), version: z.string().trim().min(1).max(40), schema: z.unknown(), permission: z.string().trim().min(1).max(120) }).strict(),
+  z.object({ op: z.literal('toolApprove'), id: z.string().uuid() }).strict(),
+  z.object({ op: z.literal('toolRun'), id: z.string().uuid(), input: z.object({ query: z.string().trim().min(1).max(500) }).strict() }).strict(),
+  z.object({ op: z.literal('voiceStart'), language: z.enum(['en-US','fr-FR','es-US','ht-HT']) }).strict(),
+  z.object({ op: z.literal('voiceEnd'), id: z.string().uuid(), interrupted: z.boolean().optional() }).strict(),
+  z.object({
+    op: z.literal('upload'),
+    name: z.string().trim().min(1).max(180),
+    mime: z.enum(['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','text/plain','text/csv','application/json','image/png','image/jpeg','audio/mpeg','audio/wav','video/mp4']),
+    data: z.string().min(1).max(1400000),
+  }).strict(),
+  z.object({ op: z.literal('imageAnalyze'), id: z.string().uuid() }).strict(),
+  z.object({ op: z.literal('mediaAnalyze'), id: z.string().uuid() }).strict(),
+  z.object({ op: z.literal('uploadDelete'), id: z.string().uuid() }).strict(),
+  z.object({ op: z.literal('agentList') }).strict(),
+  z.object({
+    op: z.literal('agentConfigure'),
+    agentId: z.string().regex(/^[a-z][a-z0-9_]{1,63}$/),
+    enabled: z.boolean(),
+    instructions: z.string().max(4000),
+    languages: z.array(z.enum(['en','fr','ht','es'])).min(1).max(4).refine((items)=>new Set(items).size===items.length),
+    knowledgeSources: z.array(z.string().uuid()).max(100).refine((items)=>new Set(items).size===items.length),
+    usageLimit: z.number().int().min(1).max(100000),
+    costLimitUsd: z.number().min(0).max(100000),
+    humanEscalation: z.boolean(),
+  }).strict(),
+])
+
+export function enterprise(db: Store, box: Vault, visionModel='', imageRequest:typeof fetch=fetch,mediaOptions:MediaOptions={}) {
+  return async (cookie: string, uid: number, office: string, now: number, input: unknown) => {
+    const image=command.safeParse(input)
+    if(image.success&&(image.data.op==='imageAnalyze'||image.data.op==='mediaAnalyze')){
+      const id=image.data.id
+      const file=await db.tx(async q=>{
+        const user=await authenticate(q,cookie,now,true)
+        requireAccess(user.id===uid,'signin',401)
+        await scope(q,uid,office)
+        requireAccess(await membership(q,uid,office,user.strong)==='manager','manager_required')
+        const [row]=await q('SELECT mime_type,payload FROM nexus_uploads WHERE id=$1 AND office=$2 AND uid=$3',[id,office,uid])
+        requireAccess(row,'upload_not_found',404)
+        return {mime:String(row.mime_type),base64:box.open<string>('upload:'+id,row.payload)}
+      })
+      const description=image.data.op==='imageAnalyze'?await describeImage(visionModel,file.mime,file.base64,imageRequest):await analyzeMedia(mediaOptions,visionModel,file.mime,file.base64,imageRequest)
+      await db.tx(async q=>{
+        const user=await authenticate(q,cookie,Date.now(),true)
+        requireAccess(user.id===uid,'signin',401)
+        await scope(q,uid,office)
+        requireAccess(await membership(q,uid,office,user.strong)==='manager','manager_required')
+        const updated=await q('UPDATE nexus_uploads SET transcript=$1 WHERE id=$2 AND office=$3 AND uid=$4 RETURNING id',[box.seal('upload-transcript:'+id,description),id,office,uid])
+        requireAccess(updated.length===1,'upload_not_found',404)
+        await audit(q,uid,image.data.op==='imageAnalyze'?'multimodal.image_review_generated':'multimodal.media_review_generated',true,office)
+      })
+      return {description,verification:'unverified_model_output'}
+    }
+    return db.tx(async (q) => {
+      const u = await authenticate(q, cookie, now, true)
+      requireAccess(u.id === uid, 'signin', 401)
+      requireAccess(office, 'organization')
+      await scope(q, uid, office)
+      const role = await membership(q, uid, office, u.strong)
+      const p = command.safeParse(input)
+      requireAccess(p.success, 'invalid', 400)
+      const c = p.data
+
+      if (c.op === 'memoryCreate' || c.op === 'memoryDelete') {
+        if (c.op === 'memoryDelete') {
+          await q('DELETE FROM nexus_memories WHERE id=$1 AND office=$2 AND uid=$3', [c.id, office, uid])
+          await audit(q, uid, 'memory.deleted', true, office)
+          return { ok: true }
+        }
+        const id = randomUUID()
+        await q(
+          'INSERT INTO nexus_memories(id,office,uid,kind,content,importance,expires_at,provenance,created_at,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+          [id, office, uid, c.kind, c.content, c.importance ?? 50, c.expiresAt ?? null, 'user_created', now, now],
+        )
+        await audit(q, uid, 'memory.created', true, office)
+        return { id }
+      }
+      if (c.op === 'voiceStart') {
+        const id = randomUUID()
+        await q(
+          'INSERT INTO nexus_voice_sessions(id,office,uid,transport,status,language,started_at) VALUES($1,$2,$3,$4,$5,$6,$7)',
+          [id, office, uid, 'browser', 'connected', c.language, now],
+        )
+        await audit(q, uid, 'voice.session_started', true, office)
+        return { id, configured: false, transport: 'browser_speech_api' }
+      }
+      if (c.op === 'voiceEnd') {
+        await q(
+          "UPDATE nexus_voice_sessions SET status=$3,ended_at=$4 WHERE id=$1 AND office=$2 AND uid=$5",
+          [c.id, office, c.interrupted ? 'interrupted' : 'ended', now, uid],
+        )
+        await audit(q, uid, 'voice.session_ended', true, office)
+        return { ok: true }
+      }
+      if (c.op === 'upload') {
+        requireAccess(c.data.length <= 1400000, 'file_too_large', 413)
+        const data = Buffer.from(c.data, 'base64')
+        requireAccess(data.toString('base64').replace(/=+$/,'')===c.data.replace(/=+$/,''),'invalid_file_encoding',400)
+        const bytes = data.byteLength
+        requireAccess(bytes>0,'invalid_file_encoding',400)
+        requireAccess(bytes <= 1024 * 1024, 'file_too_large', 413)
+        const id = randomUUID()
+        const extracted = await extractDocumentText(c.mime, data)
+        await q(
+          'INSERT INTO nexus_uploads(id,office,uid,name,mime_type,bytes,payload,transcript,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+          [id, office, uid, c.name, c.mime, bytes, box.seal('upload:'+id,c.data), extracted ? box.seal('upload-transcript:'+id,extracted) : null, now],
+        )
+        await audit(q, uid, 'multimodal.upload_recorded', true, office)
+        return {
+          id,
+          extractedText: extracted,
+          analysis: extracted
+            ? 'Text extracted locally.'
+            : 'File stored encrypted. Analyze using the configured local vision or speech runtime.',
+        }
+      }
+      if (c.op === 'uploadDelete') {
+        await q('DELETE FROM nexus_uploads WHERE id=$1 AND office=$2 AND uid=$3', [c.id, office, uid])
+        await audit(q, uid, 'multimodal.upload_deleted', true, office)
+        return { ok: true }
+      }
+      requireAccess(role === 'manager', 'manager_required')
+      if (c.op === 'agentList') {
+        const rows = await q(
+          'SELECT agent_id,enabled,instructions,languages,knowledge_sources,usage_limit,cost_limit_usd,human_escalation,updated_at FROM nexus_agent_configs WHERE office=$1',
+          [office],
+        )
+        const knowledge = await q('SELECT id,title FROM knowledge WHERE office=$1 ORDER BY updated DESC LIMIT 100', [office])
+        const monthStart=Date.UTC(new Date(now).getUTCFullYear(),new Date(now).getUTCMonth(),1)
+        const usageRows=await q(
+          'SELECT agent_id,calls,cost_usd,reserved_usd FROM nexus_agent_usage WHERE office=$1 AND month_start=$2',
+          [office,monthStart],
+        )
+        const saved = new Map(rows.map((row) => [row.agent_id, row]))
+        const usage=new Map(usageRows.map(row=>[row.agent_id,{
+          calls:Number(row.calls),costUsd:Number(row.cost_usd),reservedUsd:Number(row.reserved_usd),
+        }]))
+        return {
+          agents: agentMarketplace.map((template) => {
+            const row = saved.get(template.id)
+            return {
+              ...template,
+              configuration: row
+                ? {
+                    enabled: row.enabled,
+                    instructions: row.instructions,
+                    languages: JSON.parse(row.languages) as string[],
+                    knowledgeSources: JSON.parse(row.knowledge_sources) as string[],
+                    usageLimit: row.usage_limit,
+                    costLimitUsd: Number(row.cost_limit_usd),
+                    humanEscalation: row.human_escalation,
+                    updatedAt: row.updated_at,
+                    usage:usage.get(template.id)||{calls:0,costUsd:0,reservedUsd:0},
+                  }
+                : null,
+            }
+          }),
+          knowledge,
+        }
+      }
+      if (c.op === 'agentConfigure') {
+        const template = agentMarketplace.find((item) => item.id === c.agentId)
+        requireAccess(template, 'agent_unknown', 404)
+        requireAccess(hasRecentStepUp(u, now), 'reauth', 403)
+        const availableSources = await q(
+          'SELECT id FROM knowledge WHERE office=$1 AND id=ANY($2::text[])',
+          [office,c.knowledgeSources],
+        )
+        requireAccess(availableSources.length===c.knowledgeSources.length,'knowledge_source',403)
+        await q(
+          `INSERT INTO nexus_agent_configs(office,agent_id,enabled,instructions,languages,knowledge_sources,usage_limit,cost_limit_usd,human_escalation,updated_at)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+           ON CONFLICT(office,agent_id) DO UPDATE SET enabled=EXCLUDED.enabled,instructions=EXCLUDED.instructions,
+             languages=EXCLUDED.languages,knowledge_sources=EXCLUDED.knowledge_sources,usage_limit=EXCLUDED.usage_limit,cost_limit_usd=EXCLUDED.cost_limit_usd,
+             human_escalation=EXCLUDED.human_escalation,updated_at=EXCLUDED.updated_at`,
+          [office,c.agentId,c.enabled,c.instructions,JSON.stringify(c.languages),JSON.stringify(c.knowledgeSources),c.usageLimit,c.costLimitUsd.toFixed(2),c.humanEscalation,now],
+        )
+        await audit(q, uid, 'agent.configuration.updated', true, office)
+        return { ok: true }
+      }
+      if (c.op === 'evaluationCreate') {
+        const id = randomUUID()
+        await q(
+          'INSERT INTO nexus_evaluations(id,office,name,model,prompt_version,status,payload,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
+          [id, office, c.name, c.model, c.promptVersion, 'queued', '{"results":[],"note":"Not executed"}', now],
+        )
+        await audit(q, uid, 'evaluation.created', true, office)
+        return { id }
+      }
+      if (c.op === 'toolPropose') {
+        const id = randomUUID()
+        const schema = JSON.stringify(c.schema)
+        requireAccess(schema.length <= 12000, 'tool_schema_limit', 413)
+        await q(
+          'INSERT INTO nexus_tools(id,office,name,version,schema,status,permission,created_at,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+          [id, office, c.name, c.version, schema, 'proposed', c.permission, now, now],
+        )
+        await audit(q, uid, 'tool.proposed', true, office)
+        return { id }
+      }
+      if (c.op === 'toolApprove') {
+        const approved = await q(
+          "UPDATE nexus_tools SET status='approved',updated_at=$3 WHERE id=$1 AND office=$2 AND status='proposed' RETURNING id",
+          [c.id, office, now],
+        )
+        requireAccess(approved.length === 1, 'tool_not_approvable', 409)
+        await audit(q, uid, 'tool.approved', true, office)
+        return { ok: true }
+      }
+      if (c.op === 'toolRun') {
+        requireAccess(role === 'manager' || role === 'employee', 'staff_required')
+        const [tool] = await q(
+          "SELECT name,version,schema,permission FROM nexus_tools WHERE id=$1 AND office=$2 AND status='approved'",
+          [c.id, office],
+        )
+        requireAccess(tool, 'tool_not_approved', 404)
+        requireAccess(
+          tool.name === 'workspace_search' && tool.permission === 'authorized_workspace_read',
+          'tool_unsupported', 501,
+        )
+        let schema: unknown
+        try { schema = JSON.parse(tool.schema) } catch { requireAccess(false, 'tool_schema_invalid', 409) }
+        const supportedSchema = z.object({
+          type: z.literal('object'),
+          properties: z.object({ query: z.object({ type: z.literal('string') }).strict() }).strict(),
+          required: z.tuple([z.literal('query')]),
+          additionalProperties: z.literal(false),
+        }).strict()
+        requireAccess(supportedSchema.safeParse(schema).success, 'tool_schema_invalid', 409)
+        const documents = await loadKnowledgeSources(q, box, office, 'staff')
+        const matches = hybridRetrieve(c.input.query, documents, await graphRelatedSourceIds(q,office,c.input.query)).documents
+        await audit(q, uid, 'tool.executed', true, office)
+        return { tool: tool.name, version: tool.version, results: matches.map((document) => ({
+          id: document.id, title: document.title, excerpt: document.text.slice(0, 500),
+        })) }
+      }
+
+      if (c.op === 'telemetry') {
+        const rows = await q(
+          'SELECT id,mission_id,agent,type,status,duration_ms,metadata,created_at FROM nexus_telemetry WHERE office=$1 ORDER BY created_at DESC LIMIT 200',
+          [office],
+        )
+        const costs = await q(
+          'SELECT provider,model,input_tokens,output_tokens,cost_usd,latency_ms FROM nexus_cost_usage WHERE office=$1 ORDER BY created_at DESC LIMIT 200',
+          [office],
+        )
+        return { events: rows.map((r) => ({ ...r, metadata: (() => { try { return JSON.parse(r.metadata) } catch { return {} } })() })), costs }
+      }
+      if (c.op === 'graph') {
+        const knowledge = await q('SELECT id,title FROM knowledge WHERE office=$1 ORDER BY updated DESC LIMIT 100', [office])
+        const documents=await loadKnowledgeSources(q,box,office,'staff')
+        // Backfill legacy documents once. New revisions are indexed atomically on write.
+        for (const doc of knowledge) {
+          const [indexed] = await q("SELECT id FROM nexus_entities WHERE office=$1 AND source_id=$2 AND kind='document' LIMIT 1", [office, doc.id])
+          const source = documents.find(item => item.id === doc.id)
+          if (!indexed && source) await indexDocumentGraph(q, office, source, now)
+        }
+        const entities = await q('SELECT id,name,kind,source_id,created_at FROM nexus_entities WHERE office=$1 ORDER BY created_at DESC LIMIT 200', [office])
+        const relationships = await q('SELECT id,source_id,target_id,kind,source_document,created_at FROM nexus_relationships WHERE office=$1 ORDER BY created_at DESC LIMIT 300', [office])
+        return { entities, relationships }
+      }
+
+      const memories = await q(
+        'SELECT id,kind,content,importance,expires_at,provenance,created_at,updated_at FROM nexus_memories WHERE office=$1 AND uid=$2 AND (expires_at IS NULL OR expires_at>$3) ORDER BY updated_at DESC LIMIT 200',
+        [office, uid, now],
+      )
+      const evaluations = await q(
+        'SELECT id,name,model,prompt_version,status,payload,created_at FROM nexus_evaluations WHERE office=$1 ORDER BY created_at DESC LIMIT 100',
+        [office],
+      )
+      const tools = await q(
+        'SELECT id,name,version,schema,status,permission,created_at,updated_at FROM nexus_tools WHERE office=$1 ORDER BY updated_at DESC LIMIT 100',
+        [office],
+      )
+      const voice = await q(
+        'SELECT id,uid,transport,status,language,started_at,ended_at FROM nexus_voice_sessions WHERE office=$1 AND uid=$2 ORDER BY started_at DESC LIMIT 20',
+        [office, uid],
+      )
+      const missions = await q(
+        'SELECT id,objective,status,iteration,max_iterations,created_at,updated_at FROM nexus_missions WHERE office=$1 ORDER BY updated_at DESC LIMIT 50',
+        [office],
+      )
+      return { memories, evaluations, tools, voice, missions }
+    })
+  }
+}

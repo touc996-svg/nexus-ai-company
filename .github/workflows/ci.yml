@@ -1,0 +1,95 @@
+name: Nexus validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nexus-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: nexus_test
+          POSTGRES_PASSWORD: disposable-test-password
+          POSTGRES_DB: nexus_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nexus_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_POSTGRES: postgresql://nexus_test:disposable-test-password@127.0.0.1:5432/nexus_test
+      TEST_REDIS: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: Validate infrastructure definitions
+        run: npm run infra:verify
+      - name: Verify Chrome mobile layout and offline fallback
+        run: CHROME_BIN="$(command -v google-chrome)" node --import tsx scripts/browser-smoke.mjs
+      - name: Restore disposable PostgreSQL backup
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec "$PG_CONTAINER" createdb -U nexus_test nexus_restore
+          docker exec "$PG_CONTAINER" pg_dump -U nexus_test -Fc --no-owner nexus_test |
+            docker exec -i "$PG_CONTAINER" pg_restore -U nexus_test --exit-on-error --no-owner -d nexus_restore
+          docker exec "$PG_CONTAINER" psql -U nexus_test -d nexus_restore -v ON_ERROR_STOP=1 -c 'SET ROLE nexus_client; SELECT count(*) FROM organizations'
+          original=$(docker exec "$PG_CONTAINER" psql -U nexus_test -d nexus_test -Atc 'SELECT count(*) FROM people')
+          restored=$(docker exec "$PG_CONTAINER" psql -U nexus_test -d nexus_restore -Atc 'SELECT count(*) FROM people')
+          test "$original" -gt 0
+          test "$original" = "$restored"
+      - name: Prepare isolated capacity database
+        run: psql "$TEST_POSTGRES" -c 'CREATE DATABASE nexus_capacity'
+      - name: Verify 1200 employee workspaces
+        env:
+          LOAD_POSTGRES: postgresql://nexus_test:disposable-test-password@127.0.0.1:5432/nexus_capacity
+          LOAD_USERS: '1200'
+          LOAD_CONCURRENCY: '30'
+        run: npm run load
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capacity-results
+          path: reports/capacity.json
+      - name: Build deployable container
+        run: docker build --tag nexus:verified .
+      - name: Check container proxy configuration
+        run: docker run --rm --network none nexus:verified caddy validate --config deploy/Caddyfile --adapter caddyfile
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        cloud: [aws, azure]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.11.4'
+      - run: terraform fmt -check
+        working-directory: infra/${{ matrix.cloud }}
+      - run: terraform init -backend=false -input=false -lockfile=readonly
+        working-directory: infra/${{ matrix.cloud }}
+      - run: terraform validate
+        working-directory: infra/${{ matrix.cloud }}

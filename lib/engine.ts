@@ -129,7 +129,7 @@ export function start(now: number): World {
   return w
 }
 const code = z.string().max(24),
-  pid = code.refine((x) => !!provider(x))
+  pid = code.regex(/^[a-z0-9-]+$/).refine(x=>!!provider(x))
 const person = z
   .number()
   .int()
@@ -280,7 +280,8 @@ export function apply(w: World, c: Action, now: number) {
   if (w.runtime && (c.op === 'signup' || c.op === 'switch' || c.op === 'tick')) throw Error('forbidden')
   const isTime = (t: number) => t > now && t - now <= 90 * 86400000
   function checkSlot(slot: number, pid: string, ignore = '') {
-    allow(isTime(slot) && hours.some((h) => instant(day(slot), h) === slot), 'time')
+    allow(!!provider(pid))
+    allow(isTime(slot) && (provider(pid).hours ?? hours).some((h) => instant(day(slot), h) === slot), 'time')
     allow(available(w, pid, a.who, slot, ignore), 'busy')
   }
   if (c.op === 'tick') {
@@ -301,6 +302,7 @@ export function apply(w: World, c: Action, now: number) {
     log(w, c.op, now)
     return
   }
+  if ('pid' in c) allow(!!provider(c.pid))
   if (c.op === 'connect') {
     allow(customer && (!w.runtime || !provider(c.pid).private))
     if (!me.links.includes(c.pid)) me.links.push(c.pid)

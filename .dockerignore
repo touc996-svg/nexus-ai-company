@@ -1,0 +1,10 @@
+node_modules
+.git
+.nexus
+.env*
+reports
+tests
+docs
+*.key
+*.pem
+*.tfstate*

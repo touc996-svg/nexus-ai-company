@@ -10,3 +10,10 @@ dist/
 *.pem
 *.key
 *.pgpass
+
+!.env.example
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+reports/

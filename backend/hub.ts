@@ -1,3 +1,5 @@
+import { notifyUser } from './delivery.ts'
+import { triggerBookingAutomation } from './automation.ts'
 import { z } from 'zod'
 import {
   action,
@@ -119,12 +121,15 @@ export async function hub(q: SQL, box: Vault, req: RequestInfo) {
   if (c && !error) {
     if (c.op === 'connect')
       await q('INSERT INTO connections(office,uid) VALUES($1,$2) ON CONFLICT DO NOTHING', [c.pid, uid])
-    if (c.op === 'preferences')
+    if (c.op === 'preferences'){
+      await q("UPDATE contacts SET consent=CASE WHEN channel='email' THEN $1 WHEN channel='sms' THEN $2 ELSE consent END WHERE uid=$3",[c.email,c.sms,uid])
       await q('UPDATE people SET email_alert=$1,sms_alert=$2 WHERE id=$3', [c.email, c.sms, uid])
+    }
     for (const b of w.orders) {
       const old = before.get(b.id)
       if (old === JSON.stringify(b)) continue
       const original = old ? (JSON.parse(old) as Booking) : null
+      for(const event of b.events)if(!original?.events.some(e=>e.id===event.id))await notifyUser(q,box,b.who,b.pid,'booking:'+event.id,now)
       const boxText = box.seal('job:' + b.id, b)
       const params = [b.id, b.pid, b.who, b.assignee || null, b.slot, !closed(b.stage), boxText]
       if (!old)
@@ -145,7 +150,14 @@ export async function hub(q: SQL, box: Vault, req: RequestInfo) {
         if (!closed(b.stage))
           await q('INSERT INTO occupied(office,slot) VALUES($1,$2)', [b.pid, b.slot])
       }
-      if (!customer) await q('UPDATE people SET revision=revision+1 WHERE id=$1', [b.who])
+        if (!original) {
+          await triggerBookingAutomation(q, b.pid, 'booking.created', b.id, now)
+          await scope(q, uid, office)
+        } else if (original.stage !== 'cancelled' && b.stage === 'cancelled') {
+          await triggerBookingAutomation(q, b.pid, 'booking.cancelled', b.id, now)
+          await scope(q, uid, office)
+        }
+        if (!customer) await q('UPDATE people SET revision=revision+1 WHERE id=$1', [b.who])
       else if (c.op !== 'open' && c.op !== 'read')
         await q('UPDATE organizations SET revision=revision+1 WHERE id=$1', [b.pid])
     }
@@ -155,6 +167,7 @@ export async function hub(q: SQL, box: Vault, req: RequestInfo) {
       const old = prev.get(r.id)
       prev.delete(r.id)
       if (old === JSON.stringify(r)) continue
+      if(r.fired&&(!old||!JSON.parse(old).fired))await notifyUser(q,box,uid,null,'reminder:'+r.id+':'+r.at,now)
       const payload = box.seal('reminder:' + uid + ':' + r.id, r)
       if (old) await q('UPDATE reminders SET payload=$1 WHERE id=$2 AND uid=$3', [payload, r.id, uid])
       else await q('INSERT INTO reminders(id,uid,payload) VALUES($1,$2,$3)', [r.id, uid, payload])

@@ -10,7 +10,7 @@ import {
   Globe2,
   UserRound,
 } from 'lucide-react'
-import { provider } from '../lib/hub'
+import { provider,partners } from '../lib/hub'
 import { native, translate } from '../lib/languages'
 import Home, { Logo } from './page'
 
@@ -67,6 +67,25 @@ export async function account(data: object, uid?: number) {
   if (!r.ok) throw Error(result.error)
   return result
 }
+async function passkeyRequest(uid:number,data:object){
+  const r=await fetch('/api/passkey',{method:'POST',headers:{
+    'Content-Type':'application/json','X-Nexus':'hub','X-Nexus-Account':String(uid),
+  },body:JSON.stringify(data)})
+  const result=await r.json()
+  if(!r.ok)throw Error(result.error)
+  return result
+}
+function fromBase64url(value:string){
+  const normalized=value.replace(/-/g,'+').replace(/_/g,'/')
+  const binary=atob(normalized+'='.repeat((4-normalized.length%4)%4))
+  return Uint8Array.from(binary,char=>char.charCodeAt(0))
+}
+function toBase64url(buffer:ArrayBuffer){
+  const bytes=new Uint8Array(buffer)
+  let binary=''
+  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000))
+  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+}
 function initialLang() {
   try {
     const l =
@@ -77,9 +96,9 @@ function initialLang() {
     return 'en'
   }
 }
-export default function Gate() {
+export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
   const [session, setSession] = useState<{
-    user: (User & { challenge?: boolean }) | null
+    user: (User & { challenge?: boolean;passkey?:boolean }) | null
     sso: boolean
   } | null>(null)
   const [lang, setLang] = useState(initialLang),
@@ -88,13 +107,16 @@ export default function Gate() {
     [busy, setBusy] = useState(false)
   const [office, setOffice] = useState(''),
     [version, setVersion] = useState(0)
+  const [passkeyBusy,setPasskeyBusy]=useState(false)
   const t = translate(lang)
   const load = async (target = '') => {
     try {
       const r = await fetch('/api/session', { cache: 'no-store' })
       if (!r.ok) throw Error()
       const s = await r.json()
+      if(Array.isArray(s.catalog))partners.splice(0,partners.length,...s.catalog)
       setOffice(s.user?.memberships?.some((x: { office: string }) => x.office === target) ? target : '')
+      if(s.user&&!s.user.challenge)onAuthenticated?.()
       setSession(s)
       setVersion((x) => x + 1)
       setError('')
@@ -130,6 +152,7 @@ export default function Gate() {
     } catch {}
   }
   if (session?.user && !session.user.challenge) {
+    if(onAuthenticated)return null
     const access = {
       user: session.user,
       office,
@@ -158,6 +181,8 @@ export default function Gate() {
       </div>
     )
   const challenge = !!session.user?.challenge
+  const hasChallengePasskey=!!session.user?.passkey
+  const challengeUid=session.user?.id||0
   const title = challenge
     ? t('Verify your sign-in', 'Konfime koneksyon an')
     : signup
@@ -276,6 +301,39 @@ export default function Gate() {
               </a>
             )}
           </form>
+          {challenge&&hasChallengePasskey&&<button className="ghost" disabled={passkeyBusy} onClick={async()=>{
+            setPasskeyBusy(true);setError('')
+            try{
+              if(!window.PublicKeyCredential||!navigator.credentials)throw Error('passkey_unavailable')
+              const options=await passkeyRequest(challengeUid,{op:'authenticateOptions'})
+              const credential=await navigator.credentials.get({publicKey:{
+                ...options,challenge:fromBase64url(options.challenge),
+                allowCredentials:options.allowCredentials.map((entry:any)=>({...entry,id:fromBase64url(entry.id)})),
+              }})
+              if(!(credential instanceof PublicKeyCredential))throw Error('passkey_cancelled')
+              const response=credential.response as AuthenticatorAssertionResponse
+              const result=await passkeyRequest(challengeUid,{op:'authenticateVerify',response:{
+                id:credential.id,rawId:toBase64url(credential.rawId),type:credential.type,
+                response:{
+                  clientDataJSON:toBase64url(response.clientDataJSON),
+                  authenticatorData:toBase64url(response.authenticatorData),
+                  signature:toBase64url(response.signature),
+                  userHandle:response.userHandle?toBase64url(response.userHandle):null,
+                },
+                clientExtensionResults:credential.getClientExtensionResults(),
+              }})
+              if(result.verified)refresh()
+            }catch(err){setError(message(err,t))}
+            finally{setPasskeyBusy(false)}
+          }}>{passkeyBusy?'…':t('Use passkey instead','Itilize kle pas')}</button>}
+          <details className="recoveryForm"><summary>{t('Recover account','Rekipere kont')}</summary>
+            <form className="stack" onSubmit={async e=>{e.preventDefault();setBusy(true);try{await account({op:'recover',...Object.fromEntries(new FormData(e.currentTarget))});refresh()}catch{setError(t('Check your recovery code and username.','Verifye kòd rekiperasyon an ak non itilizatè w.'))}finally{setBusy(false)}}}>
+              <label>{t('Username','Non itilizatè')}<input name="login" required autoComplete="username"/></label>
+              <label>{t('Recovery code','Kòd rekiperasyon')}<input name="code" required type="password" minLength={43} maxLength={43} autoComplete="off"/></label>
+              <label>{t('New password','Nouvo modpas')}<input name="password" required type="password" minLength={15} maxLength={160} autoComplete="new-password"/></label>
+              <button className="ghost" disabled={busy}>{t('Recover account','Rekipere kont')}</button>
+            </form>
+          </details>
           {challenge ? (
             <button
               className="link"
@@ -361,7 +419,10 @@ export function Workspaces({ access, t, initial = '' }: { access: Access; t: Tr;
         setMode('verify')
       }
       if (op === 'invite') setInvite(result.code)
-      if (op === 'join') select(result.role === 'customer' ? '' : result.office)
+      if (op === 'join') {
+        if(result.role==='customer') refresh()
+        else select(result.office)
+      }
       if (op === 'logout' || op === 'verify') refresh()
     } catch (e) {
       setError(message(e, t))

@@ -78,7 +78,34 @@ export async function openStore(url?: string, dir = '.nexus', migrate = false): 
           await script(readFileSync('schema.sql', 'utf8'))
         }
         const [v] = await q('SELECT max(version) AS n FROM nexus_version')
-        requireAccess(v.n === 1, 'unsupported_schema', 503)
+        requireAccess(v.n === 1 || v.n === 2 || v.n === 3 || v.n === 4 || v.n === 5 || v.n === 6 || v.n === 7 || v.n === 8 || v.n === 9 || v.n === 10 || v.n === 11 || v.n === 12 || v.n === 13 || v.n === 14 || v.n === 15, 'unsupported_schema', 503)
+        if(v.n===1)await script(readFileSync('migrations/002_platform.sql','utf8'))
+        const [next] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(next.n===2)await script(readFileSync('migrations/003_intelligence.sql','utf8'))
+        const [enterprise] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(enterprise.n===3)await script(readFileSync('migrations/004_enterprise.sql','utf8'))
+        const [passkeys] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(passkeys.n===4)await script(readFileSync('migrations/005_passkeys.sql','utf8'))
+        const [disabled] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(disabled.n===5)await script(readFileSync('migrations/006_account_disable.sql','utf8'))
+        const [agents] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(agents.n===6)await script(readFileSync('migrations/007_agent_marketplace.sql','utf8'))
+        const [learning] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(learning.n===7)await script(readFileSync('migrations/008_learning_automation.sql','utf8'))
+        const [replay] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(replay.n===8)await script(readFileSync('migrations/009_event_replay.sql','utf8'))
+        const [costs] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(costs.n===9)await script(readFileSync('migrations/010_cost_enforcement.sql','utf8'))
+        const [otel] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(otel.n===10)await script(readFileSync('migrations/011_otel_export.sql','utf8'))
+        const [knowledge] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(knowledge.n===11)await script(readFileSync('migrations/012_knowledge_versions.sql','utf8'))
+        const [agentUsage] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(agentUsage.n===12)await script(readFileSync('migrations/013_agent_usage.sql','utf8'))
+        const [receptionist] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(receptionist.n===13)await script(readFileSync('migrations/014_receptionist.sql','utf8'))
+        const [automation] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(automation.n===14)await script(readFileSync('migrations/015_workflow_actions.sql','utf8'))
         for (const p of partners)
           await q('INSERT INTO organizations(id) VALUES ($1) ON CONFLICT DO NOTHING', [p.id])
       })
@@ -108,6 +135,7 @@ export async function scope(q: SQL, user: number, office = '') {
   ])
 }
 export async function audit(q: SQL, uid: number | null, event: string, ok = true, office?: string) {
+  if(process.env.NEXUS_LOG_EVENTS==='1')console.log(JSON.stringify({event,account:uid,organization:office,success:ok,time:new Date().toISOString()}))
   await q('INSERT INTO security_events(uid,event,success,office) VALUES ($1,$2,$3,$4)', [
     uid,
     event,

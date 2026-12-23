@@ -1,0 +1,38 @@
+import { readFile } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+
+const manifest = await readFile(new URL('../deploy/kubernetes/nexus.yaml', import.meta.url), 'utf8')
+const dockerfile = await readFile(new URL('../Dockerfile', import.meta.url), 'utf8')
+const server = await readFile(new URL('../server.ts', import.meta.url), 'utf8')
+
+assert.match(manifest, /kind: Deployment/)
+assert.match(manifest, /kind: PodDisruptionBudget/)
+assert.match(manifest, /path: \/health\/live/)
+assert.match(manifest, /path: \/health\/ready/)
+assert.match(manifest, /containerPort: 8080/)
+assert.match(manifest, /replicas: 2/)
+assert.match(manifest, /secretKeyRef:/)
+assert.doesNotMatch(manifest, /^\s*(database-url|redis-url|nexus-key):\s*(?:[A-Za-z0-9+/=]{20}|postgres|rediss)/m)
+assert.match(dockerfile, /HEALTHCHECK/)
+assert.match(server, /\/health\/live/)
+assert.match(server, /\/health\/ready/)
+assert.match(manifest, /kind: HorizontalPodAutoscaler/)
+assert.match(manifest, /averageUtilization: 70/)
+assert.match(dockerfile, /:3000\/health\/ready/)
+
+const caddy = await readFile(new URL('../deploy/Caddyfile', import.meta.url), 'utf8')
+const aws = await readFile(new URL('../infra/aws/main.tf', import.meta.url), 'utf8')
+const azure = await readFile(new URL('../infra/azure/main.tf', import.meta.url), 'utf8')
+assert.match(caddy, /:8080/)
+assert.match(caddy, /127\.0\.0\.1:3000/)
+assert.match(aws, /metric_name\s+=\s+"CPUUtilization"/)
+assert.match(aws, /metric_name\s+=\s+"MemoryUtilization"/)
+assert.match(azure, /target_port\s+=\s+8080/)
+assert.match(azure, /path\s+=\s+"\/health\/ready"/)
+
+console.log('Infrastructure static validation passed:')
+console.log('- Kubernetes Deployment, Service, and PodDisruptionBudget present')
+console.log('- Liveness and readiness probes target the application health endpoints')
+console.log('- Runtime credentials are referenced as an external Kubernetes Secret')
+console.log('- Container and application health definitions are consistent')
+console.log('- Kubernetes autoscaling and cloud CPU/memory monitoring definitions are present')

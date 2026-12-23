@@ -1,0 +1,25 @@
+# Free portfolio DEMO only. Secret values are provided securely in Render.
+services:
+  - type: web
+    name: nexus-ai-company-demo
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerCommand: bash deploy/render-start.sh
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "8080"
+      - key: NEXUS_WORKERS
+        value: "off"
+      - key: AI_PROVIDER
+        value: "none"
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: NEXUS_KEY
+        sync: false
