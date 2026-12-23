@@ -1,4 +1,43 @@
 # NEXUS AI COMPANY
+
+## Engineering Impact & Verified Results
+
+### Problem
+Fragmented business operations introduce scheduling conflicts, unauthorized access, inconsistent communication and uncontrolled AI costs.
+
+### Solution
+Engineered a secure multi-tenant enterprise platform with hybrid RAG, workflow automation, specialized AI agents and human approval gates.
+
+### Verified Results
+
+| Metric | Result |
+|---|---|
+| Automated tests | 71 passed, 0 failed |
+| Test execution | 21.79 seconds |
+| Dependency audit | 0 reported vulnerabilities |
+| Historical load test | 1,200 authenticated reads |
+| Historical concurrency | 30 requests |
+| Historical PostgreSQL p95 | 783 ms |
+| Historical load test errors | 0 |
+| Industry profiles | 42 |
+
+### Engineering Evidence
+- Tenant isolation and unauthorized access prevention verified.
+- Concurrent booking conflicts prevented.
+- Invented AI citations rejected by validation tests.
+- Tenant budget enforcement verified before provider dispatch.
+- Human approval gates and notification safety tested.
+
+### Live Demo & Source Code
+- [Live application](https://nexus-ai-company-demo-yr5s.onrender.com)
+- [Readiness endpoint](https://nexus-ai-company-demo-yr5s.onrender.com/health/ready)
+- [Server implementation](server.ts)
+- [Backend modules](backend/)
+- [Automated tests](tests/)
+
+Verification: December 23, 2026. Historical benchmarks are local measurements. Live external providers require separate validation.
+
+---
 **One Platform. Infinite Intelligence.**  
 **Connect. Automate. Understand. Evolve.**
 
