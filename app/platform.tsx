@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import type { Access } from './access'
+import { VoiceInput } from './voice-input'
 import { partners } from '../lib/hub'
 import { translate } from '../lib/languages'
 import { industries, industryById } from '../lib/industries'
@@ -169,6 +170,7 @@ export function AIChat({ access, lang }: { access: Access; lang: string }) {
           )}
         </>
       )}
+      <VoiceInput key={JSON.stringify([access.user.id, access.office, pid])} lang={lang} disabled={busy} onTranscript={setQuestion} answer={result?.answer || ''} />
       <form
         className="stack"
         onSubmit={(e) => {
@@ -230,7 +232,7 @@ export default function Platform({ access, lang }: { access: Access; lang: strin
           ? t('This service has not been connected yet.', 'Sèvis sa a poko konekte.')
           : code === 'mfa_required'
             ? t(
-                'Enable two-step verification in Account & access first.',
+                'Verify your identity in Account & access first.',
                 'Aktive verifikasyon an de etap nan Kont ak aksè anvan.',
               )
             : t('Check the information and try again.', 'Verifye enfòmasyon yo epi eseye ankò.'),
@@ -429,7 +431,7 @@ export default function Platform({ access, lang }: { access: Access; lang: strin
         >
           <p>
             {t(
-              'The account owner becomes the manager. Enable two-step verification first.',
+              'The account owner becomes the manager. Verify your identity first.',
               'Pwopriyetè kont lan ap vin manadjè a. Aktive verifikasyon an de etap anvan.',
             )}
           </p>
@@ -482,8 +484,8 @@ export default function Platform({ access, lang }: { access: Access; lang: strin
         <>
           <p>
             {t(
-              'Keep recovery codes somewhere private. Each code can reset your password and two-step verification once.',
-              'Konsève kòd rekiperasyon yo an prive. Chak kòd ka reyinisyalize modpas ak verifikasyon an de etap yon fwa.',
+              'Keep recovery codes somewhere private. Each code is a single-use independent recovery proof.',
+              'Konsève kòd rekiperasyon yo an prive. Chak kòd ka sèvi yon sèl fwa.',
             )}
           </p>
           <button
@@ -557,7 +559,7 @@ export default function Platform({ access, lang }: { access: Access; lang: strin
           <section className="passkey-panel">
             <h3>Passkeys & device verification</h3>
             <p>Use a device passkey such as Face ID, Touch ID, Windows Hello, or a FIDO security key. Your device performs biometric verification locally; NEXUS stores public-key credential metadata, never raw biometric data.</p>
-            <p>Passkeys can reauthenticate a signed-in account for sensitive actions. Passwordless sign-in and physical authenticator verification are not enabled or verified here.</p>
+            <p>Passkeys can sign in with supported discoverable credentials or reauthenticate a signed-in account. Touch ID and other device verification are handled by the browser and device; no biometric data is stored by Nexus.</p>
             <div className="passkey-actions">
               <button className="ghost" disabled={busy} onClick={async()=>{
                 setBusy(true);setMessage('')

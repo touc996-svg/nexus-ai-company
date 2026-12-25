@@ -5,10 +5,16 @@ import { api } from './platform'
 import { partners, day } from '../lib/hub'
 import { translate } from '../lib/languages'
 import CommandCenter from './command-center'
+import PublicDemo from './public-demo'
+import ReauthenticationBoundary,{reauthCompleteEvent} from './reauth'
 import { industries, industryById } from '../lib/industries'
 
 export default function Portal() {
+ return <ReauthenticationBoundary><PortalContent/></ReauthenticationBoundary>
+}
+function PortalContent() {
   const [page, setPage] = useState('public')
+  const [demo,setDemo]=useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [office, setOffice] = useState('')
   const [business, setBusiness] = useState(false)
@@ -63,18 +69,21 @@ export default function Portal() {
   }
 
   useEffect(() => {
+    if(demo)return
     void session()
     const changed = (e: StorageEvent) => { if (e.key === 'nexus:session') void session() }
     window.addEventListener('storage', changed)
     window.addEventListener('pageshow', session)
+    window.addEventListener(reauthCompleteEvent,session)
     const timer = page === 'login' ? setInterval(session, 1500) : page==='business'?setInterval(session,30000):undefined
     return () => {
       sequence.current++
       clearInterval(timer)
       window.removeEventListener('storage', changed)
       window.removeEventListener('pageshow', session)
+      window.removeEventListener(reauthCompleteEvent,session)
     }
-  }, [page, business,office])
+  }, [page, business,office,demo])
 
   useEffect(() => {
     if (page !== 'dashboard' || !user || !office) return
@@ -167,10 +176,10 @@ export default function Portal() {
       <h1>Build your company’s home.</h1>
       <p>Your team, customers and operations in one workspace.</p>
 
-      {!user.mfa ? (
+      {(!user.strong) ? (
         <section className="nx-panel">
           <h2>Secure your manager account</h2>
-          <p>Enable two-step verification to create your company.</p>
+          <p>Verify your password, registered email/SMS, or passkey to create your company.</p>
           <Workspaces access={access} t={translate('en')} initial="" />
         </section>
       ) : (
@@ -255,6 +264,8 @@ export default function Portal() {
     return <CommandCenter access={access} data={data} company={company}/>
   }
 
+  if(demo)return <PublicDemo onExit={()=>setDemo(false)}/>
+
   const filtered = catalog.filter(p =>
     `${p.name} ${p.sector} ${p.area} ${p.services.flat().join(' ')}`.toLowerCase().includes(query.toLowerCase())
   )
@@ -276,7 +287,7 @@ export default function Portal() {
         <span className="nx-eyebrow">AUTONOMOUS ENTERPRISE INTELLIGENCE</span>
         <h1>One Platform.<br /><span className="nx-hero-accent">Infinite Intelligence.</span></h1>
         <p>Connect customer experiences, workforce operations and AI-assisted intelligence in one secure workspace. Configure specialized agents and guided workflows for your organization.</p>
-        <div className="nx-hero-actions"><button className="nx-button" onClick={enterAccount}>Personal workspace ↗</button><button className="nx-button nx-hero-secondary" onClick={enterBusiness}>For your business ↗</button></div>
+        <div className="nx-hero-actions"><button className="nx-button nx-hero-secondary" onClick={()=>document.getElementById('solutions')?.scrollIntoView?.({behavior:'smooth'})}>Explore Platform</button><button className="nx-button" onClick={()=>setDemo(true)}>Try Live Demo</button><button className="nx-button" onClick={enterAccount}>Personal workspace ↗</button><button className="nx-button nx-hero-secondary" onClick={enterBusiness}>For your business ↗</button></div>
         <small>Connect. Automate. Understand. Evolve.</small>
       </div>
       <div className="nx-journey">

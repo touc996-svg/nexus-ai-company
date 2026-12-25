@@ -1772,12 +1772,7 @@ form.search {
   user-select: all;
   direction: ltr;
 }
-.qr {
-  align-self: center;
-  justify-self: center;
-  width: 190px;
-  max-width: 100%;
-}
+
 @media (max-width: 810px) {
   .authArt {
     display: none;
@@ -2506,3 +2501,83 @@ textarea { font: inherit; border: 1px solid #d9e3dd; border-radius: 10px; paddin
 .nx-hero-actions .nx-hero-secondary{border:1px solid #bf5af27a;background:rgba(191,90,242,.08);color:#f3e8ff}
 @media(max-width:900px){.nx-personal-metrics,.nx-personal-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-personal-intro{flex-wrap:wrap}.nx-personal-command{padding:18px}}
 @media(max-width:480px){.nx-personal-intro{gap:10px}.nx-personal-icon{width:42px;height:42px;border-radius:12px}.nx-personal-icon svg{width:22px}.nx-personal-primary{width:100%}.nx-personal-command{padding:14px;gap:12px}.nx-personal-metric{padding:12px}.nx-personal-actions button{padding:10px 8px}.nx-hero-actions{display:grid}}
+
+/* Voice console: measured request latency, not simulated audio telemetry. */
+.ncc-voice-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}.ncc-voice-metrics>div{padding:14px;border:1px solid rgba(0,245,255,.16);border-radius:12px;background:rgba(5,18,32,.65);display:grid;gap:7px}.ncc-voice-metrics small{color:#9db5c8;font-size:11px;text-transform:uppercase;letter-spacing:.08em}.ncc-voice-metrics strong{font-size:14px;color:#e2f8ff;overflow-wrap:anywhere}.ncc-voice .ncc-wave i{animation-play-state:paused}.ncc-voice[data-phase="Listening"] .ncc-wave i,.ncc-voice[data-phase="Speaking"] .ncc-wave i{animation-play-state:running}.ncc-voice[data-phase="Processing question"] .ncc-orb{border-color:#a78bfa;box-shadow:0 0 32px #a78bfa33}
+
+/* Batch 9: visible module names and safe-area aware mobile touch targets. */
+.ncc-mobile-module{display:none}
+.ncc-wave meter{width:min(220px,60%);height:16px}
+.ncc-wave span{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:650px){
+ .ncc-mobile-module{display:flex;align-items:end;gap:8px;min-width:0;flex:1}
+ .ncc-mobile-module label{display:grid;gap:3px;min-width:0;flex:1;font-size:11px}
+ .ncc-mobile-module select{min-width:0;width:100%;min-height:44px;font-size:16px}
+ .ncc-mobile-module button{min-height:44px;white-space:nowrap}
+ .ncc-topbar{height:auto;min-height:64px;gap:6px;padding:6px 0}
+ .ncc-rail{bottom:calc(8px + env(safe-area-inset-bottom));z-index:20}
+ .ncc-main,.ncc.collapsed .ncc-main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ .ncc-panel,.ncc-learning-form,.ncc-learning-form article{min-width:0;overflow-wrap:anywhere}
+ .ncc-learning-form input:not([type=checkbox]),.ncc-learning-form textarea,.ncc-learning-form select{max-width:100%;min-width:0;font-size:16px}
+ .ncc-learning-form button,.ncc-panel button{min-height:44px}
+ .ncc-panel pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+
+/* Batch 10: native controls must not inherit a light OS palette. */
+:is(.ncc,.nx-console,.nx-onboarding,.authScreen) select {
+  color-scheme: dark; background-color:#151522; color:#f4f4fa; border-color:#626279;
+}
+:is(.ncc,.nx-console,.nx-onboarding,.authScreen) select :is(option,optgroup) {
+  background-color:#151522; color:#f4f4fa;
+}
+:is(.ncc,.nx-console,.nx-onboarding,.authScreen) select option:disabled {color:#a3a3b5;}
+:is(.ncc,.nx-console,.nx-onboarding,.authScreen) :is(select,input,textarea,button):focus-visible {outline:2px solid #00eaf2;outline-offset:3px;}
+.authPanel .rememberDevice {display:flex;align-items:center;gap:10px;color:#e8e8f0;}
+.authPanel .rememberDevice input {width:18px;height:18px;min-height:0;flex:none;accent-color:#00dce6;}
+
+
+/* OMEGA uses the existing enterprise shell; its domains remain a compact responsive workspace. */
+.omega-center { min-width: 0; }
+.omega-domains, .omega-actions { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+.omega-domains button, .omega-actions button, .omega-artifact { min-height:44px; }
+.omega-domains button[aria-pressed="true"] { box-shadow:inset 0 -2px #66d9ef; }
+.omega-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:16px; }
+.omega-column { min-width:0; padding:16px; border:1px solid #293341; border-radius:12px; background:#111722; }
+.omega-column h3 { margin:0 0 12px; color:#b9e9fa; }
+.omega-editor, .omega-json { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:13px; line-height:1.5; }
+.omega-json { max-height:420px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; padding:12px; background:#0b101a; color:#e0eaf5; border:1px solid #293341; border-radius:8px; }
+.omega-artifacts, .omega-benchmark { display:grid; gap:8px; margin-top:12px; }
+.omega-artifact { width:100%; display:flex; flex-direction:column; align-items:flex-start; text-align:left; overflow-wrap:anywhere; }
+.omega-artifact small { color:#a7b5c9; }
+.omega-column label { display:grid; gap:6px; margin-bottom:8px; }
+.omega-column textarea, .omega-column select, .omega-column input { max-width:100%; min-width:0; }
+@media(max-width:850px){.omega-grid{grid-template-columns:1fr}.omega-column{padding:12px}.omega-domains button{flex:1 1 44%}}
+
+/* Shared native controls: dark UA popovers, readable disabled and focus states. */
+:is(.ncc,.nx-console,.nx-onboarding,.authScreen,.omega-center,.nx-panel) { color-scheme:dark; }
+:is(.ncc,.nx-console,.nx-onboarding,.authScreen,.omega-center,.nx-panel) :is(select,textarea,input:not([type=checkbox]):not([type=radio])) { background-color:#151523; color:#f3f4fa; border-color:#62627a; }
+:is(.ncc,.nx-console,.nx-onboarding,.authScreen,.omega-center,.nx-panel) :is(option,optgroup) { background-color:#151523; color:#f3f4fa; }
+:is(.ncc,.nx-console,.nx-onboarding,.authScreen,.omega-center,.nx-panel) :is(input,textarea)::placeholder {color:#a6adbf;}
+:is(.ncc,.nx-console,.nx-onboarding,.authScreen,.omega-center,.nx-panel) :is(button,select,input,textarea):disabled {opacity:.65;cursor:not-allowed;}
+:is(.ncc,.nx-console,.nx-onboarding,.authScreen,.omega-center,.nx-panel) :is(button,select,input,textarea):focus-visible {outline:2px solid #66e4f2;outline-offset:3px;}
+.auth-methods,.contact-auth,.device-list {display:grid;gap:10px;margin-top:12px;min-width:0;}
+.contact-auth input,.contact-auth select {min-width:0;width:100%;font-size:16px;}
+.device-row {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid #62627a;border-radius:8px;flex-wrap:wrap;}
+.device-row small {display:block;color:#aab4cb;}
+@media(max-width:600px){.auth-methods button,.contact-auth button,.device-row button{min-height:44px}.device-row{align-items:stretch}.contact-auth .rememberDevice input{width:auto;}}
+
+.nx-reauth-dialog { color: #f4f4fa; background: #151522; border: 1px solid #62647c; border-radius: 16px; padding: 24px; width: min(480px,calc(100% - 32px)); max-height: 90vh; overflow: auto; box-shadow: 0 24px 80px #0009; }
+.nx-reauth-dialog::backdrop { background: #070710b8; }
+.nx-reauth-dialog > button { display: block; margin-top: 12px; width: 100%; }
+.nx-reauth-dialog input,.nx-reauth-dialog select { color: #f4f4fa; background: #202036; border: 1px solid #888aa0; color-scheme: dark; }
+.nx-reauth-notice { position: fixed; bottom: 1rem; right: 1rem; z-index: 1000; width: min(420px,calc(100% - 2rem)); padding: 16px; border: 1px solid #42d9d0; border-radius: 12px; background: #151522; color: #f4f4fa; }
+.nx-reauth-notice button { margin-left: 12px; }
+
+.nx-demo{min-height:100vh;display:grid;grid-template-columns:minmax(205px,260px) minmax(0,1fr);color:#e7edfa;background:#0b0c18;gap:18px;padding:20px}
+.nx-demo-nav{background:#141527;border:1px solid #30334f;border-radius:14px;padding:16px;align-self:start;position:sticky;top:12px}
+.nx-demo-nav nav{display:grid;gap:5px;margin:20px 0}.nx-demo-nav button,.nx-demo-main button{color:#eaf1ff;background:#22243a;border:1px solid #555978;border-radius:8px;padding:10px;text-align:left;cursor:pointer}
+.nx-demo-nav button[aria-current=page]{border-color:#57e4ea;color:#67eff2;background:#153442}.nx-demo-main{min-width:0;display:grid;gap:12px;align-content:start}
+.nx-demo-banner{color:#f1db99;border:1px solid #a38745;background:#292438;border-radius:10px;padding:14px}
+.nx-demo-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.nx-demo-metrics article{padding:18px;background:#1c2038;border:1px solid #3f4968;border-radius:12px}.nx-demo-metrics strong{display:block;color:#6de8ed;font-size:2rem}
+.nx-demo-main input,.nx-demo-main textarea,.nx-demo-main select{color:#f4f4fa;background:#202036;border:1px solid #888aa0;border-radius:8px;padding:10px;color-scheme:dark;width:100%}.nx-demo-main pre{overflow:auto}.nx-demo-main button:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:740px){.nx-demo{grid-template-columns:1fr;padding:10px}.nx-demo-nav{position:static}.nx-demo-nav nav{display:flex;flex-wrap:wrap}.nx-demo-nav nav button{flex:1 1 140px}}

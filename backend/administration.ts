@@ -5,7 +5,7 @@ export async function disableAccount(q:SQL,login:string,now:number){
   if(!user||user.disabled)return false
   await scope(q,user.id)
   await q('UPDATE organizations SET revision=revision+1 WHERE id IN(SELECT office FROM members WHERE uid=$1 AND active)',[user.id])
-  await q('UPDATE people SET disabled=true,otp_box=NULL,otp_step=-1 WHERE id=$1',[user.id])
+  await q('UPDATE people SET disabled=true WHERE id=$1',[user.id])
   await q('UPDATE members SET active=false WHERE uid=$1',[user.id])
   await q('UPDATE invites SET used=$1 WHERE recipient=$2 AND used IS NULL',[now,user.id])
   await q('DELETE FROM sessions WHERE uid=$1',[user.id])

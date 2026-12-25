@@ -1,9 +1,9 @@
 import type { SQL, Store } from './db.ts'
 import { requireAccess, audit, Problem, scope } from './db.ts'
-import { token, digest, matches, passwordHash, authenticator, otpStep, type Vault } from './security.ts'
+import { token, digest, matches, passwordHash, type Vault } from './security.ts'
 import { provider } from '../lib/hub.ts'
 import { z } from 'zod'
-import QRCode from 'qrcode'
+import { randomUUID } from 'node:crypto'
 
 export const username = z
   .string()
@@ -25,11 +25,12 @@ export const accountInput = z.discriminatedUnion('op', [
         .regex(/^[^\x00-\x1f<>]+$/),
     })
     .strict(),
-  z.object({ op: z.literal('login'), login: username, password: z.string().min(1).max(160) }).strict(),
+  z.object({ op: z.literal('login'), login: z.union([username,z.email().trim().toLowerCase().max(254)]), password: z.string().min(1).max(160), remember: z.boolean().optional() }).strict(),
   z.object({ op: z.literal('logout') }).strict(),
   z.object({op:z.literal('recover'),login:username,code:z.string().length(43),password}).strict(),
-  z.object({ op: z.literal('setup') }).strict(),
-  z.object({ op: z.literal('verify'), code: z.string().regex(/^\d{6}$/) }).strict(),
+  z.object({op:z.literal('stepUp'),password:z.string().min(1).max(160)}).strict(),
+  z.object({op:z.literal('devices')}).strict(),
+  z.object({op:z.literal('revokeDevice'),id:z.string().regex(/^[a-f0-9-]{32,36}$/)}).strict(),
   z.object({ op: z.literal('join'), code: z.string().length(43) }).strict(),
   z
     .object({
@@ -46,19 +47,26 @@ export const accountInput = z.discriminatedUnion('op', [
 type Input = z.infer<typeof accountInput>
 export const lifetime = 8 * 3600_000
 const idle = 30 * 60_000
-export async function issue(q: SQL, uid: number, old: string, now: number, strong = false) {
+export const rememberedLifetime = 30 * 24 * 3600_000
+const rememberedIdle = 7 * 24 * 3600_000
+export async function issue(q: SQL, uid: number, old: string, now: number, strong = false, remember = false, contactAuthenticated = false, deviceId = randomUUID()) {
   const id = token()
-  await q('DELETE FROM sessions WHERE digest=$1 OR touched< $2 OR issued<$3', [
+  await q('DELETE FROM sessions WHERE digest=$1 OR touched < CASE WHEN remembered THEN $4::bigint ELSE $2::bigint END OR issued < CASE WHEN remembered THEN $5::bigint ELSE $3::bigint END', [
     digest(old),
     now - idle,
     now - lifetime,
+    now - rememberedIdle,
+    now - rememberedLifetime,
   ])
-  await q('INSERT INTO sessions(digest,uid,issued,touched,strong,stepup_at) VALUES($1,$2,$3,$3,$4,$5)', [
+  await q('INSERT INTO sessions(digest,uid,issued,touched,strong,stepup_at,remembered,contact_authenticated,device_id) VALUES($1,$2,$3,$3,$4,$5,$6,$7,$8)', [
     digest(id),
     uid,
     now,
     strong,
     strong?now:null,
+    remember,
+    contactAuthenticated,
+    deviceId,
   ])
   return id
 }
@@ -70,13 +78,13 @@ export async function authenticate(
   challenge = false,
 ) {
   const [user] = await q(
-    `SELECT s.digest,s.issued,s.strong,s.stepup_at,s.pending_box,p.id,p.login,p.otp_box,p.otp_step,p.display_box FROM sessions s
- JOIN people p ON s.uid=p.id WHERE s.digest=$1 AND s.touched>$2 AND s.issued>$3 AND p.disabled=false
+    `SELECT s.digest,s.issued,s.strong,s.stepup_at,s.remembered,s.contact_authenticated,s.device_id,p.id,p.login,p.protected_login,p.display_box,(p.password_hash IS NOT NULL) AS has_password,(p.oidc_id IS NOT NULL) AS has_sso FROM sessions s
+ JOIN people p ON s.uid=p.id WHERE s.digest=$1 AND s.touched>CASE WHEN s.remembered THEN $4::bigint ELSE $2::bigint END AND s.issued>CASE WHEN s.remembered THEN $5::bigint ELSE $3::bigint END AND p.disabled=false
  ${write ? 'FOR UPDATE OF s' : 'FOR SHARE OF s'}`,
-    [digest(cookie), now - idle, now - lifetime],
+    [digest(cookie), now - idle, now - lifetime, now - rememberedIdle, now - rememberedLifetime],
   )
   requireAccess(user, 'signin', 401)
-  if (!challenge) requireAccess(!user.otp_box || user.strong, 'otp', 401)
+  if (user.protected_login&&!user.strong) requireAccess(challenge&&now-Number(user.issued)<600000,'verification_required',401)
   if (write) await q('UPDATE sessions SET touched=$1 WHERE digest=$2', [now, user.digest])
   return user
 }
@@ -121,20 +129,27 @@ export async function invite(
 export function accounts(db: Store, v: Vault) {
   async function info(cookie: string, now: number) {
     return db.tx(async (q) => {
-      const u = await authenticate(q, cookie, now, false, true)
-      if (u.otp_box && !u.strong) {
+      const u = await authenticate(q, cookie, now, true, true)
+      if (u.protected_login && !u.strong) {
         await scope(q,u.id)
         const [credential]=await q('SELECT 1 FROM nexus_passkeys WHERE uid=$1 LIMIT 1',[u.id])
-        return { challenge: true,id:u.id,passkey:!!credential }
+        return { challenge: true,id:u.id,passkey:!!credential,contactChannel:(await q('SELECT channel FROM nexus_auth_contacts WHERE uid=$1',[u.id]))[0]?.channel||null }
       }
       const memberships = u.strong
         ? await q('SELECT role,office FROM members WHERE uid=$1 AND active ORDER BY office', [u.id])
         : []
+      await scope(q,u.id)
+      const [credential]=await q('SELECT 1 FROM nexus_passkeys WHERE uid=$1 LIMIT 1',[u.id])
       return {
         id: u.id,
+        passkey:!!credential,
         name: v.open('name:' + u.login, u.display_box),
         login: u.login,
-        mfa: !!u.otp_box,
+        strong: u.strong,
+        contactAuthenticated: u.contact_authenticated,
+        passkeyBootstrap: u.has_sso&&!u.has_password&&!u.protected_login&&!credential&&now-Number(u.issued)<600000,
+        passwordStepUp: u.has_password&&!u.protected_login&&!credential&&!(await q("SELECT 1 FROM nexus_auth_contacts WHERE uid=$1",[u.id])).length,
+        contactChannel: (await q("SELECT channel FROM nexus_auth_contacts WHERE uid=$1",[u.id]))[0]?.channel || null,
         memberships,
       }
     })
@@ -156,15 +171,17 @@ export function accounts(db: Store, v: Vault) {
         return { cookie: await issue(q, p.id, cookie, now) }
       })
     }
-    const [p] = await db.tx((q) => q('SELECT id,password_hash FROM people WHERE login=$1 AND disabled=false', [c.login]))
+    const [p] = await db.tx((q) => c.login.includes('@')?q('SELECT p.id,p.password_hash FROM nexus_auth_contacts c JOIN people p ON p.id=c.uid WHERE c.lookup=$1 AND p.disabled=false',[v.fingerprint('auth-contact:email',c.login)]):q('SELECT id,password_hash FROM people WHERE login=$1 AND disabled=false',[c.login]))
     const ok = await matches(c.password, p?.password_hash)
     if (!ok) {
       await db.tx((q) => audit(q, p?.id ?? null, 'login', false))
       throw new Problem(401, 'credentials')
     }
     return db.tx(async (q) => {
+      const [current]=await q('SELECT id FROM people WHERE id=$1 AND password_hash=$2 AND disabled=false FOR UPDATE',[p.id,p.password_hash])
+      requireAccess(current,'credentials',401)
       await audit(q, p.id, 'password')
-      return { cookie: await issue(q, p.id, cookie, now) }
+      return { cookie: await issue(q, p.id, cookie, now, false, c.remember === true),remember:c.remember===true }
     })
   }
   async function act(
@@ -172,15 +189,19 @@ export function accounts(db: Store, v: Vault) {
     cookie: string,
     now: number,
     expected?: number,
-  ): Promise<{ cookie?: string; body?: object }> {
+  ): Promise<{ cookie?: string; body?: object; remember?: boolean }> {
     if (c.op === 'login' || c.op === 'register') return passwordLogin(c, cookie, now)
     if(c.op==='recover'){
       const hash=await passwordHash(c.password)
       return db.tx(async q=>{
         const [u]=await q('SELECT id FROM people WHERE login=$1 AND disabled=false FOR UPDATE',[c.login]);requireAccess(u,'recovery',401)
-        const rows=await q('DELETE FROM recovery_codes WHERE uid=$1 AND digest=$2 RETURNING uid',[u.id,digest(c.code)]);requireAccess(rows.length,'recovery',401)
-        await q('UPDATE people SET password_hash=$1,otp_box=NULL,otp_step=-1 WHERE id=$2',[hash,u.id])
-        await q('DELETE FROM sessions WHERE uid=$1',[u.id]);await q('DELETE FROM phone_sessions WHERE uid=$1',[u.id])
+        const rows=await q('DELETE FROM recovery_codes WHERE uid=$1 AND digest=$2 AND (expires IS NULL OR expires>$3) RETURNING uid',[u.id,digest(c.code),now]);requireAccess(rows.length,'recovery',401)
+        await scope(q,u.id)
+        const alternate=(await q('SELECT 1 FROM nexus_auth_contacts WHERE uid=$1',[u.id])).length||(await q('SELECT 1 FROM nexus_passkeys WHERE uid=$1',[u.id])).length
+        // A saved, high-entropy independent recovery code permits migration of
+        // unlinked legacy accounts. Linked accounts still require their existing factor.
+        await q('UPDATE people SET password_hash=$1,protected_login=protected_login AND $3::boolean WHERE id=$2',[hash,u.id,!!alternate])
+        await q('DELETE FROM sessions WHERE uid=$1',[u.id]);await q('DELETE FROM phone_sessions WHERE uid=$1',[u.id]);await q('DELETE FROM nexus_auth_challenges WHERE uid=$1',[u.id])
         await audit(q,u.id,'account.recovered');return {cookie:await issue(q,u.id,cookie,now)}
       })
     }
@@ -192,41 +213,33 @@ export function accounts(db: Store, v: Vault) {
       return { cookie: '' }
     }
     return db.tx(async (q) => {
-      const u = await authenticate(q, cookie, now, true, c.op === 'verify')
-      if (c.op !== 'verify' || !u.otp_box) requireAccess(u.id === expected, 'signin', 401)
-      if (c.op === 'setup') {
-        requireAccess(!u.otp_box)
-        requireAccess(now - Number(u.issued) < 600000, 'reauth', 403)
-        const m = authenticator(u.login)
-        await q('UPDATE sessions SET pending_box=$1 WHERE digest=$2', [
-          v.seal('otp:' + u.id, m.secret.base32),
-          u.digest,
-        ])
-        await audit(q, u.id, 'mfa.setup')
-        return {
-          body: {
-            secret: m.secret.base32,
-            qr: await QRCode.toDataURL(m.toString(), { margin: 2, width: 200 }),
-          },
-        }
+      const u = await authenticate(q, cookie, now, true)
+      requireAccess(u.id === expected, 'signin', 401)
+      if(c.op==='devices'){
+        const rows=await q('SELECT device_id,issued,touched,remembered,strong,contact_authenticated,digest FROM sessions WHERE uid=$1 ORDER BY touched DESC LIMIT 100',[u.id])
+        return {body:{devices:rows.filter(x=>x.device_id).map(x=>({id:x.device_id,issued:Number(x.issued),lastSeen:Number(x.touched),remembered:x.remembered,current:x.digest===u.digest}))}}
       }
-      if (c.op === 'verify') {
-        const enrolling = !u.otp_box
-        requireAccess(
-          (enrolling ? u.pending_box : !u.strong) && now - Number(u.issued) < 600000,
-          'reauth',
-        )
-        const box = u.otp_box || u.pending_box
-        const step = otpStep(v.open('otp:' + u.id, box), c.code, now, Number(u.otp_step))
-        requireAccess(step !== null, 'incorrect_otp', 403)
-        const [saved] = await q(
-          `UPDATE people SET otp_box=$1,otp_step=$2 WHERE id=$3 AND otp_step<$2 AND (otp_box IS NULL OR otp_box=$1) RETURNING id`,
-          [box, step, u.id],
-        )
-        requireAccess(saved, 'incorrect_otp')
-        if (enrolling) await q('DELETE FROM sessions WHERE uid=$1', [u.id])
-        await audit(q, u.id, enrolling ? 'mfa.enabled' : 'mfa.login')
-        return { cookie: await issue(q, u.id, cookie, now, true) }
+      if(c.op==='revokeDevice'){
+        const [target]=await q('SELECT digest,strong FROM sessions WHERE uid=$1 AND device_id=$2 FOR UPDATE',[u.id,c.id])
+        requireAccess(target,'device_missing',404)
+        if(target.digest!==u.digest)requireAccess(hasRecentStepUp(u,now),'reauth',403)
+        const [removed]=await q('DELETE FROM sessions WHERE uid=$1 AND device_id=$2 RETURNING digest',[u.id,c.id])
+        requireAccess(removed,'device_missing',404)
+        await audit(q,u.id,'session.revoked')
+        return {body:{ok:true},...(removed.digest===u.digest?{cookie:''}:{})}
+      }
+      if(c.op==='stepUp'){
+        await scope(q,u.id)
+        const [p]=await q('SELECT password_hash,protected_login FROM people WHERE id=$1 AND disabled=false FOR UPDATE',[u.id])
+        requireAccess(p&&await matches(c.password,p.password_hash),'credentials',401)
+        // Password reauthentication is deliberately limited to accounts without
+        // a previously enrolled independent factor. Never downgrade protected users.
+        requireAccess(!p.protected_login&&!(await q('SELECT 1 FROM nexus_auth_contacts WHERE uid=$1',[u.id])).length&&!(await q('SELECT 1 FROM nexus_passkeys WHERE uid=$1',[u.id])).length,'mfa_required',403)
+        const id=token()
+        await q('DELETE FROM sessions WHERE digest=$1',[u.digest])
+        await q('INSERT INTO sessions(digest,uid,issued,touched,strong,stepup_at,remembered,contact_authenticated,device_id) VALUES($1,$2,$3,$4,true,$4,$5,$6,$7)',[digest(id),u.id,u.issued,now,u.remembered,u.contact_authenticated,u.device_id||randomUUID()])
+        await audit(q,u.id,'auth.password_stepup')
+        return {cookie:id,remember:u.remembered===true}
       }
       if (c.op === 'join') {
         const [i] = await q(

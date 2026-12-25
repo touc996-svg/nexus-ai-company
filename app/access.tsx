@@ -18,7 +18,12 @@ export type User = {
   id: number
   login: string
   name: string
-  mfa: boolean
+  passwordStepUp?:boolean
+  passkeyBootstrap?:boolean
+  strong?:boolean
+  contactAuthenticated?:boolean
+  contactChannel?:'email'|'sms'|null
+  passkey?:boolean
   memberships: { office: string; role: 'manager' | 'employee' }[]
 }
 export type Access = {
@@ -31,17 +36,13 @@ type Tr = ReturnType<typeof translate>
 function message(e: unknown, t: Tr) {
   const code = (e as Error).message
   const messages: Record<string, string> = {
-    credentials: t('Check your username and password.', 'Verifye non itilizatè w ak modpas ou.'),
+    credentials: t('Check your email or username and password.', 'Verifye non itilizatè w ak modpas ou.'),
     unavailable_name: t('Choose another username.', 'Chwazi yon lòt non itilizatè.'),
-    incorrect_otp: t(
-      'Enter a new code from your authenticator.',
-      'Mete yon nouvo kòd ki soti nan aplikasyon otantifikasyon w lan.',
-    ),
     mfa_required: t(
-      'Enable two-step verification before joining the team.',
-      'Aktive verifikasyon an de etap anvan w antre nan ekip la.',
+      'Verify your identity before joining the team.',
+      'Verifye idantite w anvan w antre nan ekip la.',
     ),
-    reauth: t('Sign out and sign in again to continue.', 'Dekonekte epi konekte ankò pou kontinye.'),
+    reauth: t('Verify your password or use a fresh security verification to continue.', 'Verifye modpas ou oswa fè yon nouvo verifikasyon sekirite.'),
     invitation: t(
       'This code has expired, was used, or belongs to another account.',
       'Kòd la ekspire, li deja sèvi oswa li pou yon lòt kont.',
@@ -49,6 +50,8 @@ function message(e: unknown, t: Tr) {
     already_member: t('You already belong to this team.', 'Ou deja nan ekip sa a.'),
     recipient: t('Enter another registered username.', 'Antre non yon lòt itilizatè ki gen kont.'),
     slow_down: t('Too many attempts. Try again later.', 'Twòp tantativ. Eseye ankò pita.'),
+    invalid_code:t('That code is invalid, expired or already used. Request a new code if needed.','Kòd la pa bon, li ekspire oswa li deja sèvi.'),
+    delivery_unconfigured:t('This delivery channel is not configured. Use your existing sign-in method or contact support.','Mwayen sa a poko disponib. Itilize lòt fason koneksyon an.'),
     invalid: t('Check the fields and try again.', 'Tcheke enfòmasyon yo epi eseye ankò.'),
   }
   return messages[code] || t('Could not sync. Try again.', 'Koneksyon an pa mache. Eseye ankò.')
@@ -100,6 +103,7 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
   const [session, setSession] = useState<{
     user: (User & { challenge?: boolean;passkey?:boolean }) | null
     sso: boolean
+    contactAuth?:{email:boolean;sms:boolean}
   } | null>(null)
   const [lang, setLang] = useState(initialLang),
     [signup, setSignup] = useState(false),
@@ -108,6 +112,9 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
   const [office, setOffice] = useState(''),
     [version, setVersion] = useState(0)
   const [passkeyBusy,setPasskeyBusy]=useState(false)
+  const [rememberPasskey,setRememberPasskey]=useState(false)
+  const [contactMode,setContactMode]=useState<'login'|'register'|'recover'|null>(null)
+
   const t = translate(lang)
   const load = async (target = '') => {
     try {
@@ -121,6 +128,7 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
       setVersion((x) => x + 1)
       setError('')
       setSignup(false)
+      if(s.user)setContactMode(null)
     } catch {
       setSession(null)
       setError(t('Could not sync. Try again.', 'Koneksyon an pa mache. Eseye ankò.'))
@@ -194,7 +202,9 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
     setError('')
     const fields = Object.fromEntries(new FormData(e.currentTarget))
     try {
-      await account({ op: challenge ? 'verify' : signup ? 'register' : 'login', ...fields })
+      const remember = fields.remember === 'on'
+      delete fields.remember
+      await account({ op: signup ? 'register' : 'login', ...fields, ...(!challenge && !signup ? {remember} : {}) })
       refresh()
     } catch (e) {
       setError(message(e, t))
@@ -227,18 +237,17 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
           <p>
             {challenge
               ? t(
-                  'Use the six-digit code from your authenticator.',
-                  'Mete sis chif ki nan aplikasyon otantifikasyon w lan.',
+                  'Verify with your previously registered email and password, passkey, or saved recovery credential.',
+                  'Verifye ak imèl ou, modpas ou oswa kle pas ou.',
                 )
               : t(
                   'One account for your appointments, updates and team.',
                   'Yon sèl kont pou randevou, mizajou ak ekip ou.',
                 )}
           </p>
+          {challenge?(session.user?.contactChannel?<ContactVerification purpose="stepup" uid={challengeUid} channels={session.contactAuth} preferredChannel={session.user.contactChannel} onDone={refresh} t={t}/>:<p>Use a registered passkey or a saved recovery credential below. If neither is available, contact the operator for independently verified account recovery.</p>):!challenge&&contactMode ? <ContactVerification purpose={contactMode} channels={session.contactAuth} onDone={contactMode==='recover'?()=>{setContactMode('login');setError('Password updated. Sign in using your verified contact.')}:refresh} t={t} key={contactMode}/> :
           <form className="stack" onSubmit={submit} key={title}>
-            {challenge ? (
-              <Code t={t} />
-            ) : (
+            {(
               <>
                 {signup && (
                   <label>
@@ -247,15 +256,15 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
                   </label>
                 )}
                 <label>
-                  {t('Username', 'Non itilizatè')}
+                  {signup?t('Username','Non itilizatè'):t('Email or username','Imèl oswa non itilizatè')}
                   <input
                     name="login"
                     required
                     minLength={3}
-                    maxLength={48}
+                    maxLength={signup?48:254}
                     autoCapitalize="none"
                     autoComplete="username"
-                    pattern={'[a-zA-Z0-9][a-zA-Z0-9._\\-]{2,47}'}
+                    pattern={signup?'[a-zA-Z0-9][a-zA-Z0-9._\\-]{2,47}':undefined}
                   />
                   {signup && (
                     <small>
@@ -280,6 +289,7 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
                 </label>
               </>
             )}
+            {!challenge && !signup && <label className="rememberDevice"><input type="checkbox" name="remember" /> {t("Keep me signed in on this private device (up to 30 days)", "Kenbe koneksyon mwen sou aparèy prive sa a (jiska 30 jou)")}</label>}
             {error && (
               <p role="alert" className="error">
                 {error}
@@ -300,7 +310,18 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
                 {t('Company sign-in', 'Koneksyon konpayi')}
               </a>
             )}
-          </form>
+          </form>}
+          {!challenge&&<div className="auth-methods">
+            {contactMode?<button className="ghost" onClick={()=>{setContactMode(null);setSignup(false)}}>Email or username / password</button>:null}
+            <button className="link" onClick={()=>setContactMode('register')}>Register with verified email or phone</button>
+            <button className="link" onClick={()=>setContactMode('recover')}>Reset password using verified contact</button>
+            <button className="link" onClick={()=>setContactMode('login')}>Sign in with verified contact code</button>
+          </div>}
+          {!challenge&&!signup&&<div className="auth-methods"><button className="ghost" disabled={passkeyBusy} onClick={async()=>{
+            setPasskeyBusy(true);setError('')
+            try{await signInPasskey(rememberPasskey);refresh()}catch{setError('Passkey sign-in failed or was cancelled. Try password and verified email instead.')}finally{setPasskeyBusy(false)}
+          }}>Sign in with passkey / Touch ID</button><label className="rememberDevice"><input type="checkbox" checked={rememberPasskey} onChange={e=>setRememberPasskey(e.target.checked)}/> Remember passkey session (up to 30 days)</label></div>}
+          {error&&contactMode&&<p role="alert" className="error">{error}</p>}
           {challenge&&hasChallengePasskey&&<button className="ghost" disabled={passkeyBusy} onClick={async()=>{
             setPasskeyBusy(true);setError('')
             try{
@@ -326,14 +347,14 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
             }catch(err){setError(message(err,t))}
             finally{setPasskeyBusy(false)}
           }}>{passkeyBusy?'…':t('Use passkey instead','Itilize kle pas')}</button>}
-          <details className="recoveryForm"><summary>{t('Recover account','Rekipere kont')}</summary>
+          {!signup && !contactMode && <details className="recoveryForm"><summary>{t('Recover account','Rekipere kont')}</summary>
             <form className="stack" onSubmit={async e=>{e.preventDefault();setBusy(true);try{await account({op:'recover',...Object.fromEntries(new FormData(e.currentTarget))});refresh()}catch{setError(t('Check your recovery code and username.','Verifye kòd rekiperasyon an ak non itilizatè w.'))}finally{setBusy(false)}}}>
               <label>{t('Username','Non itilizatè')}<input name="login" required autoComplete="username"/></label>
               <label>{t('Recovery code','Kòd rekiperasyon')}<input name="code" required type="password" minLength={43} maxLength={43} autoComplete="off"/></label>
               <label>{t('New password','Nouvo modpas')}<input name="password" required type="password" minLength={15} maxLength={160} autoComplete="new-password"/></label>
               <button className="ghost" disabled={busy}>{t('Recover account','Rekipere kont')}</button>
             </form>
-          </details>
+          </details>}
           {challenge ? (
             <button
               className="link"
@@ -344,7 +365,7 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
             >
               {t('Back to sign in', 'Retounen sou koneksyon')}
             </button>
-          ) : (
+          ) : !contactMode ? (
             <button
               className="link"
               onClick={() => {
@@ -356,12 +377,12 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
                 ? t('Already registered? Sign in', 'Ou gen kont deja? Konekte')
                 : t('Create your account', 'Kreye kont ou')}
             </button>
-          )}
+          ) : null}
           <small className="testnote">
             <ShieldCheck size={15} />{' '}
             {t(
-              'Test accounts only. Do not enter health information.',
-              'Sèvi ak kont tès sèlman. Pa antre done medikal.',
+              'Use your own contact information. Never share verification codes.',
+              'Itilize pwòp enfòmasyon ou. Pa pataje kòd verifikasyon.',
             )}
           </small>
         </section>
@@ -385,45 +406,27 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
     </div>
   )
 }
-function Code({ t }: { t: Tr }) {
-  return (
-    <label>
-      {t('Authenticator code', 'Kòd otantifikasyon')}
-      <input
-        required
-        autoComplete="one-time-code"
-        inputMode="numeric"
-        pattern="[0-9]{6}"
-        maxLength={6}
-        name="code"
-        placeholder="000000"
-      />
-    </label>
-  )
-}
 export function Workspaces({ access, t, initial = '' }: { access: Access; t: Tr; initial?: string }) {
   const { user, office, select, refresh } = access
   const [mode, setMode] = useState(initial),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
-    [invite, setInvite] = useState(''),
-    [setup, setSetup] = useState<{ secret: string; qr: string } | null>(null)
+    [invite, setInvite] = useState('')
+  const [showContact,setShowContact]=useState(false)
+  const [showStepUp,setShowStepUp]=useState(false)
+  const [devices,setDevices]=useState<{id:string;issued:number;lastSeen:number;remembered:boolean;current:boolean}[]|null>(null)
   const manager = user.memberships.some((x) => x.office === office && x.role === 'manager')
   async function run(op: string, fields: Record<string, string> = {}) {
     setError('')
     setBusy(true)
     try {
       const result = await account({ op, ...fields, ...(op === 'invite' ? { office } : {}) }, user.id)
-      if (op === 'setup') {
-        setSetup(result)
-        setMode('verify')
-      }
       if (op === 'invite') setInvite(result.code)
       if (op === 'join') {
         if(result.role==='customer') refresh()
         else select(result.office)
       }
-      if (op === 'logout' || op === 'verify') refresh()
+      if (op === 'logout' || op==='stepUp') refresh()
     } catch (e) {
       setError(message(e, t))
     } finally {
@@ -470,17 +473,14 @@ export function Workspaces({ access, t, initial = '' }: { access: Access; t: Tr;
           <button className="ghost" onClick={() => setMode('join')}>
             {t('Use invitation code', 'Itilize kòd envitasyon')}
           </button>
-          {user.mfa ? (
-            <small>
-              <ShieldCheck size={16} />{' '}
-              {t('Two-step verification enabled', 'Verifikasyon an de etap aktive')}
-            </small>
-          ) : (
-            <button disabled={busy} className="link" onClick={() => run('setup')}>
-              <KeyRound size={16} />
-              {t('Enable two-step verification', 'Aktive verifikasyon an de etap')}
-            </button>
-          )}
+          {user.passwordStepUp&&<button className="ghost" disabled={busy} onClick={()=>setMode('stepUp')}>Verify password for manager access</button>}
+          {user.contactChannel&&<><button className="ghost" onClick={()=>setShowStepUp(!showStepUp)}>Verify password + email/SMS code for manager access</button>{showStepUp&&<ContactVerification purpose="stepup" uid={user.id} preferredChannel={user.contactChannel||undefined} onDone={()=>{setShowStepUp(false);refresh()}} t={t}/>}</>}
+          {user.passkeyBootstrap&&<button className="ghost" disabled={busy} onClick={async()=>{setBusy(true);try{await enrollPasskey(user.id);await authenticatePasskey(user.id);refresh()}catch(e){setError(message(e,t))}finally{setBusy(false)}}}>Set up passkey for company access</button>}
+          {user.passkey&&<button className="ghost" disabled={busy} onClick={async()=>{setBusy(true);try{await authenticatePasskey(user.id);refresh()}catch(e){setError(message(e,t))}finally{setBusy(false)}}}>Verify using passkey / Touch ID</button>}
+          {user.contactChannel?<small>Verified sign-in channel: {user.contactChannel==='email'?'Email':'SMS'}. Contact replacement requires a separate recovery process.</small>:<button className="ghost" onClick={()=>setShowContact(!showContact)}>Link verified email or phone</button>}
+          {showContact&&!user.contactChannel&&<ContactVerification purpose="bind" uid={user.id} onDone={()=>{setShowContact(false);refresh()}} t={t}/>}
+          <button className="ghost" disabled={busy} onClick={async()=>{try{setDevices((await account({op:'devices'},user.id)).devices)}catch(e){setError(message(e,t))}}}>Manage signed-in devices</button>
+          {devices&&<div className="stack device-list">{devices.length===0&&<small>No active devices.</small>}{devices.map(d=><div key={d.id} className="device-row"><span>{d.current?'This device':'Other session'} · {d.remembered?'Remembered':'Standard'}<small>Last active {new Date(d.lastSeen).toLocaleString()}</small></span><button className="ghost" onClick={async()=>{try{await account({op:'revokeDevice',id:d.id},user.id);if(d.current)refresh();else setDevices(devices.filter(x=>x.id!==d.id))}catch(e){setError(message(e,t))}}}>Revoke</button></div>)}</div>}
           <button className="link warn" onClick={() => run('logout')}>
             <LogOut size={17} />
             {t('Sign out', 'Dekonekte')}
@@ -489,23 +489,11 @@ export function Workspaces({ access, t, initial = '' }: { access: Access; t: Tr;
       ) : (
         <>
           <form className="stack" onSubmit={submit}>
-            {setup && mode === 'verify' && (
-              <>
-                <p>
-                  {t(
-                    'Scan with your authenticator or enter this key. Keep it private.',
-                    'Eskane ak aplikasyon otantifikasyon w oswa mete kle sa a. Kenbe l sekrè.',
-                  )}
-                </p>
-                <img className="qr" src={setup.qr} alt="QR" />
-                <code className="codeText">{setup.secret}</code>
-                <Code t={t} />
-              </>
-            )}
+            {mode==='stepUp'&&<label>Confirm your password<input name="password" required type="password" autoComplete="current-password" maxLength={160}/></label>}
             {mode === 'invite' && !invite && (
               <>
                 <label>
-                  {t('Username', 'Non itilizatè')}
+                  {t('Username','Non itilizatè')}
                   <input required name="login" autoComplete="off" />
                 </label>
                 <label>
@@ -523,10 +511,10 @@ export function Workspaces({ access, t, initial = '' }: { access: Access; t: Tr;
                   {t('Invitation code', 'Kòd envitasyon')}
                   <input name="code" required autoComplete="off" maxLength={43} />
                 </label>
-                {!user.mfa && (
+                {!user.strong && (
                   <small>
                     {t(
-                      'Team members must enable two-step verification first.',
+                      'Team members must verify using password reauthentication, verified contact or passkey.',
                       'Manm ekip yo dwe aktive verifikasyon an de etap anvan.',
                     )}
                   </small>
@@ -553,7 +541,7 @@ export function Workspaces({ access, t, initial = '' }: { access: Access; t: Tr;
               </>
             ) : (
               <button className="primary" disabled={busy}>
-                {mode === 'verify'
+                {mode==='stepUp'
                   ? t('Verify', 'Verifye')
                   : mode === 'invite'
                     ? t('Generate invitation', 'Kreye envitasyon')
@@ -568,7 +556,6 @@ export function Workspaces({ access, t, initial = '' }: { access: Access; t: Tr;
               setMode('')
               setError('')
               setInvite('')
-              setSetup(null)
             }}
           >
             {t('Back', 'Retounen')}
@@ -582,4 +569,85 @@ export function Workspaces({ access, t, initial = '' }: { access: Access; t: Tr;
       )}
     </div>
   )
+}
+
+
+export async function authenticatePasskey(uid:number){
+  if(!window.PublicKeyCredential||!navigator.credentials)throw Error('passkey_unavailable')
+  const options=await passkeyRequest(uid,{op:'authenticateOptions'})
+  const credential=await navigator.credentials.get({publicKey:{...options,challenge:fromBase64url(options.challenge),allowCredentials:options.allowCredentials.map((entry:any)=>({...entry,id:fromBase64url(entry.id)}))}})
+  if(!(credential instanceof PublicKeyCredential))throw Error('passkey_cancelled')
+  const r=credential.response as AuthenticatorAssertionResponse
+  const result=await passkeyRequest(uid,{op:'authenticateVerify',response:{id:credential.id,rawId:toBase64url(credential.rawId),type:credential.type,response:{clientDataJSON:toBase64url(r.clientDataJSON),authenticatorData:toBase64url(r.authenticatorData),signature:toBase64url(r.signature),userHandle:r.userHandle?toBase64url(r.userHandle):null},clientExtensionResults:credential.getClientExtensionResults()}})
+  if(!result.verified)throw Error('passkey_invalid')
+}
+
+export function ContactVerification({purpose,uid,channels,preferredChannel,onDone,t}:{purpose:'login'|'register'|'recover'|'bind'|'stepup';uid?:number;channels?:{email:boolean;sms:boolean};preferredChannel?:'email'|'sms';onDone:()=>void;t:Tr}){
+ const [channel,setChannel]=useState<'email'|'sms'>(preferredChannel||(channels?.email===false&&channels.sms?'sms':'email'))
+ const [address,setAddress]=useState('')
+ const [id,setId]=useState('')
+ const [busy,setBusy]=useState(false)
+ const [error,setError]=useState('')
+ const [retryAt,setRetryAt]=useState(0)
+ const [seconds,setSeconds]=useState(0)
+ useEffect(()=>{const timer=setInterval(()=>setSeconds(Math.max(0,Math.ceil((retryAt-Date.now())/1000))),500);return()=>clearInterval(timer)},[retryAt])
+ async function request(data:object){
+  const response=await fetch('/api/contact-auth',{method:'POST',headers:{'Content-Type':'application/json','X-Nexus':'hub','X-Nexus-Account':String(uid||0)},body:JSON.stringify(data)})
+  const result=await response.json()
+  if(!response.ok)throw Error(result.error)
+  return result
+ }
+ return <section className="contact-auth">
+  <form className="stack" onSubmit={async e=>{
+   e.preventDefault();setBusy(true);setError('')
+   const fields=Object.fromEntries(new FormData(e.currentTarget))
+   try{
+    if(id){await request({op:'finish',purpose,channel,address,id,code:fields.code,...(purpose==='register'?{name:fields.name,password:fields.password}:purpose==='recover'?{password:fields.password,...(fields.recoveryCode?{recoveryCode:fields.recoveryCode}:{})}:purpose==='login'?{password:fields.password}:{}),remember:fields.remember==='on'});onDone()}
+    else{const result=await request({op:'start',purpose,channel,address,...((purpose==='bind'||purpose==='stepup')?{password:fields.password}:{})});setId(result.id);setRetryAt(Date.now()+60000);setSeconds(60)}
+   }catch(e){setError(message(e,t))}finally{setBusy(false)}
+  }}>
+   {!id?<><label>Verification method<select value={channel} onChange={e=>{setChannel(e.target.value as 'email'|'sms');setAddress('')}}><option value="email">Email</option><option value="sms">SMS</option></select></label>
+    {channels&&channels[channel]===false&&<p role="status">This channel is not configured by the operator.</p>}
+    <label>{channel==='email'?'Email address':'Phone number (international format)'}<input required type={channel==='email'?'email':'tel'} autoComplete={channel==='email'?'email':'tel'} placeholder={channel==='sms'?'+12125550123':undefined} maxLength={254} value={address} onChange={e=>setAddress(e.target.value)}/></label>
+    {(purpose==='bind'||purpose==='stepup')&&<label>Current password<input name="password" required type="password" autoComplete="current-password" maxLength={160}/></label>}
+   </>:<>
+    <p role="status">If this address is eligible and delivery is available, a six-digit code will arrive. It expires in five minutes.</p>
+    <label>Verification code<input name="code" required autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6}/></label>
+    {purpose==='register'&&<label>Display name<input name="name" required maxLength={60} autoComplete="name"/></label>}
+    {(purpose==='register'||purpose==='recover')&&<label>New password<input name="password" required type="password" autoComplete="new-password" minLength={15} maxLength={160}/></label>}
+    {purpose==='login'&&<label>Current password<input name="password" required type="password" autoComplete="current-password" maxLength={160}/></label>}
+    {purpose==='recover'&&<label>Recovery code (required for team members or accounts with an independent security factor)<input name="recoveryCode" type="password" autoComplete="off" minLength={43} maxLength={43}/></label>}
+    {(purpose==='login'||purpose==='register')&&<label className="rememberDevice"><input type="checkbox" name="remember"/> Remember this private device (up to 30 days)</label>}
+   </>}
+   {error&&<p role="alert" className="error">{error}</p>}
+   <button className="primary" disabled={busy||(!id&&channels?.[channel]===false)}>{busy?'…':id?'Verify code':'Request verification code'}</button>
+   {id&&<button className="ghost" type="button" disabled={busy||seconds>0} onClick={()=>{setId('');setError('')}}>{seconds>0?'Request again in '+seconds+'s':'Request a new code / change address'}</button>}
+  </form>
+ </section>
+}
+
+
+async function signInPasskey(remember:boolean){
+ if(!window.PublicKeyCredential||!navigator.credentials)throw Error('passkey_unavailable')
+ async function request(body:object){
+  const r=await fetch('/api/passkey-login',{method:'POST',headers:{'Content-Type':'application/json','X-Nexus':'hub'},body:JSON.stringify(body)})
+  const result=await r.json()
+  if(!r.ok)throw Error(result.error)
+  return result
+ }
+ const options=await request({op:'loginOptions'})
+ const credential=await navigator.credentials.get({publicKey:{...options,challenge:fromBase64url(options.challenge)}})
+ if(!(credential instanceof PublicKeyCredential))throw Error('passkey_cancelled')
+ const r=credential.response as AuthenticatorAssertionResponse
+ const result=await request({op:'loginVerify',remember,response:{id:credential.id,rawId:toBase64url(credential.rawId),type:credential.type,response:{clientDataJSON:toBase64url(r.clientDataJSON),authenticatorData:toBase64url(r.authenticatorData),signature:toBase64url(r.signature),userHandle:r.userHandle?toBase64url(r.userHandle):null},clientExtensionResults:credential.getClientExtensionResults()}})
+ if(!result.verified)throw Error('passkey_invalid')
+}
+
+async function enrollPasskey(uid:number){
+ if(!window.PublicKeyCredential||!navigator.credentials)throw Error('passkey_unavailable')
+ const options=await passkeyRequest(uid,{op:'registerOptions'})
+ const credential=await navigator.credentials.create({publicKey:{...options,challenge:fromBase64url(options.challenge),user:{...options.user,id:fromBase64url(options.user.id)},excludeCredentials:options.excludeCredentials?.map((entry:any)=>({...entry,id:fromBase64url(entry.id)}))}})
+ if(!(credential instanceof PublicKeyCredential))throw Error('passkey_cancelled')
+ const r=credential.response as AuthenticatorAttestationResponse
+ await passkeyRequest(uid,{op:'registerVerify',response:{id:credential.id,rawId:toBase64url(credential.rawId),type:credential.type,response:{clientDataJSON:toBase64url(r.clientDataJSON),attestationObject:toBase64url(r.attestationObject),transports:r.getTransports?.()||[]},clientExtensionResults:credential.getClientExtensionResults()}})
 }

@@ -1,3 +1,4 @@
+import {meterOperation} from './production-usage.ts'
 import { randomUUID } from 'node:crypto'
 import { requireAccess, scope, type SQL, type Store } from './db.ts'
 import type { AIConfig, ProviderUsage } from './ai.ts'
@@ -26,6 +27,16 @@ export async function reserveAgentUsage(
   const priced=Number.isFinite(settings.inputPricePerMillion)&&Number.isFinite(settings.outputPricePerMillion)
   requireAccess(priced,'agent_pricing_unavailable',503)
   const estimate=(3*Math.ceil(inputCharacters)*settings.inputPricePerMillion!+3*1200*settings.outputPricePerMillion!)/1_000_000
+  requireAccess(
+    Number.isFinite(estimate) && estimate >= 0 &&
+    Number.isSafeInteger(profile.usageLimit) &&
+    profile.usageLimit >= 1 &&
+    Number.isFinite(profile.costLimitUsd) &&
+    profile.costLimitUsd >= 0 &&
+    Number(estimate.toFixed(8)) <=
+      Number(profile.costLimitUsd.toFixed(2)),
+    'agent_limit_exceeded', 429
+  )
   const month=monthStart(now)
   const reserved=await db.tx(async q=>{
     await managerScope(q,office)
@@ -70,7 +81,7 @@ export async function settleAgentUsage(
 
 async function managerScope(q: SQL, office: string) {
   const [manager] = await q(
-    "SELECT uid FROM members WHERE office=$1 AND role='manager' AND active ORDER BY uid LIMIT 1",
+    "SELECT m.uid FROM members m JOIN people p ON p.id=m.uid WHERE m.office=$1 AND m.role='manager' AND m.active AND NOT p.disabled ORDER BY m.uid LIMIT 1",
     [office],
   )
   requireAccess(manager, 'manager_required')
@@ -92,6 +103,7 @@ export async function routeModelAndReserve(
       : null
   return db.tx(async (q) => {
     await managerScope(q, office)
+    await meterOperation(q,office,'model',now)
     const [budget] = await q('SELECT monthly_limit_usd FROM nexus_tenant_budgets WHERE office=$1 FOR UPDATE', [office])
     const ranked = candidates
       .map((settings,index)=>({settings,index,cost:estimatedCost(settings)}))

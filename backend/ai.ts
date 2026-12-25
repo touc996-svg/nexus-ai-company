@@ -291,7 +291,7 @@ export async function modelAnswer(
       ? {
           model: settings.model,
           store: false,
-          max_output_tokens: 1200,
+          max_output_tokens: settings.responseTokens || 1200,
           input: [
             { role: 'system', content: system },
             { role: 'user', content },
@@ -301,7 +301,7 @@ export async function modelAnswer(
       : settings.provider === 'azure'
         ? {
             model: settings.model,
-            max_tokens: 1200,
+            max_tokens: settings.responseTokens || 1200,
             messages: [
               { role: 'system', content: system },
               { role: 'user', content },
@@ -312,18 +312,19 @@ export async function modelAnswer(
           ? {
               systemInstruction: { parts: [{ text: system }] },
               contents: [{ role: 'user', parts: [{ text: content }] }],
-              generationConfig: { maxOutputTokens: 1200, responseMimeType: 'application/json' },
+              generationConfig: { maxOutputTokens: settings.responseTokens || 1200, responseMimeType: 'application/json' },
             }
           : settings.provider === 'anthropic'
             ? {
                 model: settings.model,
-                max_tokens: 1200,
+                max_tokens: settings.responseTokens || 1200,
                 system,
                 messages: [{ role: 'user', content }],
               }
             : {
                 model: settings.model,
                 stream: false,
+                ...(settings.responseTokens ? {keep_alive:"15m"} : {}),
                 ...(settings.model.startsWith('qwen3') ? {think:false} : {}),
                 format: schema,
                 messages: [
@@ -451,7 +452,7 @@ export function assistant(db: Store, box: Vault, settings: AIConfig, request: ty
         promptInstructions = activePrompt?.instructions || ''
       }
       await audit(q, uid, 'assistant.query', true, target || undefined)
-      const graphIds=target?await graphRelatedSourceIds(q,target,c.question):[]
+      const graphIds=target?await graphRelatedSourceIds(q,target,c.question,docs.map(d=>d.id)):[]
       return {
         orders: view.data.orders.filter((b) => !target || b.pid === target).slice(0, 30),
         reminders: target ? [] : view.data.reminders,
@@ -495,7 +496,7 @@ export function assistant(db: Store, box: Vault, settings: AIConfig, request: ty
       const inputCharacters = JSON.stringify({
         question: c.question, language: c.language, facts, sources: source, memories:context.memories,
       }).length + 3000
-      const selected:AIConfig=c.voice&&settings.provider==='ollama'&&settings.voiceModel?{...settings,model:settings.voiceModel,responseTokens:384,fallbackProviders:undefined}:settings
+      const selected:AIConfig=c.voice&&settings.provider==='ollama'&&settings.voiceModel?{...settings,model:settings.voiceModel,responseTokens:192,fallbackProviders:undefined}:settings
       const route = await routeModelAndReserve(db, targetOffice, selected, inputCharacters, now)
       let accountingAttempted = false
       try {
@@ -555,6 +556,10 @@ export async function handoff(
 ) {
   await canUse(q, uid, office, strong)
   await scope(q, uid, office)
+  return persistAuthorizedHandoff(q,box,uid,office,message,now)
+}
+// Call only after checking the principal against the tenant and establishing RLS scope.
+export async function persistAuthorizedHandoff(q:SQL,box:Vault,uid:number,office:string,message:string,now:number){
   requireAccess(message.trim().length > 0 && message.length <= 2000, 'invalid', 400)
   const id = randomUUID()
   await q('INSERT INTO handoffs(id,office,uid,payload,created) VALUES($1,$2,$3,$4,$5)', [

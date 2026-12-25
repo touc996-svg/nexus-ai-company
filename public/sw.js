@@ -8,7 +8,7 @@ self.addEventListener('activate', event => {
 })
 // Authenticated pages, API responses and documents never enter the offline cache.
 self.addEventListener('fetch', event => {
- if(event.request.mode === 'navigate' && new URL(event.request.url).origin === self.location.origin)
+ if(event.request.method === 'GET' && event.request.mode === 'navigate' && new URL(event.request.url).origin === self.location.origin)
   event.respondWith(fetch(event.request).catch(() => caches.match('/offline.html')))
 })
 self.addEventListener('push', event => {

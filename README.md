@@ -45,7 +45,7 @@ NEXUS combines existing customer, appointment, and workforce operations with an 
 
 **Use fictional data only.** The React portal and Node API run locally or against PostgreSQL and Redis. The repository has no live hospital, insurance, telephony or AWS/Azure connections.
 
-WebAuthn passkeys are supported for device-based verification and sensitive-action reauthentication. Biometric checks occur on the user's device; NEXUS stores public-key credential metadata only. Passwordless login and physical authenticator verification have not been validated.
+WebAuthn passkeys are supported for device-based verification and sensitive-action reauthentication. Biometric checks occur on the user's device; NEXUS stores public-key credential metadata only. Discoverable passkey login and administrative verification are covered by a signed software fixture; physical authenticator and Touch ID validation requires a supported browser/device.
 
 ## Run locally
 
@@ -71,11 +71,11 @@ export NEXUS_DATA="$(mktemp -d)"
 npm start
 ```
 
-Browse the directory before signing in. Choose **For businesses**, register and complete two-step verification. Enter a fictional company, select an industry, company size, objectives, preferred language, services and New York booking hours. The creator becomes its manager. The authenticated Intelligence Command Center includes Mission Control, Business Solutions, and the Agent Marketplace. Marketplace profiles can be configured for future authorized use; they do not execute autonomously. Use **Account & access** to invite registered customers and employees by username. Redeem each invitation in its own browser profile. Follow the booking exercise below with your new organization, or use the CLI for a bundled provider.
+Browse the directory before signing in. Choose **For businesses**, register and complete administrative verification. Enter a fictional company, select an industry, company size, objectives, preferred language, services and New York booking hours. The creator becomes its manager. The authenticated Intelligence Command Center includes Mission Control, Business Solutions, and the Agent Marketplace. Marketplace profiles can be configured for future authorized use; they do not execute autonomously. Use **Account & access** to invite registered customers and employees by username. Redeem each invitation in its own browser profile. Follow the booking exercise below with your new organization, or use the CLI for a bundled provider.
 
 ## Activate a manager for a bundled provider
 
-1. Register `shop.lead`. Within ten minutes of signing in, open **Account & access** and choose **Enable two-step verification**. Scan the QR code in an authenticator app and enter the six-digit code. Keep the authenticator available. Generate one-use recovery codes in **Recovery & phone** and store them separately.
+1. Register `shop.lead`. Open **Account & access** and choose **Verify password for manager access** (when no independent factor is registered), or verify using the registered contact and password or passkey. Generate one-use recovery codes in **Recovery & phone** and store them separately. Link a verified email or passkey to strengthen your account.
 2. Stop the local server with Ctrl+C so only one process opens the embedded database. From the same directory, run the following commands.
 
    ```sh
@@ -84,7 +84,7 @@ Browse the directory before signing in. Choose **For businesses**, register and 
    ```
 
 3. Copy the single-use invitation from the terminal privately. It expires in 24 hours and only works for that account. Sign in again if needed. Under **Account & access**, select **Use invitation code** and enter it. Choose the Brooklyn Tire Co. workspace.
-4. Register a separate employee account in a different browser profile. As manager, invite the existing username to the team. The employee must enable two-step verification before redeeming the code. Managers can also invite customers. Only the operator CLI can issue manager invitations.
+4. Register a separate employee account in a different browser profile. As manager, invite the existing username to the team. The employee must verify administrative access before redeeming the code. Managers can also invite customers. Only the operator CLI can issue manager invitations.
 
 The provider ID in the command can be `tire`, `clip`, `garage`, `fix`, `house`, `salon`, `hospital`, `haven` or `clinic`. The last three require an invitation for customer access. All providers are fictional.
 
@@ -101,11 +101,11 @@ English, Haitian Creole, French and Spanish are bundled. Other translations, spe
 
 | Component | Responsibility |
 | --- | --- |
-| [Account service](backend/accounts.ts) | Registers users, checks passwords, rotates server-side sessions, verifies authenticator codes and checks invitations. Sessions expire after 30 minutes without a qualifying write or eight hours total. |
+| [Account service](backend/accounts.ts) | Registers users, checks passwords, rotates server-side sessions, verifies password reauthentication, verified contact codes and passkeys and checks invitations. Sessions expire after 30 minutes without a qualifying write or eight hours total. |
 | [HTTP server](server.ts) | Checks origin and host, validates commands and sets HTTP-only cookies. Rate limits use Redis when configured and process memory otherwise. |
 | [Workspace API](backend/hub.ts) | Derives the role from an active membership on each request. Customers see their bookings, employees see assigned work and managers see their organization. Stale writes return HTTP 409. |
 | [PostgreSQL schema](schema.sql) | Applies row-level policies to bookings, activity, connections, calendars and reminders. A unique provider and time pair prevents double booking. Activity and security events are recorded separately. |
-| [Data protection](backend/security.ts) | Uses scrypt for passwords and AES-256-GCM for display names, authenticator secrets, booking details, reminder content and activity payloads. Identifiers, membership, time slots and event metadata remain queryable. |
+| [Data protection](backend/security.ts) | Uses scrypt for passwords and AES-256-GCM for display names, historical encrypted retired factor records, booking details, reminder content and activity payloads. Identifiers, membership, time slots and event metadata remain queryable. |
 | [Enterprise services](backend/enterprise.ts) | Scopes memory, knowledge sources, missions, telemetry and agent profile settings to the authenticated organization. Manager profile updates require recent MFA/passkey verification. |
 | [Agent registry](lib/agent-marketplace.ts) | Defines 22 role-specific profiles, capabilities, suggested permissions, industry compatibility and safety boundaries. Configuration does not imply an active execution runtime. |
 | [Passkeys](backend/passkeys.ts) | Validates WebAuthn registration/authentication ceremonies, updates the session step-up timestamp, and supports credential revocation without storing biometric data. |
@@ -118,7 +118,7 @@ Provision infrastructure separately. Use a secret manager for credentials and ke
 2. Grant `nexus_client` to a separate runtime login that can assume it. Use a non-owner login without superuser, bypass-RLS or schema creation privileges. Switch `DATABASE_URL` to that login with `sslmode=verify-full`.
 3. Set `NODE_ENV=production`, `REDIS_URL` using `rediss://`, and `NEXUS_KEY` to 32 random bytes encoded as 64 hexadecimal characters. Keep the same key across replicas and restores.
 4. Set `NEXUS_ORIGIN` to the exact public HTTPS origin without a trailing slash. Terminate TLS at a trusted proxy, preserve the original Host header and forward to `127.0.0.1:PORT` (default 3000). The application sees the proxy socket address for IP limits. Review those limits and configure per-client throttling at the edge.
-5. To enable OpenID Connect, set `OIDC_ISSUER` to the HTTPS issuer and supply `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`. Register the exact callback at `NEXUS_ORIGIN/auth/callback`. SSO accounts are separate identities. Email addresses do not link accounts. Staff still complete local two-step verification.
+5. To enable OpenID Connect, set `OIDC_ISSUER` to the HTTPS issuer and supply `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`. Register the exact callback at `NEXUS_ORIGIN/auth/callback`. SSO accounts are separate identities. Email addresses do not link accounts. Staff enroll a passkey from their fresh SSO session or use an existing independent factor.
 6. Run `npm start`. For external PostgreSQL the operator CLI can issue the first manager invitation while the server is running.
 
 ## Verification and limits
@@ -145,3 +145,15 @@ flowchart LR
 Local development connects directly to Node and defaults to PGlite and process-local limits. See [operations and interfaces](docs/operations.md), [verification status](docs/completion-status.md) and [portfolio entry](docs/resume-entry.md). No clinical use or regulatory compliance is claimed.
 
 The enterprise API keeps manager-only agent configuration inside the same organization-scoped transaction and row-level security boundary as the existing workspace. The registry supplies static profile metadata; configured usage/cost targets are not enforced until an authorized runtime is implemented. Passkey private-key proofs are verified server-side, while biometric unlock remains device-local.
+
+## OMEGA intelligence workbench (migration 026)
+
+The existing V3 Manager Command Center includes an OMEGA Intelligence workspace for versioned tenant snapshots, deterministic forecasting and simulations, capacity planning, code-free Genesis/agent/workflow drafts, local model cards and benchmark gates, research records and scoped policies. It uses the existing persistent V3 runtime and security controls; drafts are not automatically enabled. No separate service, paid API or model weights are required. Start with the [OMEGA handoff](docs/OMEGA_HANDOFF.md) and [114-objective matrix](docs/OMEGA_FEATURE_MATRIX.md). The increment does not claim completion of V3–V13.
+
+
+### Authentication retirement and public recruiter demo (migration 029)
+The final authentication system supports email or username/password, verified contact codes, passkeys, 30-day remembered sessions and independent recovery credentials. The previous time-based factor is retired; old encrypted records are retained for data preservation and key rotation only. Previously protected accounts must verify an existing linked contact, passkey, or independent recovery credential before access. See [authentication and migration instructions](docs/OMEGA_AUTHENTICATION.md).
+
+**Explore Platform** describes the features. **Try Live Demo** opens an isolated browser-only Command Center with fictional sample data, interactive drafts, deterministic workflow/connector/voice previews and measured local preview counts. It never authenticates as a manager, calls private APIs, executes external tools or reports live AI results. The production dashboard remains available after authorized sign-in.
+
+Render remains the existing deployment blueprint. No paid authentication provider, AI API or extra infrastructure is mandatory for this restricted demonstration.

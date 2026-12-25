@@ -1,4 +1,4 @@
-import { readFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, mkdirSync, realpathSync, rmdirSync, writeFileSync, unlinkSync } from 'node:fs'
 import { Pool } from 'pg'
 import { partners } from '../lib/hub.ts'
 import type { PGlite } from '@electric-sql/pglite'
@@ -24,6 +24,7 @@ export function requireAccess(valid: unknown, code = 'forbidden', status = 403):
 export async function openStore(url?: string, dir = '.nexus', migrate = false): Promise<Store> {
   let embedded: PGlite | undefined
   let pool: Pool | undefined
+  let unlock: (()=>void)|undefined
   if (url) {
     pool = new Pool({
       connectionString: url,
@@ -34,9 +35,18 @@ export async function openStore(url?: string, dir = '.nexus', migrate = false): 
     pool.on('error', () => console.error('database.connection_lost'))
   } else {
     const { PGlite } = await import('@electric-sql/pglite')
-    if (dir !== ':memory:') mkdirSync(dir, { recursive: true, mode: 0o700 })
-    embedded = new PGlite(dir === ':memory:' ? 'memory://' : dir + '/pg')
-    await embedded.waitReady
+    if (dir !== ':memory:') {
+      mkdirSync(dir,{recursive:true,mode:0o700})
+      dir=realpathSync(dir)
+      const lock=dir+'/.embedded-open'
+      try{mkdirSync(lock,{mode:0o700})}catch(e){if((e as NodeJS.ErrnoException).code==='EEXIST')throw Error('Embedded database already open or stale startup lock; stop the owner before recovery.');throw e}
+      try{writeFileSync(lock+'/owner',String(process.pid),{mode:0o600,flag:'wx'})}catch(e){rmdirSync(lock);throw e}
+      unlock=()=>{unlinkSync(lock+'/owner');rmdirSync(lock)}
+    }
+    try{
+      embedded = new PGlite(dir === ':memory:' ? 'memory://' : dir + '/pg')
+      await embedded.waitReady
+    }catch(e){if(embedded)await embedded.close();unlock?.();throw e}
   }
   async function run<T>(work: (q: SQL, script: (ddl: string) => Promise<void>) => Promise<T>) {
     if (embedded)
@@ -68,7 +78,7 @@ export async function openStore(url?: string, dir = '.nexus', migrate = false): 
   }
   const close = async () => {
     if (pool) await pool.end()
-    if (embedded) await embedded.close()
+    if (embedded) {await embedded.close();unlock?.();unlock=undefined}
   }
   try {
     if (migrate || embedded)
@@ -78,7 +88,7 @@ export async function openStore(url?: string, dir = '.nexus', migrate = false): 
           await script(readFileSync('schema.sql', 'utf8'))
         }
         const [v] = await q('SELECT max(version) AS n FROM nexus_version')
-        requireAccess(v.n === 1 || v.n === 2 || v.n === 3 || v.n === 4 || v.n === 5 || v.n === 6 || v.n === 7 || v.n === 8 || v.n === 9 || v.n === 10 || v.n === 11 || v.n === 12 || v.n === 13 || v.n === 14 || v.n === 15, 'unsupported_schema', 503)
+        requireAccess(v.n === 1 || v.n === 2 || v.n === 3 || v.n === 4 || v.n === 5 || v.n === 6 || v.n === 7 || v.n === 8 || v.n === 9 || v.n === 10 || v.n === 11 || v.n === 12 || v.n === 13 || v.n === 14 || v.n === 15 || v.n === 16 || v.n === 17 || v.n === 18 || v.n === 19 || v.n === 20 || v.n === 21 || v.n === 22 || v.n === 23 || v.n === 24 || v.n === 25 || v.n === 26 || v.n === 27 || v.n === 28 || v.n === 29, 'unsupported_schema', 503)
         if(v.n===1)await script(readFileSync('migrations/002_platform.sql','utf8'))
         const [next] = await q('SELECT max(version) AS n FROM nexus_version')
         if(next.n===2)await script(readFileSync('migrations/003_intelligence.sql','utf8'))
@@ -106,6 +116,35 @@ export async function openStore(url?: string, dir = '.nexus', migrate = false): 
         if(receptionist.n===13)await script(readFileSync('migrations/014_receptionist.sql','utf8'))
         const [automation] = await q('SELECT max(version) AS n FROM nexus_version')
         if(automation.n===14)await script(readFileSync('migrations/015_workflow_actions.sql','utf8'))
+        const [runtime] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(runtime.n===15)await script(readFileSync('migrations/016_agent_runtime.sql','utf8'))
+        const [authorization] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(authorization.n===16)await script(readFileSync('migrations/017_agent_authorization.sql','utf8'))
+        const [revocation] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(revocation.n===17)await script(readFileSync('migrations/018_immutable_revocation.sql','utf8'))
+        const [crmVersion] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(crmVersion.n===18)await script(readFileSync('migrations/019_crm.sql','utf8'))
+        const [marketingVersion] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(marketingVersion.n===19)await script(readFileSync('migrations/020_marketing.sql','utf8'))
+        const [customVersion] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(customVersion.n===20)await script(readFileSync('migrations/021_custom_agents.sql','utf8'))
+        const [mcpVersion] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(mcpVersion.n===21)await script(readFileSync('migrations/022_mcp.sql','utf8'))
+        const [batch8Version] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(batch8Version.n===22)await script(readFileSync('migrations/023_batch8.sql','utf8'))
+        const [productionVersion] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(productionVersion.n===23)await script(readFileSync('migrations/024_production.sql','utf8'))
+        const [sessionVersion] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(sessionVersion.n===24)await script(readFileSync('migrations/025_sessions.sql','utf8'))
+        const [omegaVersion] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(omegaVersion.n===25)await script(readFileSync('migrations/026_omega.sql','utf8'))
+        const [contactVersion] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(contactVersion.n===26)await script(readFileSync('migrations/027_contact_auth.sql','utf8'))
+        const [passkeyLoginVersion] = await q('SELECT max(version) AS n FROM nexus_version')
+        if(passkeyLoginVersion.n===27)await script(readFileSync('migrations/028_passkey_login.sql','utf8'))
+        const [authRetirement]=await q('SELECT max(version) AS n FROM nexus_version')
+        if(authRetirement.n===28)await script(readFileSync('migrations/029_auth_retirement.sql','utf8'))
+
         for (const p of partners)
           await q('INSERT INTO organizations(id) VALUES ($1) ON CONFLICT DO NOTHING', [p.id])
       })

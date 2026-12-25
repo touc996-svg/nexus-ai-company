@@ -27,16 +27,17 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 export type MediaOptions={whisperModel?:string;ffmpegPath?:string;whisperPath?:string}
-type RunProcess=(binary:string,args:string[],timeout:number)=>Promise<void>
-const runProcess:RunProcess=(binary,args,timeout)=>new Promise((resolve,reject)=>{
-  execFile(binary,args,{timeout,maxBuffer:128*1024,windowsHide:true,killSignal:'SIGKILL'},err=>err?reject(err):resolve())
+type RunProcess=(binary:string,args:string[],timeout:number,signal?:AbortSignal)=>Promise<void>
+const runProcess:RunProcess=(binary,args,timeout,signal)=>new Promise((resolve,reject)=>{
+  execFile(binary,args,{timeout,maxBuffer:128*1024,windowsHide:true,killSignal:'SIGKILL',signal},err=>err?reject(err):resolve())
 })
 let mediaBusy=false
 
 /** Small, explicitly selected local media clips. Only fixed commands; never execute uploaded content. */
 export async function analyzeMedia(
-  options:MediaOptions, visionModel:string, mime:string, base64:string, request:typeof fetch=fetch, run:RunProcess=runProcess,
+  options:MediaOptions, visionModel:string, mime:string, base64:string, request:typeof fetch=fetch, run:RunProcess=runProcess,signal?:AbortSignal,
 ){
+  requireAccess(!signal?.aborted,'media_cancelled',409)
   requireAccess(['audio/mpeg','audio/wav','video/mp4'].includes(mime),'media_type',400)
   const video=mime==='video/mp4'
   requireAccess(video?visionModel||options.whisperModel:options.whisperModel,'media_runtime_unconfigured',503)
@@ -58,8 +59,8 @@ export async function analyzeMedia(
     if(options.whisperModel){
       const wav=join(dir,'speech.wav'), output=join(dir,'transcript')
       try{
-        await run(options.ffmpegPath||'ffmpeg',[...common,'-vn','-ac','1','-ar','16000','-c:a','pcm_s16le',wav],30000)
-        await run(options.whisperPath||'whisper-cli',['-m',options.whisperModel,'-f',wav,'-l','auto','-t','2','-otxt','-of',output],180000)
+        await run(options.ffmpegPath||'ffmpeg',[...common,'-vn','-ac','1','-ar','16000','-c:a','pcm_s16le',wav],30000,signal)
+        await run(options.whisperPath||'whisper-cli',['-m',options.whisperModel,'-f',wav,'-l','auto','-t','2','-otxt','-of',output],180000,signal)
         const transcript=(await readFile(output+'.txt','utf8')).trim().slice(0,4000)
         if(transcript)sections.push('Unverified speech transcript:\n'+transcript)
         else sections.push('No speech transcript returned.')
@@ -70,7 +71,7 @@ export async function analyzeMedia(
     }else if(video)sections.push('Audio not analyzed: configure a local Whisper model.')
     if(video&&visionModel){
       try{
-        await run(options.ffmpegPath||'ffmpeg',[...common,'-an','-vf','fps=1/5:start_time=0,scale=640:-2','-frames:v','2','-q:v','5',join(dir,'frame-%02d.jpg')],30000)
+        await run(options.ffmpegPath||'ffmpeg',[...common,'-an','-vf','fps=1/5:start_time=0,scale=640:-2','-frames:v','2','-q:v','5',join(dir,'frame-%02d.jpg')],30000,signal)
         const names=(await readdir(dir)).filter(n=>/^frame-\d+\.jpg$/.test(n)).sort().slice(0,2)
         requireAccess(names.length>0,'video_frames_missing',422)
         for(let i=0;i<names.length;i++){

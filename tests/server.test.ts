@@ -4,7 +4,7 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { once } from 'node:events'
 import { config } from '../backend/config.ts'
 import { openStore, scope } from '../backend/db.ts'
-import { authenticator, limiter, vault } from '../backend/security.ts'
+import { limiter, vault } from '../backend/security.ts'
 import { invite } from '../backend/accounts.ts'
 import { disableAccount } from '../backend/administration.ts'
 import { intelligence } from '../backend/intelligence.ts'
@@ -69,7 +69,6 @@ class Client {
   cookie = ''
   uid = 0
   office = ''
-  secret = ''
   name = ''
   password = randomBytes(20).toString('hex')
   async request(path: string, data?: object, origin = opts.origin) {
@@ -103,13 +102,7 @@ class Client {
     return this
   }
   async mfa() {
-    const setup = await this.account({ op: 'setup' })
-    assert.equal(setup.status, 200)
-    this.secret = setup.body.secret
-    return this.account({ op: 'verify', code: this.otp() })
-  }
-  otp() {
-    return authenticator(this.name, this.secret).generate({ timestamp: now })
+    return this.account({op:'stepUp',password:this.password})
   }
   async read() {
     const r = await this.request('/api/hub')
@@ -173,7 +166,7 @@ test('workspace identity is tied to the login, and a stale revision cannot overw
   a.office = 'tire'
   assert.equal((await a.request('/api/hub')).status, 403)
 })
-test('enrollment rotates the cookie, rejects reused codes and expires inactive sessions', async () => {
+test('password reauthentication rotates the cookie, rejects stale sessions and expires inactive sessions', async () => {
   const client = await new Client().register('protected')
   const old = client.cookie
   assert.equal((await client.mfa()).status, 200)
@@ -190,13 +183,28 @@ test('enrollment rotates the cookie, rejects reused codes and expires inactive s
     (await client.account({ op: 'login', login: client.name, password: client.password })).status,
     200,
   )
-  assert.equal((await client.request('/api/hub')).status, 401)
-  assert.equal((await client.account({ op: 'verify', code: client.otp() })).status, 403)
-  now += 31000
-  assert.equal((await client.account({ op: 'verify', code: client.otp() })).status, 200)
+  assert.equal((await client.request('/api/hub')).status, 200)
+  assert.equal((await client.account({op:'stepUp',password:'wrong'})).status,401)
+  assert.equal((await client.mfa()).status,200)
   assert.equal((await client.request('/api/hub')).status, 200)
   now += 1800001
   assert.equal((await client.request('/api/hub')).status, 401)
+})
+test('remembered password login survives normal idle expiry, requires fresh administrative proof and logout revokes it', async () => {
+  const client = await new Client().register('remember-device')
+  assert.equal((await client.mfa()).status, 200)
+  await client.account({op:'logout'})
+  assert.equal((await client.account({op:'login',login:client.name,password:client.password,remember:true})).status,200)
+  assert.equal((await client.request('/api/hub')).status,200)
+  assert.equal((await client.request('/api/session')).body.user.strong,false)
+  assert.equal((await client.mfa()).status,200)
+  now += 1800001
+  assert.equal((await client.request('/api/session')).body.user.id,client.uid)
+  assert.equal((await client.request('/api/hub')).status,200)
+  const saved=client.cookie
+  await client.account({op:'logout'})
+  client.cookie=saved
+  assert.equal((await client.request('/api/hub')).status,401)
 })
 test('WebAuthn passkey ceremonies require authenticated sessions and MFA-protected, expiring challenges', async () => {
   const anonymous=new Client()
@@ -354,7 +362,7 @@ test('voice assistant routes to configured small model with bounded output and l
     const body=JSON.parse(String(init?.body))
     assert.equal(body.model,'qwen3:1.7b')
     assert.equal(body.think,false)
-    assert.equal(body.options.num_predict,384)
+    assert.equal(body.options.num_predict,192)
     assert.match(body.messages[0].content,/one or two short spoken sentences/)
     return Response.json({message:{content:JSON.stringify({answer:'Twelve units.',citations:[knowledge.body.id],handoff:false})},prompt_eval_count:20,eval_count:10})
   }
@@ -477,6 +485,10 @@ test('enterprise memory, voice and tool APIs remain tenant and role scoped', asy
     id: tool.body.id,
     input: { query: 'authorized lookup' },
   })).status, 404)
+  assert.equal((await outsider.request('/api/enterprise', { op: 'toolRevoke', id: tool.body.id })).status, 404)
+  assert.equal((await manager.request('/api/enterprise', { op: 'toolRevoke', id: tool.body.id })).status, 200)
+  assert.equal((await manager.request('/api/enterprise', { op: 'toolRun', id: tool.body.id, input: { query: 'authorized lookup' } })).status, 404)
+  assert.equal((await manager.request('/api/enterprise', { op: 'toolApprove', id: tool.body.id })).status, 409)
   const voice = await manager.request('/api/enterprise', { op: 'voiceStart', language: 'en-US' })
   assert.equal(voice.status, 200)
   assert.equal(voice.body.configured, false)
@@ -731,6 +743,14 @@ test('hosted mode stops if required backing services are absent', () => {
 })
 
 test('React client registers, shows only authorized workspaces, and signs out through the served bundle', async () => {
+  // A complete independent browser journey must not inherit the IP quota
+  // consumed by unrelated server scenarios. Keep the real throttles enabled.
+  let now=Date.now()
+  const portalPassword=randomBytes(24).toString('hex')
+  let deliveredCode=''
+  const opts=config({NODE_ENV:'test',NEXUS_DATA:':memory:',NEXUS_KEY:randomBytes(32).toString('hex'),PORT:'31956',NEXUS_WORKERS:'off'})
+  const browserApp=await application(opts,()=>now,async(_channel,_address,text)=>{deliveredCode=/\b\d{6}\b/.exec(text)?.[0]||'';return 'fixture-accepted'})
+  browserApp.server.listen(opts.port,'127.0.0.1');await once(browserApp.server,'listening')
   const { JSDOM } = await import('jsdom')
   const text = async (route: string) => (await fetch(opts.origin + route)).text()
   const dom = new JSDOM(await text('/'), { url: opts.origin, runScripts: 'outside-only' })
@@ -769,6 +789,19 @@ test('React client registers, shows only authorized workspaces, and signs out th
     assert.ok(doc.querySelector('#solutions'))
     assert.ok(doc.body.textContent.includes('One Platform. Infinite Intelligence.'))
     assert.ok(button('Open manager portal ↗'))
+    assert.ok(button('Explore Platform'))
+    const unauthorizedDemo=await w.fetch('/api/batch8',{method:'GET',headers:{'X-Nexus-Account':'999','X-Nexus-Office':'tire'}})
+    assert.ok([401,403].includes(unauthorizedDemo.status))
+    const deniedCRM=await w.fetch('/api/crm',{method:'GET',headers:{'X-Nexus-Account':'999','X-Nexus-Office':'tire'}})
+    assert.ok([401,403].includes(deniedCRM.status))
+
+    button('Try Live Demo')!.click()
+    await waitFor(()=>doc.querySelector('.nx-demo'))
+    assert.ok(doc.body.textContent.includes('Fictional sample data'))
+    button('Custom Agent Builder')!.click()
+    await waitFor(()=>doc.body.textContent.includes('Build a sample agent'))
+    button('Return to landing page')!.click()
+    await waitFor(()=>button('Sign in ↗'))
     button('Sign in ↗')!.click()
     await waitFor(() => button('Create your account'))
     button('Create your account')!.click()
@@ -776,7 +809,7 @@ test('React client registers, shows only authorized workspaces, and signs out th
     for (const [field, value] of Object.entries({
       name: 'Portal User',
       login: 'portal-test',
-      password: randomBytes(24).toString('hex'),
+      password: portalPassword,
     })) {
       doc.querySelector<HTMLInputElement>('input[name=' + field + ']')!.value = value
     }
@@ -787,12 +820,10 @@ test('React client registers, shows only authorized workspaces, and signs out th
     assert.equal(button('Manager'), undefined)
     assert.equal(button('Employee'), undefined)
     button('Manager portal ↗')!.click()
-    await waitFor(() => button('Enable two-step verification'))
-    button('Enable two-step verification')!.click()
-    await waitFor(() => doc.querySelector('.codeText'))
-    const secret=doc.querySelector('.codeText')!.textContent
-    const pin=authenticator('portal-test',secret).generate({timestamp:now})
-    doc.querySelector<HTMLInputElement>('input[name=code]')!.value=pin
+    await waitFor(() => button('Verify password for manager access'))
+    button('Verify password for manager access')!.click()
+    await waitFor(() => doc.querySelector('input[name=password]'))
+    doc.querySelector<HTMLInputElement>('input[name=password]')!.value=portalPassword
     doc.querySelector('form')!.requestSubmit()
     await waitFor(() => doc.querySelector('textarea[name=services]'))
     assert.equal(doc.querySelector<HTMLSelectElement>('select[name=industry]')?.options.length,42)
@@ -815,12 +846,49 @@ test('React client registers, shows only authorized workspaces, and signs out th
     await waitFor(()=>doc.body.textContent.includes('BUSINESS SOLUTIONS CENTER'))
     assert.ok(doc.body.textContent.includes('Operational requests'))
     assert.ok(doc.body.textContent.includes('Integration requirements'))
+    // A verified contact can authorize expired
+    // administrative authorization. Drive the rendered modal, not an API bypass.
+    Object.assign(opts.delivery,{live:true,emailKey:'fixture-only',emailFrom:'fixture@example.test'})
+    const identity=(await (await w.fetch('/api/session')).json()).user
+    const headers={'X-Nexus':'hub','Content-Type':'application/json','X-Nexus-Account':String(identity.id),'X-Nexus-Office':identity.memberships[0].office}
+    const address='portal-verified@example.test'
+    const sendAuth=(payload:object)=>w.fetch('/api/contact-auth',{method:'POST',headers,body:JSON.stringify(payload)})
+    const begin=await (await sendAuth({op:'start',purpose:'bind',channel:'email',address,password:portalPassword})).json()
+    async function deliverySettled(id:string){
+      for(let i=0;i<250;i++){
+        const [row]=await browserApp.db.tx(q=>q('SELECT state FROM nexus_auth_challenges WHERE id=$1',[id]))
+        if(row?.state==='sent')return
+        await new Promise(r=>setTimeout(r,20))
+      }
+      assert.fail('Verification fixture did not settle')
+    }
+    await deliverySettled(begin.id)
+    assert.equal((await sendAuth({op:'finish',purpose:'bind',channel:'email',address,id:begin.id,code:deliveredCode})).status,200)
+    now+=600001
+    const denied=await w.fetch('/api/batch8',{method:'POST',headers,body:JSON.stringify({op:'enable',id:randomUUID(),enabled:true})})
+    assert.equal(denied.status,403);assert.equal((await denied.json()).error,'reauth')
+    await waitFor(()=>doc.querySelector('.nx-reauth-dialog[open]'))
+    const modal=doc.querySelector<HTMLDialogElement>('.nx-reauth-dialog')!
+    const emailInput=modal.querySelector<HTMLInputElement>('input[type=email]')!
+    Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value')!.set!.call(emailInput,address)
+    emailInput.dispatchEvent(new w.Event('input',{bubbles:true}))
+    modal.querySelector<HTMLInputElement>('input[name=password]')!.value=portalPassword
+    modal.querySelector('form')!.requestSubmit()
+    await waitFor(()=>modal.querySelector('input[name=code]'))
+    const [challenge]=await browserApp.db.tx(q=>q("SELECT id FROM nexus_auth_challenges WHERE purpose='stepup'"))
+    await deliverySettled(challenge.id)
+    modal.querySelector<HTMLInputElement>('input[name=code]')!.value=deliveredCode
+    modal.querySelector('form')!.requestSubmit()
+    await waitFor(()=>doc.querySelector('.nx-reauth-notice'))
+    assert.ok(doc.body.textContent.includes('Nothing was automatically replayed'))
+    assert.equal(doc.querySelector('.nx-reauth-dialog'),null)
     button('Sign out')!.click()
     await waitFor(() => button('Sign in ↗'))
     assert.ok(!doc.body.textContent.includes('Welcome back, Portal'))
     assert.equal(cookie, 'nexusLocal=')
   } finally {
     w.close()
+    await browserApp.close()
   }
 })
 

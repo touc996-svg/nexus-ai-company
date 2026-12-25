@@ -3,12 +3,12 @@ import {
   createCipheriv,
   createDecipheriv,
   createHash,
+  createHmac,
   scrypt,
   timingSafeEqual,
 } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { Redis } from 'ioredis'
-import { TOTP, Secret } from 'otpauth'
 import { Problem, requireAccess } from './db.ts'
 
 export const token = () => randomBytes(32).toString('base64url')
@@ -34,6 +34,9 @@ export function loadKey(directory: string, configured?: string) {
 
 export function vault(key: Buffer) {
   return {
+    fingerprint(purpose: string, value: string) {
+      return createHmac('sha256', key).update(JSON.stringify(['nexus-fingerprint-v1', purpose, value])).digest('hex')
+    },
     seal(purpose: string, value: unknown) {
       const iv = randomBytes(12)
       const cipher = createCipheriv('aes-256-gcm', key, iv)
@@ -73,22 +76,6 @@ export async function matches(plain: string, encoded?: string) {
     actual.length === encoded.length &&
     timingSafeEqual(Buffer.from(actual), Buffer.from(encoded))
   )
-}
-export function authenticator(login: string, secret?: string) {
-  return new TOTP({
-    issuer: 'Nexus AI Company',
-    label: login,
-    algorithm: 'SHA1',
-    digits: 6,
-    period: 30,
-    secret: secret ? Secret.fromBase32(secret) : new Secret({ size: 20 }),
-  })
-}
-export function otpStep(secret: string, code: string, now: number, last: number) {
-  const delta = authenticator('Nexus', secret).validate({ token: code, timestamp: now, window: 1 })
-  if (delta === null) return null
-  const step = Math.floor(now / 30000) + delta
-  return step > last ? step : null
 }
 export function limiter(url?: string) {
   const redis = url

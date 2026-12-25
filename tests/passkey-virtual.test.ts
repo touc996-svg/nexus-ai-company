@@ -5,7 +5,6 @@ import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import { chromium } from 'playwright'
 import { config } from '../backend/config.ts'
-import { authenticator } from '../backend/security.ts'
 process.env.NODE_ENV = 'test'
 const { application } = await import('../server.ts')
 const options = config({
@@ -47,12 +46,7 @@ test('WebAuthn registration and authentication verify with a Chromium virtual au
   const registered = await api('/api/account', { op: 'register', login, name: login, password })
   assert.equal(registered.status, 200)
   uid = (await api('/api/session')).body.user.id
-  const setup = await api('/api/account', { op: 'setup' })
-  assert.equal(setup.status, 200)
-  const verifiedMfa = await api('/api/account', {
-    op: 'verify',
-    code: authenticator(login, setup.body.secret).generate(),
-  })
+  const verifiedMfa = await api('/api/account', {op:'stepUp',password})
   assert.equal(verifiedMfa.status, 200)
 
   const browser = await chromium.launch({ headless: true, executablePath })

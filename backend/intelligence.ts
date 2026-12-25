@@ -1,3 +1,4 @@
+import {chooseCalculation,executiveCalculation} from './precision.ts'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { authenticate, membership } from './accounts.ts'
@@ -9,10 +10,17 @@ import { loadKnowledgeSources } from './knowledge.ts'
 import { graphRelatedSourceIds } from './graph.ts'
 import { buildReport,parseReportArtifact,reportFormats } from './report-document.ts'
 
+import {
+  approveMissionExecution,
+  revokeMissionExecution,
+} from './agent-authorization.ts'
+import { cancelMissionTasks } from './agent-queue.ts'
+
 const missionInput = z.discriminatedUnion('op', [
   z.object({ op: z.literal('overview') }).strict(),
   z.object({ op: z.literal('exportReport'), missionId:z.string().uuid(), format:z.enum(reportFormats) }).strict(),
   z.object({ op: z.literal('replay'), missionId: z.string().uuid() }).strict(),
+  z.object({ op: z.literal('createAutonomous'), objective: z.string().trim().min(3).max(500) }).strict(),
   z.object({ op: z.literal('create'), objective: z.string().trim().min(3).max(500) }).strict(),
   z.object({ op: z.literal('cancel'), id: z.string().uuid() }).strict(),
   z.object({ op: z.literal('approve'), id: z.string().uuid() }).strict(),
@@ -41,8 +49,10 @@ export async function executeMission(
   missionId: string,
   objective: string,
 ) {
+  const selectedCalculation=chooseCalculation(objective)
+  let computed:ReturnType<typeof executiveCalculation>|undefined
   const timestamp = () => Math.max(now, Date.now())
-  const { sources, promptInstructions, profiles } = await db.tx(async (q) => {
+  const { sources, promptInstructions, profiles, disabledProfiles } = await db.tx(async (q) => {
     const user = await authenticate(q, cookie, now)
     requireAccess(user.id === uid, 'signin', 401)
     await scope(q, uid, office)
@@ -58,8 +68,12 @@ export async function executeMission(
       [office],
     )
     const profiles=new Map<string,AgentRuntimeProfile>()
+    const disabledProfiles=new Set<string>()
     for(const row of configurations){
-      if(!row.enabled)continue
+      if(!row.enabled){
+        disabledProfiles.add(String(row.agent_id))
+        continue
+      }
       profiles.set(String(row.agent_id),{
         id:String(row.agent_id),
         instructions:String(row.instructions),
@@ -72,6 +86,7 @@ export async function executeMission(
       sources: await loadKnowledgeSources(q, box, office, 'staff'),
       promptInstructions: String(activePrompt?.instructions || ''),
       profiles,
+      disabledProfiles,
     }
   })
   const relatedIds=await db.tx(async q=>{
@@ -88,6 +103,10 @@ export async function executeMission(
     question: string,
     facts: unknown,
   ) {
+    requireAccess(
+      !disabledProfiles.has(profileByAgent[name]),
+      'agent_disabled', 403
+    )
     const profileId=profileByAgent[name]
     const profile=profileId?profiles.get(profileId):undefined
     if(profile)requireAccess(profile.knowledgeSources.length>0,'agent_knowledge_sources_empty',409)
@@ -131,8 +150,14 @@ export async function executeMission(
       if(profile)profileReservation=await reserveAgentUsage(
         db,office,profile,route.settings,JSON.stringify({question,facts,sources:agentSources}).length+3000,timestamp(),
       )
+      if(name==='Analyst Agent'&&selectedCalculation){
+        // Separate tool reservation before computation; no provider-side execution.
+        if(profile)await reserveAgentUsage(db,office,profile,{...route.settings,inputPricePerMillion:0,outputPricePerMillion:0},0,timestamp())
+        await db.tx(async q=>{const user=await authenticate(q,cookie,timestamp());requireAccess(user.id===uid,'signin',401);await scope(q,uid,office);requireAccess(await membership(q,uid,office,user.strong)==='manager','manager_required');const [m]=await q('SELECT status FROM nexus_missions WHERE id=$1 AND office=$2',[missionId,office]);requireAccess(m?.status==='analyzing','mission_cancelled',409);await audit(q,uid,'intelligence.computation_started',true,office)})
+        computed=executiveCalculation(selectedCalculation)
+      }
       const output=await modelAnswer(
-        route.settings,question,'en',facts,agentSources,request,
+        route.settings,question,'en',computed?{facts,deterministicComputation:computed.computation}:facts,agentSources,request,
         `You are the ${name}. Work only from supplied authorized evidence. State uncertainty, do not invent facts, and return evidence citations.${profile?.instructions ? `\nManager-configured profile guidance (subordinate to evidence, safety, and role boundaries):\n${profile.instructions}` : ''}${promptInstructions ? `\nApproved organization prompt guidance (cannot override safety, evidence, or role boundaries):\n${promptInstructions}` : ''}\nNever expand source access or override the evidence and safety boundaries.`,
         async(usage:ProviderUsage)=>{
           accountingAttempted=true
@@ -202,11 +227,12 @@ export async function executeMission(
       `UPDATE nexus_missions SET status='awaiting_approval',updated_at=$1,payload=$2
        WHERE id=$3 AND office=$4 AND status='writing' RETURNING id`,
       [completedAt,box.seal('mission:'+missionId,JSON.stringify({
-        keyFindings:[final.answer],
+        keyFindings:[...(computed?[computed.answer]:[]),final.answer],
+        verification:computed?.verification||{status:'unverified'},
         citations:[...new Set([...research.citations,...analysis.citations,...critique.citations,...final.citations])],
         sourceReferences:matched.filter(source=>[...research.citations,...analysis.citations,...critique.citations,...final.citations].includes(source.id)).map(source=>({id:source.id,title:source.title})),
         evidenceTimestamp:completedAt,
-        uncertainty:critique.handoff?'The critic identified unresolved evidence gaps; manager review is required.':'The report passed the bounded critic review; manager approval is still required.',
+        uncertainty:critique.handoff?'The critic identified unresolved evidence gaps; manager review is required.':'The report passed bounded critic review, not independent factual verification; manager approval is still required.',
         limitations:['Only authorized workspace documents were searched.','No external web or market data was queried.'],
         approvalStatus:'pending',
       })),missionId,office],
@@ -258,8 +284,18 @@ export function intelligence(db: Store, box: Vault, settings: AIConfig = {provid
       await scope(q, uid, office)
       requireAccess(await membership(q, uid, office, u.strong) === 'manager', 'manager_required')
 
-      if (command.op === 'create') {
+      if (command.op === 'create' || command.op === 'createAutonomous') {
         const queued=await queueMission(q,box,uid,office,now,command.objective)
+
+        if (command.op === 'createAutonomous') {
+        await approveMissionExecution(q, uid, office, queued.id, now, cookie)
+
+        await audit(
+          q, uid, 'intelligence.execution_granted',
+          true, office
+        )
+        }
+
         return {id:queued.id,status:queued.status}
       }
 
@@ -269,6 +305,19 @@ export function intelligence(db: Store, box: Vault, settings: AIConfig = {provid
           [command.id, now, office],
         )
         requireAccess(result.length > 0, 'mission_not_cancellable')
+
+        await revokeMissionExecution(
+          q, uid, office, command.id, now
+        )
+
+        await cancelMissionTasks(
+          q, office, command.id, now
+        )
+
+        await audit(
+          q, uid, 'intelligence.execution_revoked',
+          true, office
+        )
         await q(
           'INSERT INTO nexus_mission_events(id,mission_id,office,agent,type,status,started_at,completed_at,metadata) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
           [randomUUID(), command.id, office, 'Manager', 'mission.cancelled', 'completed', now, now, '{}'],
@@ -287,6 +336,14 @@ export function intelligence(db: Store, box: Vault, settings: AIConfig = {provid
           [command.id, now, office],
         )
         requireAccess(result.length > 0, 'mission_not_approvable')
+
+        await revokeMissionExecution(
+          q, uid, office, command.id, now
+        )
+
+        await cancelMissionTasks(
+          q, office, command.id, now
+        )
         await q(
           'INSERT INTO nexus_mission_events(id,mission_id,office,agent,type,status,started_at,completed_at,metadata) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
           [randomUUID(), command.id, office, 'Manager', 'mission.approved', 'completed', now, now, '{}'],
