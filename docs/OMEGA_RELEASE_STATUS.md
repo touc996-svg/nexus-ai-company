@@ -2,7 +2,7 @@
 
 **Last local evidence:** December 26, 2026 · migration 037 development baseline
 
-This document is a portfolio release handoff, not a certification of production readiness. The currently deployed source branch is older than the local candidate.
+This document is a portfolio release handoff, not a certification of production readiness. The migration-037 candidate and NEXUS Ω LIVE branding are now available on the GitHub `omega-enterprise-release` branch. The deployed/default branch is older; a hosted acceptance pass is still required.
 
 ## Local evidence
 
@@ -37,13 +37,13 @@ This document is a portfolio release handoff, not a certification of production 
 | Live business actions | Validate actual Gemini Live quote review and explicitly confirmed synthetic transaction end to end. |
 | Enterprise workflows | Complete applicable eligibility, membership, recruitment, staff scheduling, data-lifecycle and cross-module UX gaps. |
 | Browser and production | Complete Chromium visual/mobile tests, PostgreSQL integration, Docker startup and hosted acceptance. |
-| Source synchronization | Push the validated full local source, not an incomplete patch chain, to the release branch. |
+| Source synchronization | Complete: migration-037 source and branding are synchronized to `omega-enterprise-release`; hosted validation and deployment remain pending. |
 
 No provider spending, real customer records, medical decisions, actual card transactions or recruiting decisions are authorized by the synthetic demo.
 
 ## Release gate
 
-1. Review and stage the matching local source and documentation; exclude credentials, databases, logs and private assets.
+1. Source and documentation are synchronized to the release branch; preserve credential, database, log and private-asset exclusions.
 2. Run the type check, infrastructure checks and full regression suite on the selected commit.
 3. Rerun pricing and cognitive benchmarks, including newly corrected cases.
 4. Verify all migration and container dependencies against a disposable environment.
