@@ -1,6 +1,6 @@
 # NEXUS ΩMEGA — Architecture and engineering evidence
 
-> **Release candidate documentation — December 26, 2026.** These diagrams describe the locally tested migration-037 development baseline and its audited patches, not the older source currently on the deployment branch. Provider-dependent and unfinished paths are explicitly marked. Sync and validate the matching source before merging this documentation or deploying.
+> **Release candidate — December 26, 2026.** The migration-037 source and NEXUS Ω LIVE branding have been synchronized to the `omega-enterprise-release` branch. The default deployment branch remains older. Provider-dependent and unfinished paths are explicitly marked; validate the hosted release before deployment.
 
 ## 1. Platform architecture
 
@@ -17,7 +17,7 @@ flowchart TB
     Scope --> Agents["Persistent agent runtime"]
     Scope --> Synapse["Knowledge retrieval & GraphRAG"]
     Scope --> Creative["Documents & local media"]
-    Scope --> Live["Live conversation gateway"]
+    Scope --> Live["NEXUS Ω LIVE gateway"]
     Business --> DB[("PostgreSQL / local PGlite")]
     Agents --> DB
     Synapse --> DB
@@ -93,7 +93,7 @@ These are template-defined fictional records and agent configurations. Provision
 ```mermaid
 sequenceDiagram
     actor User
-    participant Live as Live conversation UI
+    participant Live as NEXUS Ω LIVE
     participant Gemini as Gemini Live
     participant API as Scoped business API
     participant DB as Tenant database
@@ -160,7 +160,7 @@ flowchart TB
     Health --> Demo["Verified demo recording"]
 ```
 
-The diagram is a release topology, not a claim that the migration-037 candidate is currently deployed. The published demo branch predates this candidate. FFmpeg/container dependencies, real PostgreSQL and provider availability must be verified before release.
+The diagram is a release topology, not a claim that the migration-037 candidate is currently deployed. The default demo branch predates this candidate; the source is now synchronized to the dedicated release branch. FFmpeg/container dependencies, real PostgreSQL and provider availability must be verified before release.
 
 ## Release evidence and limitations
 
