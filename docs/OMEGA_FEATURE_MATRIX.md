@@ -155,3 +155,29 @@ This is an implementation inventory, not a completion claim. Each row names the 
 - NOT IMPLEMENTED: 17
 
 Total: 114. No full V3–V13 production or scientific capability claim.
+
+### Master Enterprise Batch 2 evidence (bounded synthetic use)
+- Objectives 2–3: existing custom agent runtime, published version and department links now support explicit activation of 37 fictional roles; 750 deterministic quote fixtures. No external connector grant or automatic paid dispatch.
+- Objectives 5,10: Gemini Live retains the existing calculation-only setup for other tenants; published synthetic companies additionally expose read-only catalog and price/capacity preview tools. Transaction confirmation is in the authenticated UI, not speech.
+- Objectives 6,9,12, and related operations: migration 034, industry self-service account-scoped bookings, exact synthetic ledger, cancellation credit and human-approved refunds. Not live financial processing, physical room assignment, clinical decisions, or production validation.
+- See `tests/industry-journeys.test.ts`, `tests/industry-workforce.test.ts` and the Batch 2 handoff. Original 114 objective names and statuses remain; this is incremental evidence, not full acceptance.
+
+### Master Enterprise Batch 3 evidence (incremental)
+- Creative Studio / media and reporting: actual bounded FFmpeg poster, storyboard and video production and derived edits; encrypted job/snapshot/result storage with manager access, asynchronous execution, cancellation and local PDF, DOCX, XLSX and PPTX export (migration 035; `tests/creative-studio.test.ts`).
+- KNOW / GraphRAG / EVAL: permission-aware knowledge search, hybrid lexical/graph ranking, source/version receipts, optional loopback Ollama embeddings, encrypted vector cache and labeled retrieval evaluation (migration 036; `tests/synapse.test.ts`).
+- Existing objectives, centers, names and acceptance statuses preserved. Provider image/video inference, broader multimodal intake, pgvector, autonomous browser operations and the remaining advanced enterprise requirements are not certified by this evidence.
+
+### Final enterprise release addendum — bounded increment from Batch 3
+Existing 114 objective IDs, statuses and conditions are retained. The following is additional evidence, not a declaration that every acceptance criterion is met.
+
+| Relevant capability | New evidence | Boundary |
+|---|---|---|
+| Enterprise Command / mobile UX | Explicit independent action groups, focus, module search keyboard shortcut, session-local favorites and history; mission objective counter and duplicate guard | No physical browser/device audit yet |
+| Mission execution / Knowledge | Retry queued mission ID after ingestion; atomic execution claim; drag/drop upload and existing authorized document library | No automatic retry of failed or cancelled missions; no new source history engine |
+| Reporting / multimodal documents | Actual mission artifact exported as PDF with embedded Unicode TrueType, XLSX, PPTX, DOCX, HTML or TXT; separate source-excerpt path | Font glyph gaps fail explicitly; Office visual validation unavailable; no new automated chart extraction |
+| Creative studio | Direct enqueue/start, durable jobs, local image/video previews, explicit cancellation | Not generative cloud AI |
+| Privacy / corporate memory | Explicit owner-scoped preference/closed-local-turn removal with restrictive RLS and migration 037 | No deletion from external providers, backups or immutable records |
+| Live Voice Center | Google remains sole conversation engine in this view; locally reviewed synthetic quote and confirmation | No live provider, camera, microphone or network validation in this environment |
+| Industry templates | Direct customer transaction links, clearer rates and no-match state, industry-specific type treatments | No new full public website rebuild or external services validation |
+
+See `docs/OMEGA_FINAL_RELEASE_ADDENDUM.md` for validation and exclusions.

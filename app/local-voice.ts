@@ -17,19 +17,20 @@ export function encodeVoiceWav(samples: Float32Array, rate: number): string {
   let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192))
   return btoa(binary)
 }
-export function localRecognition(transcribe:(data:string,signal:AbortSignal)=>Promise<string>, onSpeech?:()=>void, streaming?:{id:string;office:string;uid:number},onLevel?:(rms:number)=>void, fallback?:()=>void,sensitivity=1,verifyRecognition=false){
-  let generation=0, cleanup=()=>{}, activeController:AbortController|undefined,activeEndpoint:SemanticEndpoint|undefined
+export function localRecognition(transcribe:(data:string,signal:AbortSignal)=>Promise<string>, onSpeech?:()=>void, streaming?:{id:string;office:string;uid:number},onLevel?:(rms:number)=>void, fallback?:()=>void,sensitivity=1,verifyRecognition=false,patience:'balanced'|'patient'='patient'){
+  let generation=0, cleanup=()=>{}, activeController:AbortController|undefined,activeEndpoint:SemanticEndpoint|undefined,finishCapture:(()=>void)|undefined
   const recognition={
+    finishTurn(){finishCapture?.()},
     applyInference(text:string,completion:string){activeEndpoint?.modelInference(text,completion)},
     onresult:null as ((event:any)=>void)|null,
     onerror:null as ((event:any)=>void)|null,
     onend:null as (()=>void)|null,
-    abort(){generation++;activeController?.abort();cleanup();cleanup=()=>{};recognition.onend?.()},
+    abort(){generation++;finishCapture=undefined;activeController?.abort();cleanup();cleanup=()=>{};recognition.onend?.()},
     start(){
-      const ticket=++generation;activeController?.abort();const controller=new AbortController();activeController=controller
+      finishCapture=undefined;const ticket=++generation;activeController?.abort();const controller=new AbortController();activeController=controller
       void (async()=>{
         let stream:MediaStream|undefined,context:AudioContext|undefined, socket:WebSocket|undefined
-        let finalText:Promise<string>|undefined;const endpoint=new SemanticEndpoint(sensitivity);activeEndpoint=endpoint
+        let finalText:Promise<string>|undefined;const endpoint=new SemanticEndpoint(sensitivity,patience);activeEndpoint=endpoint
         let resolveFinal:(text:string)=>void=()=>{}, rejectFinal:(error:Error)=>void=()=>{}
         try{
           stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})
@@ -54,19 +55,20 @@ export function localRecognition(transcribe:(data:string,signal:AbortSignal)=>Pr
           context=new AudioContext();const ctx=context
           const source=ctx.createMediaStreamSource(stream),processor=ctx.createScriptProcessor(2048,1,1),mute=ctx.createGain();mute.gain.value=0
           let chunks:Float32Array[]=[],length=0,elapsed=0,finished=false,lastLevel=0,bufferExceeded=false
+          let preRoll:Float32Array[]=[],preRollLength=0
           const release=()=>{onLevel?.(0);processor.onaudioprocess=null;source.disconnect();processor.disconnect();mute.disconnect();stream?.getTracks().forEach(t=>t.stop());void ctx.close().catch(()=>{})}
           cleanup=()=>{release();socket?.close()}
           const finish=async(forced=false)=>{
-            if(finished||ticket!==generation)return;finished=true;release();cleanup=()=>{socket?.close()}
+            if(finished||ticket!==generation)return;finished=true;finishCapture=undefined;release();cleanup=()=>{socket?.close()}
             try{
               if(endpoint.heard){const samples=new Float32Array(length);let offset=0;for(const chunk of chunks){samples.set(chunk,offset);offset+=chunk.length}
                 let text='',alternative='',review=forced
                 if(socket){
-                  try{socket.send('finish');text=await Promise.race([finalText!,new Promise<string>((_,reject)=>setTimeout(()=>reject(Error('final transcript timeout')),10000))])}catch(error){if(!fallback||bufferExceeded||!samples.length)throw error}
+                  try{if(socket.readyState!==WebSocket.OPEN)throw Error('stream unavailable');socket.send('finish');text=await Promise.race([finalText!,new Promise<string>((_,reject)=>setTimeout(()=>reject(Error('final transcript timeout')),10000))])}catch(error){if(!fallback||bufferExceeded||!samples.length)throw error}
                   if(fallback&&!bufferExceeded&&samples.length&&(verifyRecognition||!text)){
                     try{const second=await transcribe(encodeVoiceWav(samples,ctx.sampleRate),controller.signal)
                       if(!text){text=second;review=true;fallback()}
-                      else if(second&&transcriptDisagreement(text,second)){alternative=second;review=true}
+                      else if(!second.trim()||transcriptDisagreement(text,second)){alternative=second;review=true}
                     }catch{if(!text)throw Error('recognition unavailable');if(verifyRecognition)review=true}
                   }else if(verifyRecognition&&(bufferExceeded||!fallback))review=true
                 }else text=await transcribe(encodeVoiceWav(samples,ctx.sampleRate),controller.signal)
@@ -75,6 +77,7 @@ export function localRecognition(transcribe:(data:string,signal:AbortSignal)=>Pr
             }catch{if(ticket===generation){if(streaming&&fallback){streaming=undefined;fallback()}recognition.onerror?.({error:'local-transcription'})}}
             finally{socket?.close();if(ticket===generation)recognition.onend?.()}
           }
+          finishCapture=()=>{void finish()};
           processor.onaudioprocess=event=>{
             if(finished||ticket!==generation)return
             const input=event.inputBuffer.getChannelData(0);elapsed+=input.length;let energy=0;for(const v of input)energy+=v*v
@@ -82,10 +85,16 @@ export function localRecognition(transcribe:(data:string,signal:AbortSignal)=>Pr
             if(performance.now()-lastLevel>=100){lastLevel=performance.now();onLevel?.(rms)}
             if(decision.onset)onSpeech?.()
             if(socket){
-              if(socket.readyState!==WebSocket.OPEN||socket.bufferedAmount>65536){recognition.onerror?.({error:'stream-unavailable'});recognition.abort();return}
-              const wav=atob(encodeVoiceWav(input,ctx.sampleRate)), pcm=new Uint8Array(wav.length-44)
-              for(let i=0;i<pcm.length;i++)pcm[i]=wav.charCodeAt(i+44)
-              socket.send(pcm)
+              if(socket.readyState!==WebSocket.OPEN||socket.bufferedAmount>65536){void finish(true);return}
+              const sendFrame=(frame:Float32Array)=>{
+                const wav=atob(encodeVoiceWav(frame,ctx.sampleRate)), pcm=new Uint8Array(wav.length-44)
+                for(let i=0;i<pcm.length;i++)pcm[i]=wav.charCodeAt(i+44)
+                socket!.send(pcm)
+              }
+              // Don't feed indefinite room noise to the recognizer before speech onset.
+              // Keep a bounded pre-roll so onset detection never clips the first phoneme.
+              if(!endpoint.heard){preRoll.push(new Float32Array(input));preRollLength+=input.length;while(preRoll.length>1&&preRollLength>ctx.sampleRate*.45){preRollLength-=preRoll.shift()!.length}}
+              else {for(const prior of preRoll)sendFrame(prior);preRoll=[];preRollLength=0;sendFrame(input)}
             }
             if(!socket||fallback&&!bufferExceeded){chunks.push(new Float32Array(input));length+=input.length;if(socket&&length>ctx.sampleRate*28){bufferExceeded=true;chunks=[];length=0}}
             if(!endpoint.heard){while(chunks.length>1&&length>ctx.sampleRate*0.35){length-=chunks.shift()!.length}}

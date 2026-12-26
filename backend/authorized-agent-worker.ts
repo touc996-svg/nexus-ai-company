@@ -1,3 +1,4 @@
+import {chooseCognitive,executeCognitive} from './cognitive.ts'
 import {calculation,executiveCalculation,chooseCalculation} from './precision.ts'
 import {monthStart} from './costs.ts'
 import {audit,requireAccess} from './db.ts'
@@ -39,7 +40,7 @@ export type AuthorizedTaskExecutor = (
     agentId: string
     taskType: string
     payload: unknown
-    calculate:(input:unknown)=>Promise<ReturnType<typeof executiveCalculation>>
+    calculate:(input:unknown)=>Promise<ReturnType<typeof executiveCalculation>|ReturnType<typeof executeCognitive>>
     mcp: {discover:()=>Promise<unknown[]>;execute:(toolId:string,args:Record<string,unknown>)=>Promise<unknown>}
     delegate: (tasks: ScheduledTask[]) => Promise<unknown>
     dependencies: Awaited<
@@ -153,7 +154,7 @@ export async function runAuthorizedAgentWorker(
     )
 
     const compute=async(input:unknown)=>{
-      const parsed=calculation.safeParse(input);requireAccess(parsed.success,'invalid_calculation',400)
+      const parsed=calculation.safeParse(typeof input==='string'?chooseCalculation(input):input);const selected=!parsed.success&&typeof input==='string'?chooseCognitive(input):null;requireAccess(parsed.success||selected,'invalid_calculation',400)
       const now=Date.now()
       await db.tx(async q=>{
        requireAccess(!controller.signal.aborted,'agent_execution_cancelled',409)
@@ -166,9 +167,10 @@ export async function runAuthorizedAgentWorker(
        requireAccess(rows.length===1,'agent_limit_exceeded',429);await audit(q,uid,'agent.calculation_started',true,office)
       })
       requireAccess(!controller.signal.aborted,'agent_execution_cancelled',409)
-      return executiveCalculation(parsed.data)
+      if(selected)return executeCognitive(selected,controller.signal)
+      requireAccess(parsed.success,'invalid_calculation',400);return executiveCalculation(parsed.data)
     }
-    const execution = Promise.resolve().then(() => task.task_type==='precision'?compute(typeof payload==='string'?chooseCalculation(payload):payload):execute({
+    const execution = Promise.resolve().then(() => task.task_type==='precision'?compute(payload):execute({
       id: task.id,
       missionId,
       agentId: task.agent_id,

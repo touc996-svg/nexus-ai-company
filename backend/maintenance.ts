@@ -1,10 +1,13 @@
 import {requireAccess,type SQL} from './db.ts'
+import {encryptLegacyMemories,memoryPurpose} from './memory.ts'
 import type {Vault} from './security.ts'
 
 export async function rotateRecords(q:SQL,oldBox:Vault,newBox:Vault){
  const [check]=await q('SELECT sentinel FROM key_check WHERE id FOR UPDATE')
  requireAccess(check&&oldBox.open('config',check.sentinel)==='nexus','wrong_key')
  let count=0
+ const [memoryColumn]=await q("SELECT 1 AS present FROM information_schema.columns WHERE table_schema='public' AND table_name='nexus_memories' AND column_name='content_box'")
+ if(memoryColumn)await encryptLegacyMemories(q,oldBox)
  const archived=(await q("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='people' AND column_name='retired_factor_box'")).length>0
  const specs:[string,string,string,(r:any)=>string][]=[
   ['people','id','display_box',r=>'name:'+r.login],['people','id',archived?'retired_factor_box':'otp_box',r=>'otp:'+r.id],
@@ -31,6 +34,10 @@ export async function rotateRecords(q:SQL,oldBox:Vault,newBox:Vault){
   ['nexus_agent_connector_grants','id','draft_box',r=>'agent-connector-draft:'+r.office+':'+r.id],
   ['nexus_voice_actions','id','action_box',r=>'voice-action:'+r.office+':'+r.id],
   ['nexus_voice_actions','id','result_box',r=>'voice-action-result:'+r.office+':'+r.id],
+  ['nexus_memories','id','content_box',memoryPurpose],
+  ['nexus_creative_jobs','id','input_box',r=>'creative-input:'+r.office+':'+r.id],
+  ['nexus_creative_jobs','id','result_box',r=>'creative-result:'+r.office+':'+r.id],
+  ['nexus_search_vectors','id','vector_box',r=>'search-vector:'+r.office+':'+r.id],
   ['nexus_voice_turns','id','input_box',r=>'voice-input:'+r.office+':'+r.id],
   ['nexus_voice_turns','id','result_box',r=>'voice-result:'+r.office+':'+r.id],
   ['nexus_custom_agents','id','payload',r=>'custom-agent:'+r.id],

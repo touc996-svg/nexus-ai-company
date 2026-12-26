@@ -7,11 +7,12 @@ import { requireAccess, scope, type Store } from './db.ts'
 
 export function attachStreamingAsr(server:Server, db:Store, origin:string, prefix:string) {
   const python=process.env.NEXUS_SHERPA_PYTHON, model=process.env.NEXUS_SHERPA_MODEL
-  if(!python||!model)return {close() {}}
+  if(!python||!model){server.on('upgrade',(req,socket)=>{if(req.url==='/api/voice/stream')socket.destroy()});return {close() {}}}
   const wss=new WebSocketServer({noServer:true,maxPayload:16384,perMessageDeflate:false})
   const active=new Set<string>()
   server.on('upgrade',(req,socket,head)=>{
-    if(req.url!=='/api/voice/stream'||req.headers.origin!==origin||req.headers.host!==new URL(origin).host||wss.clients.size>=4){socket.destroy();return}
+    if(req.url!=='/api/voice/stream')return
+    if(req.headers.origin!==origin||req.headers.host!==new URL(origin).host||wss.clients.size>=4){socket.destroy();return}
     const cookie=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(prefix+'='))?.slice(prefix.length+1)||''
     if(!cookie){socket.destroy();return}
     wss.handleUpgrade(req,socket,head,ws=>{

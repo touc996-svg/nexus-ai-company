@@ -1,3 +1,5 @@
+import {NexusMark,WorkspaceShortcut} from './omega-experience'
+import {Sparkles,BriefcaseBusiness,LayoutGrid} from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import Gate, { account, Workspaces, type User, type Access } from './access'
 import Home from './page'
@@ -169,7 +171,7 @@ function PortalContent() {
   </>
 
   if (page === 'business' && user) return (
-    <div className="nx-onboarding">
+    <div className="nx-onboarding omega-onboarding-experience">
       {brand}
       <button onClick={() => setPage('public')}>← Explore services</button>
       <span className="nx-eyebrow">BUSINESS WORKSPACE</span>
@@ -270,7 +272,7 @@ function PortalContent() {
     `${p.name} ${p.sector} ${p.area} ${p.services.flat().join(' ')}`.toLowerCase().includes(query.toLowerCase())
   )
 
-  return <div className="nx-public">
+  return <div className="nx-public omega-public-experience">
     <header className="nx-public-nav">
       {brand}
       <div role="navigation" aria-label="Main navigation">
@@ -282,7 +284,7 @@ function PortalContent() {
       <button className="nx-button" onClick={enterAccount}>{user ? 'My account ↗' : 'Sign in ↗'}</button>
     </header>
 
-    <section className="nx-hero">
+    <section className="nx-hero omega-public-hero">
       <div>
         <span className="nx-eyebrow">AUTONOMOUS ENTERPRISE INTELLIGENCE</span>
         <h1>One Platform.<br /><span className="nx-hero-accent">Infinite Intelligence.</span></h1>
@@ -290,16 +292,13 @@ function PortalContent() {
         <div className="nx-hero-actions"><button className="nx-button nx-hero-secondary" onClick={()=>document.getElementById('solutions')?.scrollIntoView?.({behavior:'smooth'})}>Explore Platform</button><button className="nx-button" onClick={()=>setDemo(true)}>Try Live Demo</button><button className="nx-button" onClick={enterAccount}>Personal workspace ↗</button><button className="nx-button nx-hero-secondary" onClick={enterBusiness}>For your business ↗</button></div>
         <small>Connect. Automate. Understand. Evolve.</small>
       </div>
-      <div className="nx-journey">
-        <span className="nx-eyebrow">CONNECTED INTELLIGENCE</span>
-        {[
-          ['01', 'Personal AI', 'Find providers, manage appointments and ask Nexus about authorized services.'],
-          ['02', 'Business operations', 'Coordinate assigned work, customers, reminders and approval-gated workflows.'],
-          ['03', 'Enterprise intelligence', 'Run evidence-grounded missions with a configured AI provider and human review.'],
-        ].map(([n, title, copy]) =>
-          <div className="nx-journey-step" key={n}><b>{n}</b><div><h3>{title}</h3><p>{copy}</p></div></div>
-        )}
-        <div className="nx-journey-footer">Personal and company workspaces. Role-based access.</div>
+      <div className="omega-public-system">
+        <div className="omega-public-core"><NexusMark size="large"/><div><h2>NEXUS ΩMEGA</h2><p>Connected intelligence workspaces</p></div></div>
+        <div className="omega-public-paths">
+          <WorkspaceShortcut label="Personal AI workspace" description="Services, appointments and reminders" icon={Sparkles} open={enterAccount}/>
+          <WorkspaceShortcut label="Enterprise operations" description="Customers, workforce and approvals" icon={BriefcaseBusiness} open={enterBusiness}/>
+          <WorkspaceShortcut label="Explore the public demo" description="Isolated, fictional data and interactive previews" icon={LayoutGrid} open={()=>setDemo(true)}/>
+        </div>
       </div>
     </section>
 
@@ -342,7 +341,7 @@ function PortalContent() {
         'Role-based access, MFA and passkey reauthentication',
         'Provider usage and budget controls when configured',
         'Industry profiles to help configure a workspace',
-      ].map((solution,index)=><article key={solution}><b>{String(index+1).padStart(2,'0')}</b><strong>{solution}</strong></article>)}</div>
+      ].map(solution=><article key={solution}><strong>{solution}</strong></article>)}</div>
       <small>AI execution is not live by default and requires a configured provider. Usage and cost reporting depend on returned provider data; no live voice service or automated savings are implied.</small>
       <small>Manager workspaces display measurable counts from their own recorded requests, assignments, customer connections, and execution events.</small>
       <button className="nx-button" onClick={enterBusiness}>Explore the Business Solutions Center ↗</button>

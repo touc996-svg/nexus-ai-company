@@ -22,6 +22,7 @@ const missionInput = z.discriminatedUnion('op', [
   z.object({ op: z.literal('replay'), missionId: z.string().uuid() }).strict(),
   z.object({ op: z.literal('createAutonomous'), objective: z.string().trim().min(3).max(500) }).strict(),
   z.object({ op: z.literal('create'), objective: z.string().trim().min(3).max(500) }).strict(),
+  z.object({ op: z.literal('retryQueued'), id: z.string().uuid() }).strict(),
   z.object({ op: z.literal('cancel'), id: z.string().uuid() }).strict(),
   z.object({ op: z.literal('approve'), id: z.string().uuid() }).strict(),
 ])
@@ -96,6 +97,15 @@ export async function executeMission(
   const matched = (await retrieveWithEmbeddings(objective,sources,relatedIds,settings,request)).documents
   if (!matched.length) return { status:'queued', reason:'no_matching_authorized_knowledge' }
 
+  // Claim only after evidence is available; concurrent retries cannot start a second execution.
+  await db.tx(async q=>{
+    const user=await authenticate(q,cookie,timestamp())
+    requireAccess(user.id===uid,'signin',401)
+    await scope(q,uid,office)
+    requireAccess(await membership(q,uid,office,user.strong)==='manager','manager_required')
+    const claimed=await q("UPDATE nexus_missions SET status='planning',updated_at=$3 WHERE id=$1 AND office=$2 AND status='queued' RETURNING id",[missionId,office,timestamp()])
+    requireAccess(claimed.length===1,'mission_not_runnable',409)
+  })
   let iteration = 1
   async function agent(
     name: string,
@@ -285,6 +295,11 @@ export function intelligence(db: Store, box: Vault, settings: AIConfig = {provid
       requireAccess(await membership(q, uid, office, u.strong) === 'manager', 'manager_required')
 
       if (command.op === 'create' || command.op === 'createAutonomous') {
+        if(command.op==='create'){
+          await q("SELECT pg_advisory_xact_lock(hashtext($1))",['mission:'+office+':'+uid])
+          const duplicate=await q("SELECT id FROM nexus_missions WHERE office=$1 AND created_by=$2 AND lower(trim(objective))=lower(trim($3)) AND status IN ('queued','planning','researching','analyzing','evaluating','writing','awaiting_approval')",[office,uid,command.objective])
+          requireAccess(!duplicate.length,'duplicate_active_mission_open_existing',409)
+        }
         const queued=await queueMission(q,box,uid,office,now,command.objective)
 
         if (command.op === 'createAutonomous') {
@@ -299,6 +314,12 @@ export function intelligence(db: Store, box: Vault, settings: AIConfig = {provid
         return {id:queued.id,status:queued.status}
       }
 
+      if(command.op==='retryQueued'){
+        const [m]=await q("SELECT id,objective,status FROM nexus_missions WHERE id=$1 AND office=$2",[command.id,office])
+        requireAccess(m?.status==='queued','mission_not_runnable',409)
+        await audit(q,uid,'intelligence.mission_retry_requested',true,office)
+        return {id:String(m.id),status:'queued',objective:String(m.objective)}
+      }
       if (command.op === 'cancel') {
         const result = await q(
           "UPDATE nexus_missions SET status='cancelled',updated_at=$2 WHERE id=$1 AND office=$3 AND status IN ('queued','planning','researching','analyzing','evaluating','awaiting_approval','writing') RETURNING id",
@@ -422,11 +443,11 @@ export function intelligence(db: Store, box: Vault, settings: AIConfig = {provid
         })),
       }
     })
-    if(command.op==='create'){
+    if(command.op==='create'||command.op==='retryQueued'){
       if(settings.provider==='none')return {...result,reason:'provider_unconfigured'}
       const missionId=result.id
       requireAccess(typeof missionId==='string','mission_create_failed',500)
-      const execution=await executeMission(db,box,settings,request,cookie,uid,office,now,missionId,command.objective)
+      const execution=await executeMission(db,box,settings,request,cookie,uid,office,now,missionId,command.op==='create'?command.objective:String(result.objective))
       return {...result,...execution}
     }
     return result

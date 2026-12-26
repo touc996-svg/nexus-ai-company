@@ -1,5 +1,6 @@
+import {liveOperationsSnapshot} from './live-operations.ts'
 import { queueMission } from './intelligence.ts'
-import { recallMemory } from './memory.ts'
+import { recallMemory, openWorkspaceMemory, memoryPurpose } from './memory.ts'
 import { executionLayers } from './agent-runtime.ts'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
@@ -15,6 +16,7 @@ import { indexDocumentGraph, graphRelatedSourceIds } from './graph.ts'
 
 const command = z.discriminatedUnion('op', [
   z.object({ op: z.literal('overview') }).strict(),
+  z.object({ op: z.literal('liveOperations') }).strict(),
   z.object({ op: z.literal('customAgentCreate'), name: z.string().trim().min(1).max(80), instructions: z.string().trim().min(1).max(2000) }).strict(),
   z.object({ op: z.literal('customAgentList') }).strict(),
   z.object({ op: z.literal('customAgentDisable'), id: z.string().uuid() }).strict(),
@@ -27,6 +29,8 @@ const command = z.discriminatedUnion('op', [
   z.object({ op: z.literal('mcpCatalog') }).strict(),
   z.object({ op: z.literal('memoryCreate'), kind: z.enum(['short','long','episodic']), content: z.string().trim().min(1).max(4000), importance: z.number().int().min(0).max(100).optional(), expiresAt: z.number().int().positive().optional() }).strict(),
   z.object({ op: z.literal('memoryDelete'), id: z.string().uuid() }).strict(),
+  z.object({ op: z.literal('memoryLifecycle') }).strict(),
+  z.object({ op: z.literal('memoryPurge'), target: z.enum(['expired','preferences','voiceHistory']), confirm: z.literal(true) }).strict(),
   z.object({ op: z.literal('telemetry') }).strict(),
   z.object({ op: z.literal('graph') }).strict(),
   z.object({ op: z.literal('evaluationCreate'), name: z.string().trim().min(1).max(120), model: z.string().trim().min(1).max(120), promptVersion: z.string().trim().min(1).max(120) }).strict(),
@@ -70,12 +74,13 @@ export function enterprise(db: Store, box: Vault, visionModel='', imageRequest:t
         requireAccess(user.id===uid,'signin',401)
         await scope(q,uid,office)
         await membership(q,uid,office,user.strong)
-        const [session]=await q("SELECT id FROM nexus_voice_sessions WHERE id=$1 AND office=$2 AND uid=$3 AND status='connected'",[id,office,uid])
+        const [session]=await q("SELECT id,language FROM nexus_voice_sessions WHERE id=$1 AND office=$2 AND uid=$3 AND status='connected'",[id,office,uid])
         requireAccess(session,'voice_session_inactive',403)
+        return ({'en-US':'en','fr-FR':'fr','es-US':'es','ht-HT':'ht'} as const)[session.language as 'en-US'|'fr-FR'|'es-US'|'ht-HT']
       })
-      await authorize()
+      const speechLanguage=await authorize()
       requireAccess(mediaOptions.whisperModel,'media_runtime_unconfigured',503)
-      const result=await analyzeMedia(mediaOptions,'','audio/wav',data,imageRequest,undefined,signal)
+      const result=await analyzeMedia(mediaOptions,'','audio/wav',data,imageRequest,undefined,signal,speechLanguage)
       await authorize()
       return {text:result.startsWith('Unverified speech transcript:\n')?result.slice('Unverified speech transcript:\n'.length).slice(0,2000):''}
     }
@@ -112,6 +117,19 @@ export function enterprise(db: Store, box: Vault, visionModel='', imageRequest:t
       requireAccess(p.success, 'invalid', 400)
       const c = p.data
 
+      if(c.op==='memoryLifecycle'){
+        const [preferences]=await q("SELECT count(*)::int AS count, count(*) FILTER (WHERE expires_at IS NOT NULL AND expires_at <= $3)::int AS expired FROM nexus_memories WHERE office=$1 AND uid=$2",[office,uid,now])
+        const [history]=await q("SELECT count(*)::int AS count FROM nexus_voice_turns t JOIN nexus_voice_sessions s ON s.id=t.session_id AND s.office=t.office AND s.uid=t.uid WHERE t.office=$1 AND t.uid=$2 AND t.status<>'working' AND s.status<>'connected'",[office,uid])
+        return {preferences:Number(preferences.count),expired:Number(preferences.expired),voiceHistory:Number(history.count)}
+      }
+      if(c.op==='memoryPurge'){
+        // Existing owner RLS stays enforced. Never delete an active voice turn, audit record, ledger or company source.
+        const rows=c.target==='voiceHistory'
+          ? await q("DELETE FROM nexus_voice_turns t WHERE t.office=$1 AND t.uid=$2 AND t.status<>'working' AND EXISTS(SELECT 1 FROM nexus_voice_sessions s WHERE s.id=t.session_id AND s.office=t.office AND s.uid=t.uid AND s.status<>'connected') RETURNING id",[office,uid])
+          : await q("DELETE FROM nexus_memories WHERE office=$1 AND uid=$2 AND ($3::boolean=false OR (expires_at IS NOT NULL AND expires_at <= $4)) RETURNING id",[office,uid,c.target==='expired',now])
+        await audit(q,uid,'memory.purge_'+c.target,true,office)
+        return {deleted:rows.length,target:c.target}
+      }
       if (c.op === 'memoryCreate' || c.op === 'memoryDelete') {
         if (c.op === 'memoryDelete') {
           await q('DELETE FROM nexus_memories WHERE id=$1 AND office=$2 AND uid=$3', [c.id, office, uid])
@@ -120,8 +138,8 @@ export function enterprise(db: Store, box: Vault, visionModel='', imageRequest:t
         }
         const id = randomUUID()
         await q(
-          'INSERT INTO nexus_memories(id,office,uid,kind,content,importance,expires_at,provenance,created_at,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
-          [id, office, uid, c.kind, c.content, c.importance ?? 50, c.expiresAt ?? null, 'user_created', now, now],
+          "INSERT INTO nexus_memories(id,office,uid,kind,content,content_box,importance,expires_at,provenance,created_at,updated_at) VALUES($1,$2,$3,$4,'',$5,$6,$7,$8,$9,$10)",
+          [id, office, uid, c.kind, box.seal(memoryPurpose({id,office,uid}),c.content), c.importance ?? 50, c.expiresAt ?? null, 'user_created', now, now],
         )
         await audit(q, uid, 'memory.created', true, office)
         return { id }
@@ -171,6 +189,7 @@ export function enterprise(db: Store, box: Vault, visionModel='', imageRequest:t
         return { ok: true }
       }
       requireAccess(role === 'manager', 'manager_required')
+      if(c.op==='liveOperations')return liveOperationsSnapshot(q,office,uid,now)
       if (c.op === 'customAgentCreate') {
         requireAccess(hasRecentStepUp(u, now), 'reauth', 403)
         const id = randomUUID()
@@ -222,7 +241,7 @@ export function enterprise(db: Store, box: Vault, visionModel='', imageRequest:t
         await audit(q,uid,'tool.executed',true,office)
         return response({content:[{type:'text',text:JSON.stringify(matches.map(d=>({id:d.id,title:d.title,excerpt:d.text.slice(0,500)})))}],isError:false})
       }
-      if(c.op==='memorySearch') return { memories: await recallMemory(q,uid,office,c.query,now) }
+      if(c.op==='memorySearch') return { memories: await recallMemory(q,box,uid,office,c.query,now) }
       if(c.op==='intelligenceSearch') {
         const docs=await loadKnowledgeSources(q,box,office,'staff')
         const ids=await graphRelatedSourceIds(q,office,c.query,docs.map(d=>d.id))
@@ -388,7 +407,7 @@ export function enterprise(db: Store, box: Vault, visionModel='', imageRequest:t
       }
 
       const memories = await q(
-        'SELECT id,kind,content,importance,expires_at,provenance,created_at,updated_at FROM nexus_memories WHERE office=$1 AND uid=$2 AND (expires_at IS NULL OR expires_at>$3) ORDER BY updated_at DESC LIMIT 200',
+        'SELECT id,office,uid,kind,content,content_box,importance,expires_at,provenance,created_at,updated_at FROM nexus_memories WHERE office=$1 AND uid=$2 AND (expires_at IS NULL OR expires_at>$3) ORDER BY updated_at DESC LIMIT 200',
         [office, uid, now],
       )
       const evaluations = await q(
@@ -407,7 +426,8 @@ export function enterprise(db: Store, box: Vault, visionModel='', imageRequest:t
         'SELECT id,objective,status,iteration,max_iterations,created_at,updated_at FROM nexus_missions WHERE office=$1 ORDER BY updated_at DESC LIMIT 50',
         [office],
       )
-      return { memories, evaluations, tools, voice, missions }
+      const revealed=await Promise.all(memories.map(async row=>{const content=await openWorkspaceMemory(q,box,row);const {content_box,office,uid,...metadata}=row;return {...metadata,content}}))
+      return { memories:revealed, evaluations, tools, voice, missions }
     })
   }
 }

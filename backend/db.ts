@@ -1,3 +1,5 @@
+import {encryptLegacyMemories} from './memory.ts'
+import type {Vault} from './security.ts'
 import { readFileSync, mkdirSync, realpathSync, rmdirSync, writeFileSync, unlinkSync } from 'node:fs'
 import { Pool } from 'pg'
 import { partners } from '../lib/hub.ts'
@@ -21,7 +23,7 @@ export function requireAccess(valid: unknown, code = 'forbidden', status = 403):
   if (!valid) throw new Problem(status, code)
 }
 
-export async function openStore(url?: string, dir = '.nexus', migrate = false): Promise<Store> {
+export async function openStore(url?: string, dir = '.nexus', migrate = false, memoryVault?:Vault): Promise<Store> {
   let embedded: PGlite | undefined
   let pool: Pool | undefined
   let unlock: (()=>void)|undefined
@@ -88,7 +90,7 @@ export async function openStore(url?: string, dir = '.nexus', migrate = false): 
           await script(readFileSync('schema.sql', 'utf8'))
         }
         const [v] = await q('SELECT max(version) AS n FROM nexus_version')
-        requireAccess(v.n === 1 || v.n === 2 || v.n === 3 || v.n === 4 || v.n === 5 || v.n === 6 || v.n === 7 || v.n === 8 || v.n === 9 || v.n === 10 || v.n === 11 || v.n === 12 || v.n === 13 || v.n === 14 || v.n === 15 || v.n === 16 || v.n === 17 || v.n === 18 || v.n === 19 || v.n === 20 || v.n === 21 || v.n === 22 || v.n === 23 || v.n === 24 || v.n === 25 || v.n === 26 || v.n === 27 || v.n === 28 || v.n === 29, 'unsupported_schema', 503)
+        requireAccess(v.n === 1 || v.n === 2 || v.n === 3 || v.n === 4 || v.n === 5 || v.n === 6 || v.n === 7 || v.n === 8 || v.n === 9 || v.n === 10 || v.n === 11 || v.n === 12 || v.n === 13 || v.n === 14 || v.n === 15 || v.n === 16 || v.n === 17 || v.n === 18 || v.n === 19 || v.n === 20 || v.n === 21 || v.n === 22 || v.n === 23 || v.n === 24 || v.n === 25 || v.n === 26 || v.n === 27 || v.n === 28 || v.n === 29 || v.n === 30 || v.n === 31 || v.n === 32 || v.n === 33 || v.n === 34 || v.n === 35 || v.n === 36 || v.n === 37, 'unsupported_schema', 503)
         if(v.n===1)await script(readFileSync('migrations/002_platform.sql','utf8'))
         const [next] = await q('SELECT max(version) AS n FROM nexus_version')
         if(next.n===2)await script(readFileSync('migrations/003_intelligence.sql','utf8'))
@@ -144,6 +146,26 @@ export async function openStore(url?: string, dir = '.nexus', migrate = false): 
         if(passkeyLoginVersion.n===27)await script(readFileSync('migrations/028_passkey_login.sql','utf8'))
         const [authRetirement]=await q('SELECT max(version) AS n FROM nexus_version')
         if(authRetirement.n===28)await script(readFileSync('migrations/029_auth_retirement.sql','utf8'))
+        const [singularity]=await q('SELECT max(version) AS n FROM nexus_version')
+        if(singularity.n===29)await script(readFileSync('migrations/030_singularity_analysis.sql','utf8'))
+        const [branding]=await q('SELECT max(version) AS n FROM nexus_version')
+        if(branding.n===30)await script(readFileSync('migrations/031_workspace_brand.sql','utf8'))
+        const [memoryVersion]=await q('SELECT max(version) AS n FROM nexus_version')
+        if(memoryVersion.n===31)await script(readFileSync('migrations/032_live_memory.sql','utf8'))
+        const [industryVersion]=await q('SELECT max(version) AS n FROM nexus_version')
+        if(industryVersion.n===32)await script(readFileSync('migrations/033_industry_operations.sql','utf8'))
+        const [journeyVersion]=await q('SELECT max(version) AS n FROM nexus_version')
+        if(journeyVersion.n===33)await script(readFileSync('migrations/034_industry_journeys.sql','utf8'))
+        const [studioVersion]=await q('SELECT max(version) AS n FROM nexus_version')
+        if(studioVersion.n===34)await script(readFileSync('migrations/035_creative_studio.sql','utf8'))
+        const [synapseVersion]=await q('SELECT max(version) AS n FROM nexus_version')
+        if(synapseVersion.n===35)await script(readFileSync('migrations/036_search_index.sql','utf8'))
+        const [lifecycleVersion]=await q('SELECT max(version) AS n FROM nexus_version')
+        if(lifecycleVersion.n===36)await script(readFileSync('migrations/037_memory_lifecycle.sql','utf8'))
+        if(memoryVault){
+          const [legacy]=await q('SELECT id FROM nexus_memories WHERE content_box IS NULL LIMIT 1')
+          if(legacy){const [key]=await q('SELECT sentinel FROM key_check WHERE id');requireAccess(key&&memoryVault.open('config',key.sentinel)==='nexus','wrong_key');await encryptLegacyMemories(q,memoryVault)}
+        }
 
         for (const p of partners)
           await q('INSERT INTO organizations(id) VALUES ($1) ON CONFLICT DO NOTHING', [p.id])

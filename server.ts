@@ -1,3 +1,8 @@
+import {creativeStudio,ffmpegRunner} from './backend/creative-studio.ts'
+import {synapse} from './backend/synapse.ts'
+import {industryWorkforce} from './backend/industry-workforce.ts'
+import {industryOperations,publicIndustry} from './backend/industry-operations.ts'
+import {attachGeminiLive,geminiLiveSettings} from './backend/gemini-live.ts'
 import {createVoicePreview} from './backend/voice-preview.ts'
 import {readLocalConfig} from './backend/local-config.ts'
 import {computationApi} from './backend/computation-api.ts'
@@ -41,6 +46,7 @@ import { exportTelemetry, otelExporterConfig } from './backend/otel.ts'
 const files: Record<string, string> = {
   '/': 'text/html',
   '/sw.js':'text/javascript',
+  '/gemini-pcm-worklet.js':'text/javascript',
   '/manifest.webmanifest':'application/manifest+json',
   '/icon-192.png':'image/png',
   '/icon-512.png':'image/png',
@@ -56,7 +62,7 @@ export async function application(settings = config(), clock = Date.now, authSen
   const { origin, secure } = settings
   const host = new URL(origin).host
   const box = vault(loadKey(settings.dir, settings.key))
-  const db = await openStore(settings.db, settings.dir)
+  const db = await openStore(settings.db, settings.dir,false,box)
   try {
     await db.tx(async (q) => {
       await q('INSERT INTO key_check VALUES(true,$1) ON CONFLICT DO NOTHING', [
@@ -77,6 +83,10 @@ export async function application(settings = config(), clock = Date.now, authSen
   const crmApi = crm(db,box)
   const marketingApi = marketing(db,box,settings.ai,clock)
   const mcpApi = createMcpService(db,box)
+  const industryApi=industryOperations(db,box)
+  const workforceApi=industryWorkforce(db,box,settings.ai)
+  const studio=creativeStudio(db,box,ffmpegRunner(settings.media?.ffmpegPath||'ffmpeg'))
+  const synapseApi=synapse(db,box,settings.ai)
   const omegaApi=omega(db,box,settings.ai)
   const computeApi=computationApi(db,settings.ai)
   const voicePreview=createVoicePreview(db,box,settings.ai)
@@ -218,7 +228,7 @@ export async function application(settings = config(), clock = Date.now, authSen
       if(req.method==='GET'&&path==='/api/telemetry/stream'){
         event='telemetry_stream'
         await rate.check('telemetry_stream:'+digest(cookie),8,60)
-        await streamTelemetry(db,req,res,cookie,url.searchParams.get('office')||'',now)
+        await streamTelemetry(db,req,res,cookie,url.searchParams.get('office')||'',now,url.searchParams.get('operations')==='1')
         return
       }
       if(req.method==='POST'&&path==='/hooks/resend/status'){
@@ -230,6 +240,13 @@ export async function application(settings = config(), clock = Date.now, authSen
         await rate.check('hook:'+ip,120,60)
         const xml=await voiceWebhook(req,url.href,db,box,settings.delivery,settings.ai,settings.voiceOffice,now)
         res.writeHead(200,{'Content-Type':'text/xml'});res.end(xml);return
+      }
+      if(req.method==='GET'&&path==='/api/industry/public'){
+        await rate.check('industry-public:'+ip,60,60)
+        return send(await publicIndustry(db,url.searchParams.get('office')||''))
+      }
+      if(req.method==='GET'&&path==='/business-site'){
+        res.writeHead(200,{'Content-Type':'text/html'});return res.end(readFileSync('public/index.html'))
       }
       if (req.method === 'GET' && Object.hasOwn(files, path)) {
         const bytes =
@@ -262,7 +279,7 @@ export async function application(settings = config(), clock = Date.now, authSen
         res.end()
         return
       }
-      if (!['/api/session', '/api/hub', '/api/account','/api/contact-auth','/api/assistant','/api/platform','/api/intelligence','/api/enterprise','/api/passkey','/api/learning','/api/automation','/api/market','/api/crm','/api/marketing','/api/mcp','/api/batch8','/api/voice/chat','/api/voice/preview','/api/voice/actions','/api/voice/tts','/api/billing','/api/collaboration','/api/connector/oauth','/api/omega','/api/compute'].includes(path))
+      if (!['/api/session', '/api/hub', '/api/account','/api/contact-auth','/api/assistant','/api/platform','/api/intelligence','/api/enterprise','/api/passkey','/api/learning','/api/automation','/api/market','/api/crm','/api/marketing','/api/mcp','/api/batch8','/api/voice/chat','/api/voice/preview','/api/voice/actions','/api/voice/tts','/api/billing','/api/collaboration','/api/connector/oauth','/api/omega','/api/compute','/api/industry','/api/industry/customer','/api/industry/workforce','/api/creative','/api/synapse'].includes(path))
         return send({ error: 'missing' }, 404)
       const catalog=await db.tx(directory)
       if (req.method === 'GET' && path === '/api/session') {
@@ -410,6 +427,23 @@ export async function application(settings = config(), clock = Date.now, authSen
         const controller=new AbortController();res.once('close',()=>{if(!res.writableEnded)controller.abort()})
         return send(await computeApi(cookie,uid,office,now,json,controller.signal))
       }
+      if((path==='/api/creative'||path==='/api/synapse')&&req.method==='POST'){
+        requireAccess(cookie&&Number.isSafeInteger(uid)&&uid>0&&office.length<=24,'signin',401)
+        await rate.check(path+':'+uid,20,60)
+        if(path==='/api/creative')return send(await studio.call(cookie,uid,office,now,json))
+        const controller=new AbortController();res.once('close',()=>{if(!res.writableEnded)controller.abort()})
+        return send(await synapseApi(cookie,uid,office,now,json,controller.signal))
+      }
+      if(path==='/api/industry/workforce'&&req.method==='POST'){
+        requireAccess(cookie&&Number.isSafeInteger(uid)&&uid>0&&office.length<=24,'signin',401)
+        await rate.check('industry-workforce:'+uid,12,60)
+        return send(await workforceApi(cookie,uid,office,now,json))
+      }
+      if(path==='/api/industry'||path==='/api/industry/customer'){
+        requireAccess(cookie&&Number.isSafeInteger(uid)&&uid>0&&office.length<=24,'signin',401)
+        await rate.check('industry:'+uid,30,60)
+        return send(await industryApi(cookie,uid,office,now,req.method==='GET'?{op:'overview'}:json,path==='/api/industry/customer'))
+      }
       if(path==='/api/omega'){
         requireAccess(cookie&&Number.isSafeInteger(uid)&&uid>0&&office.length<=24,'signin',401)
         event='omega';await rate.check('omega:'+uid,25,60)
@@ -494,11 +528,12 @@ export async function application(settings = config(), clock = Date.now, authSen
   server.headersTimeout=15000
   server.keepAliveTimeout=5000
   const streamingAsr=attachStreamingAsr(server,db,origin,prefix)
+  const geminiLive=attachGeminiLive(server,db,settings.ai,origin,prefix,geminiLiveSettings(process.env,origin))
   return {
     server,
     db,
     close: async () => {
-      voicePreview.clear();streamingAsr.close()
+      voicePreview.clear();streamingAsr.close();await geminiLive.close()
       if (server.listening)
         await new Promise<void>((resolve) => {
           server.close(() => resolve())
@@ -509,6 +544,7 @@ export async function application(settings = config(), clock = Date.now, authSen
       if(batchWorking)await batchWorking
       if(working)await working
       rate.close()
+      await studio.close()
       await db.close()
     },
   }

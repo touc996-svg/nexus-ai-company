@@ -444,7 +444,7 @@ export function assistant(db: Store, box: Vault, settings: AIConfig, request: ty
         const role = await canUse(q, uid, target, u.strong)
         await scope(q, uid, target)
         docs = await loadKnowledgeSources(q, box, target, role === 'customer' ? 'customer' : 'staff')
-        if(c.useMemory && role !== 'customer') memories=await recallMemory(q,uid,target,c.question,now)
+        if(c.useMemory && role !== 'customer') memories=await recallMemory(q,box,uid,target,c.question,now)
         const [activePrompt] = await q(
           "SELECT instructions FROM nexus_prompt_versions WHERE office=$1 AND status='active' ORDER BY promoted_at DESC NULLS LAST,version DESC LIMIT 1",
           [target],

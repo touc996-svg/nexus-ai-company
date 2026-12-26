@@ -1,0 +1,28 @@
+# Final enterprise release addendum — implementation evidence
+
+Baseline: Batch 3 tree (local commit 3bc3ad9, migration 036). This is a **bounded release-candidate increment**, not a claim that the complete Final Enterprise Excellence acceptance has passed. No secret changes, database reset, push, deployment or billable service invocation.
+
+## Implemented
+- Mission Control: visible 500-character constraint rather than silently preventing input; duplicate active same-owner objective prevention; retry an existing queued mission ID; atomic claim prevents concurrent retry running the same mission twice. A direct link to authorized ingestion; explicit cancellation confirmation.
+- Knowledge Graph / Synapse: separated controls, clear labels, drag-and-drop to existing extraction, actual authorized source library and existing citation verification. No new automatic retry or historical document storage.
+- Studio: independent button groups, local deterministic generate-now and queue options; preserved durable cancellation; image/video previews from authorized downloaded assets; disclosure that these are deterministic outputs, not generative AI.
+- Executive report: existing scoped export API now accepts PDF, XLSX and PPTX in addition to DOCX, HTML and TXT. Uses full mission findings, original objective, citations, evidence and approval status. PDF embeds an available TrueType font, maps characters to glyphs and ToUnicode, wraps by measured widths and paginates with page numbers. Linux Docker installs DejaVu Sans; macOS uses available supplemental Arial. Optional NEXUS_REPORT_FONT points to a trusted local TTF; unsupported glyph/font/page limit fails with a DOCX alternative, never substituting question marks. XLSX stores text as inline values, not formulas; PPTX splits report text across slides. Source excerpts remain a distinct export.
+- Gemini Live: read-only catalog quote produces local UI review; explicit synthetic profile selection, authoritative pricing review and human confirmation through existing industry API. No private customer profile passed to Google; no real payment, no direct voice mutation. The existing Google-only conversational constraint remains.
+- Owner data lifecycle, migration 037: counts and explicit confirmed purge for expired or all saved preferences and closed local voice turns. Restrictive RLS denies active/working turn deletion; audit records remain. External provider records, backups, invoices and company knowledge are excluded.
+- Navigation: keyboard shortcut focuses module search; recent/favorites are session-local; existing role membership/route authorization preserved. Shared responsive action groups with focus indicators; public industry page direct self-service CTA and search empty state. No 180-capability or 25-center registry removal.
+
+## Limitations / acceptance
+No executable Chromium binary in this workspace (launcher exists but target missing). No screenshots of actual app or physical responsive contrast/keyboard audit; existing jsdom tests exercise rendered controls, not CSS layout. PDF sample rendered with Poppler and visually inspected; DOCX/XLSX/PPTX packages tested structurally, not visually opened in Microsoft Office/LibreOffice. No actual hardware audio/camera, Gemini cloud session, external image/video providers, commercial payment, live PostgreSQL credential or production deployment validation performed. Prior Batch 2/3 capabilities remain available; the remainder of the enterprise request (staff scheduling/onboarding extensions, advanced visual automation, Operator, proactive remediation, full company redesign and exhaustive all-route QA) is **not certified complete** by this increment.
+
+## Installation
+Stop the running NEXUS instance cleanly; confirm ports 3000 and 9876 and database owner released. On the Batch 3 tree apply the consolidated incremental patch once using `git apply --check` then `git apply`. Run `npm run check`, `npm run infra:verify`, `npm run migrate`, `npm test`; start with `nexus-start`. Do not remove lock files or recreate databases. No new keys required. A Linux package install during Docker build may need normal package-network availability. Report fonts may be configured by the administrator if missing.
+
+## Recorded verification
+- TypeScript check: passed on final source. Infrastructure static check: passed, including 037.
+- Initial target run: 15/15, including actual FFmpeg, report exporters, Gemini proxy fixtures, and all 25 catalog-center render/interaction tests.
+- Lifecycle and workbench run: 3/3, including owner scoping, closed-turn deletion, and same-mission retry.
+- Updated export/workbench run: 3/3, including Unicode, multi-page PDF text extraction, OOXML contents and no dropped final finding.
+- Final React/Gemini run: 10/10. Browser rendering unavailable; jsdom and fixture-based WebSocket only.
+- Existing startup lock test initially exposed the missing schema 037 entry in the reopen guard. Guard fixed; unchanged startup lock test independently passed (1/1) on the corrected tree.
+- Synthetic export files also parsed using python-docx (20 paragraphs), openpyxl (15 rows) and python-pptx (6 slides); Poppler rendered the PDF with correct visual wrapping and accents. These are not a Microsoft Office rendering guarantee.
+- Full post-fix regression rerun with concurrency five was stopped before completion for delivery time: 49 passing test records and one environment-gated PostgreSQL skip had been reported, with no reported failure at interruption. This is not a full regression pass. Run the complete suite on the target machine before release. All original test assertions are retained. Real PostgreSQL test remains externally gated and live Google sessions remain unverified.

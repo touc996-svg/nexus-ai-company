@@ -27,7 +27,7 @@ export function semantics(raw:string,previous='',revision=1):SemanticState{
 /** Adaptive energy detector. Floor updates only during quiet; no claims of speaker identity. */
 export class SemanticEndpoint {
  noise=0.006;quietMs=0;heard=false;durationMs=0;onsetMs=0;cadenceMs=0;state:SemanticState=semantics('');private text='';private modelWait=false
- constructor(private sensitivity=1){}
+ constructor(private sensitivity=1, private patience: 'balanced'|'patient'='balanced'){}
  transcript(text:string){if(text!==this.text){this.state=semantics(text,this.text,this.state.revision+1);this.text=text;this.modelWait=false}return this.state}
  modelInference(text:string,completion:string){if(text.trim()===this.text.trim())this.modelWait=completion!=='possibly_complete'}
  frame(rms:number,ms:number){
@@ -41,11 +41,16 @@ export class SemanticEndpoint {
  }
  thresholdMs(){
   if(this.state.explicitEnd&&!this.modelWait)return 850
+  // Local conversational capture waits through natural thinking pauses. The model may extend, never shorten.
+  if(this.patience==='patient'){
+   const base=this.state.length===0?3500:this.state.incomplete||this.state.corrected||this.modelWait?4500:3000
+   return Math.min(6500,base+Math.round(this.cadenceMs*1.5))
+  }
   const base=this.state.length===0?1800:this.state.incomplete||this.state.corrected||this.modelWait?3000:1450
   return Math.min(4800,base+this.cadenceMs)
  }
  endpoint(){return this.heard&&this.onsetMs===0&&this.quietMs>=this.thresholdMs()}
- review(final:string,forced=false,confidence?:number){const s=semantics(final);return forced||this.modelWait||s.incomplete||(!s.explicitEnd&&s.corrected&&s.length<12)||(typeof confidence==='number'&&confidence>0&&confidence<0.45)}
+ review(final:string,forced=false,confidence?:number){const s=semantics(final);return forced||(this.modelWait&&final.trim()===this.text.trim())||s.incomplete||(!s.explicitEnd&&s.corrected&&s.length<12)||(typeof confidence==='number'&&confidence>0&&confidence<0.45)}
 }
 /** A partial revision can prepare read-only data only. Superseded promises never commit. */
 export class SpeculativePreparation<T>{

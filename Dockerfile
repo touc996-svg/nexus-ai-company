@@ -1,5 +1,6 @@
 FROM caddy:2 AS proxy
 FROM node:24-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=proxy /usr/bin/caddy /usr/local/bin/caddy
 COPY package.json package-lock.json ./

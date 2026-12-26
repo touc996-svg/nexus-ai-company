@@ -1,3 +1,4 @@
+import {cognitiveRequest} from './cognitive.ts'
 import {z} from 'zod'
 import {authenticate,membership,hasRecentStepUp} from './accounts.ts'
 import {audit,requireAccess,scope,type Store,type SQL} from './db.ts'
@@ -10,6 +11,7 @@ const command=z.discriminatedUnion('op',[
  z.object({op:z.literal('plan'),input:calculationPlan}).strict(),
  z.object({op:z.literal('verify'),input:assertionInput}).strict(),
  z.object({op:z.literal('python'),input:datasetInput}).strict(),
+ z.object({op:z.literal('cognitive'),input:z.string().trim().min(1).max(2000)}).strict(),
  z.object({op:z.literal('health')}).strict()
 ])
 export function computationApi(db:Store,ai:AIConfig){
@@ -21,6 +23,7 @@ export function computationApi(db:Store,ai:AIConfig){
   try{
    let result:object
    if(c.op==='calculate')result=executiveCalculation(c.input)
+   else if(c.op==='cognitive')result=cognitiveRequest(c.input,signal)
    else if(c.op==='plan')result=await executeCalculationPlan(c.input,()=>db.tx(authorize),signal)
    else if(c.op==='verify')result=verifyAssertions(c.input)
    else if(c.op==='python'){

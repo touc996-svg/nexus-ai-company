@@ -1,3 +1,4 @@
+import {analysisInput,runSingularityAnalysis,singularityCatalog} from './singularity.ts'
 import {randomUUID,createHash} from 'node:crypto'
 import {z} from 'zod'
 import {audit,requireAccess,scope,type SQL,type Store} from './db.ts'
@@ -20,7 +21,10 @@ const caseSchema=z.object({prompt:z.string().trim().min(1).max(1000),expected:z.
 const datasetInput=z.object({provenance:notes,synthetic:z.boolean(),cases:z.array(caseSchema).min(1).max(12)}).strict()
 const researchInput=z.object({division:z.enum(['research','engineering','safety','applied']),hypothesis:notes,method:notes,evidence:z.array(uuid).min(1).max(12),conclusion:notes}).strict()
 const policyInput=z.object({maxAgentsPerInstall:z.number().int().min(0).max(12),maxCallsPerAgent:z.number().int().min(0).max(1000),maxBenchmarkCases:z.number().int().min(0).max(12),allowWorkflowInstall:z.boolean(),allowedModels:z.array(modelName).max(20)}).strict()
+const brandInput=z.object({displayName:z.string().trim().min(1).max(80).regex(/^[^\u0000-\u001f\u007f<>]+$/),accent:z.enum(['cyan','violet','emerald','amber'])}).strict()
 const draft=z.discriminatedUnion('kind',[
+ z.object({kind:z.literal('brand'),input:brandInput}).strict(),
+ z.object({kind:z.literal('analysis'),input:analysisInput}).strict(),
  z.object({kind:z.literal('twin'),input:z.object({}).strict()}).strict(),
  z.object({kind:z.literal('forecast'),input:forecastInput}).strict(),
  z.object({kind:z.literal('scenario'),input:scenarioInput}).strict(),
@@ -37,6 +41,9 @@ const draft=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('policy'),input:policyInput}).strict(),
 ])
 const inputSchema=z.discriminatedUnion('op',[
+ z.object({op:z.literal('singularityCatalog')}).strict(),
+ z.object({op:z.literal('singularityActivity')}).strict(),
+ z.object({op:z.literal('exportAnalysis'),id:uuid}).strict(),
  z.object({op:z.literal('list')}).strict(),z.object({op:z.literal('get'),id:uuid}).strict(),
  z.object({op:z.literal('create'),name:label,document:draft,previous:uuid.optional()}).strict(),
  z.object({op:z.literal('review'),id:uuid}).strict(),
@@ -48,7 +55,7 @@ const inputSchema=z.discriminatedUnion('op',[
  z.object({op:z.literal('benchmarkGet'),id:uuid}).strict(),
  z.object({op:z.literal('compare'),first:uuid,second:uuid}).strict(),
 ])
-const recorded=new Set(['twin','forecast','scenario','schedule','decision','experiment','active-review'])
+const recorded=new Set(['twin','forecast','scenario','schedule','decision','experiment','active-review','analysis'])
 const sha=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
 const purpose=(office:string,id:string)=>'omega-artifact:'+office+':'+id
 const benchmarkPurpose=(office:string,id:string)=>'omega-benchmark:'+office+':'+id
@@ -95,7 +102,7 @@ export function compileWorkflow(instruction:string){
  return {trigger:m[1].toLowerCase(),action:m[2].toLowerCase()==='review'?'create_review_task':'operations_snapshot',title:m[3].trim()}
 }
 async function twin(q:SQL,office:string,now:number){
- // One statement uses one PostgreSQL snapshot. Only tenant aggregates and department identifiers, never record bodies.
+ // One statement uses one database snapshot for totals and bounded entity states; no record bodies.
  const [r]=await q(`SELECT
  (SELECT count(*)::int FROM bookings WHERE office=$1) AS bookings,
  (SELECT count(*)::int FROM bookings WHERE office=$1 AND active) AS active_bookings,
@@ -109,15 +116,29 @@ async function twin(q:SQL,office:string,now:number){
  (SELECT count(*)::int FROM nexus_connector_actions WHERE office=$1 AND status='unknown') AS uncertain_connector_actions,
  (SELECT count(*)::int FROM nexus_crm_leads WHERE office=$1) AS crm_leads,
  (SELECT count(*)::int FROM nexus_cost_usage WHERE office=$1 AND created_at>=$2-2592000000) AS model_responses_30d,
- (SELECT count(*)::int FROM nexus_cost_usage WHERE office=$1 AND created_at>=$2-2592000000 AND cost_usd IS NULL) AS unknown_cost_responses_30d`,[office,now])
+ (SELECT count(*)::int FROM nexus_cost_usage WHERE office=$1 AND created_at>=$2-2592000000 AND cost_usd IS NULL) AS unknown_cost_responses_30d,
+ (SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.id),'[]'::jsonb) FROM (SELECT id,active,assignee IS NOT NULL AS assigned FROM bookings WHERE office=$1 ORDER BY id LIMIT 101) x) AS booking_states,
+ (SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.id),'[]'::jsonb) FROM (SELECT uid::text AS id FROM members WHERE office=$1 AND active AND role='employee' ORDER BY uid LIMIT 101) x) AS employee_states,
+ (SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.id),'[]'::jsonb) FROM (SELECT id::text,enabled,published_id IS NOT NULL AS published,revoked_at IS NOT NULL AS revoked FROM nexus_custom_agents WHERE office=$1 ORDER BY id LIMIT 101) x) AS agent_states,
+ (SELECT count(*)::int FROM nexus_custom_agents WHERE office=$1) AS agent_total`,[office,now])
+ const {booking_states,employee_states,agent_states,agent_total,...metrics}=r
+ const collect=(kind:string,rows:Row[],total:number)=>{
+  requireAccess(Array.isArray(rows)&&rows.length===Math.min(total,101),'omega_snapshot_count_mismatch',500)
+  return {kind,total,complete:total<=100,items:rows.slice(0,100).map(({id,...state})=>({ref:sha([office,kind,id]),state}))}
+ }
+ const entitySets=[collect('bookings',booking_states,Number(metrics.bookings)),collect('employees',employee_states,Number(metrics.employees)),collect('agents',agent_states,Number(agent_total))]
+ if(entitySets[0].complete)requireAccess(booking_states.filter((x:Row)=>x.active).length===Number(metrics.active_bookings),'omega_snapshot_count_mismatch',500)
+ if(entitySets[2].complete)requireAccess(agent_states.filter((x:Row)=>x.enabled&&!x.revoked).length===Number(metrics.enabled_agents),'omega_snapshot_count_mismatch',500)
  const departments=await q('SELECT department,enabled,revoked_at FROM nexus_departments WHERE office=$1 ORDER BY department',[office])
  const links=await q('SELECT source,target FROM nexus_department_links WHERE office=$1 AND revoked_at IS NULL ORDER BY source,target',[office])
  const risks=[['unassigned_bookings','Unassigned active bookings'],['failed_tasks','Failed persistent tasks'],['expired_connectors','Expired connector credentials'],['uncertain_connector_actions','Uncertain external mutations require reconciliation'],['unknown_cost_responses_30d','Unpriced model responses in last 30 days']].filter(([k])=>Number(r[k])>0).map(([k,label])=>({indicator:k,label,count:Number(r[k])}))
- return {asOf:now,metrics:r,departments:departments.map(d=>({department:d.department,enabled:d.enabled&&!d.revoked_at})),links,risks,scope:'Actual tenant aggregates; department graph is a subsequent scoped read. No business outcome or causal inference.'}
+ return {asOf:now,metrics,entitySets,departments:departments.map(d=>({department:d.department,enabled:d.enabled&&!d.revoked_at})),links,risks,scope:'Actual tenant aggregates and up to 100 state-only entities per kind from one statement; hashed references are pseudonymous, not anonymous. The department graph is a subsequent scoped read. No business outcome or causal inference.'}
 }
-async function materialize(q:SQL,box:Vault,settings:AIConfig,office:string,now:number,document:Document){
+async function materialize(q:SQL,box:Vault,settings:AIConfig,office:string,now:number,document:Document,signal?:AbortSignal){
  const {kind,input}=document
  switch(kind){
+  case 'brand':return {input,result:{scope:'Manager OMEGA workspace appearance only; does not change identity or authorization'}}
+  case 'analysis':return {input,result:runSingularityAnalysis(input,signal)}
   case 'twin':return {input,result:await twin(q,office,now)}
   case 'forecast':return {input,result:forecast(input)}
   case 'scenario':return {input,result:scenario(input)}
@@ -237,28 +258,56 @@ export function omega(db:Store,box:Vault,settings:AIConfig,request:typeof fetch=
    return db.tx(async q=>{await principal(q,cookie,uid,office,Date.now(),false);return benchmarkGet(q,box,office,c.id)})
   }
   return db.tx(async q=>{
-   const writes=!['list','get','benchmarkGet','compare'].includes(c.op)
+   const writes=!['list','get','benchmarkGet','compare','singularityCatalog','singularityActivity'].includes(c.op)
    await principal(q,cookie,uid,office,now,writes,writes)
+   if(c.op==='singularityCatalog')return singularityCatalog()
+   if(c.op==='singularityActivity'){
+    requireAccess(!signal?.aborted,'cancelled',409)
+    const counts=await q("SELECT status,count(*)::int AS count FROM nexus_omega_artifacts WHERE office=$1 AND kind='analysis' GROUP BY status",[office])
+    const recent=await q("SELECT id,office,kind,name,lineage,revision,status,digest,created_at,published_at,payload_box FROM nexus_omega_artifacts WHERE office=$1 AND kind='analysis' ORDER BY created_at DESC,id DESC LIMIT 50",[office])
+    const catalog=singularityCatalog(),byTool=new Map(catalog.tools.map(t=>[t.id,t.capabilityIds])),byCapability=new Map(catalog.capabilities.map(c=>[c.id,c.center]))
+    const records=recent.map(r=>{
+     requireAccess(!signal?.aborted,'cancelled',409)
+     const document=content(box,r),tool=String(document.input.tool||''),ids=new Set(byTool.get(tool)||[])
+     if(tool==='analysis_pipeline'&&Array.isArray(document.result?.result?.steps))for(const step of document.result.result.steps)for(const id of byTool.get(step.tool)||[])ids.add(id)
+     const centers=[...new Set([...ids].map(id=>byCapability.get(id)).filter(Boolean))]
+     return {...summary(r),tool,centers}
+    })
+    return {counts:Object.fromEntries(counts.map(r=>[r.status,Number(r.count)])),recent:records,centers:catalog.centers.map(c=>{
+     const items=records.filter(r=>r.centers.includes(c.id))
+     return {id:c.id,recorded:items.filter(r=>r.status==='recorded').length,revoked:items.filter(r=>r.status==='revoked').length,lastRunAt:items[0]?.createdAt??null}
+    }),sampleLimit:50,scope:'Counts by status cover tenant analysis artifacts; center activity covers the most recent 50 tenant records, counted once per related center. No external execution or business outcome is inferred.'}
+   }
    if(c.op==='list'){
     const artifacts=(await q('SELECT id,office,kind,name,lineage,revision,status,digest,created_at,published_at FROM nexus_omega_artifacts WHERE office=$1 ORDER BY created_at DESC,id LIMIT 100',[office])).map(summary)
     const benchmarks=await q('SELECT id,model_id,dataset_id,state,created_at,updated_at FROM nexus_omega_benchmarks WHERE office=$1 ORDER BY created_at DESC,id LIMIT 50',[office])
     const agents=await q('SELECT id,payload FROM nexus_custom_agents WHERE office=$1 AND enabled AND revoked_at IS NULL AND published_id IS NOT NULL ORDER BY created_at DESC LIMIT 50',[office])
-    return {artifacts,benchmarks,agents:agents.map(a=>({id:a.id,name:JSON.parse(box.open<string>('custom-agent:'+a.id,a.payload)).name})),models:[settings,...(settings.fallbackProviders||[])].filter(s=>{try{configuredLocal(settings,s.model);return s.provider==='ollama'}catch{return false}}).map(s=>({model:s.model,provider:s.provider})),policy:await policy(q,box,office)}
+    const [brand]=await q("SELECT * FROM nexus_omega_artifacts WHERE office=$1 AND kind='brand' AND published_at IS NOT NULL ORDER BY published_at DESC,id DESC LIMIT 1",[office])
+    return {brand:brand?.status==='published'?brandInput.parse(content(box,brand).input):null,artifacts,benchmarks,agents:agents.map(a=>({id:a.id,name:JSON.parse(box.open<string>('custom-agent:'+a.id,a.payload)).name})),models:[settings,...(settings.fallbackProviders||[])].filter(s=>{try{configuredLocal(settings,s.model);return s.provider==='ollama'}catch{return false}}).map(s=>({model:s.model,provider:s.provider})),policy:await policy(q,box,office)}
    }
    if(c.op==='get'){const r=await row(q,office,c.id);return {...summary(r),document:content(box,r)}}
    if(c.op==='benchmarkGet')return benchmarkGet(q,box,office,c.id)
+   if(c.op==='exportAnalysis'){await q('SELECT id FROM organizations WHERE id=$1 FOR UPDATE',[office]);await principal(q,cookie,uid,office,Date.now(),true,true);const r=await row(q,office,c.id);requireAccess(r.kind==='analysis'&&r.status==='recorded','singularity_export_unavailable',409);const document=content(box,r);await audit(q,uid,'omega.analysis_exported',true,office);return {format:'nexus.analysis.v1',artifact:summary(r),document,integrity:'SHA-256 of JSON.stringify(document); not a signature or external provenance proof'} }
    if(c.op==='compare'){
     const a=await row(q,office,c.first),b=await row(q,office,c.second);requireAccess(a.kind==='twin'&&b.kind==='twin','omega_compare_requires_twins',400)
     const x=content(box,a).result,y=content(box,b).result
-    return {first:summary(a),second:summary(b),delta:Object.fromEntries(Object.keys(x.metrics).filter(k=>typeof x.metrics[k]==='number'&&typeof y.metrics[k]==='number').map(k=>[k,y.metrics[k]-x.metrics[k]])),limitations:'Snapshot differences are descriptive, not causal effects.'}
+    const changes=['bookings','employees','agents'].map(kind=>{
+     const first=x.entitySets?.find((s:any)=>s.kind===kind),second=y.entitySets?.find((s:any)=>s.kind===kind)
+     if(!first?.complete||!second?.complete)return {kind,comparable:false,reason:'Legacy or truncated snapshot; no inferred additions/removals'}
+     const before=new Map<string,unknown>(first.items.map((i:any)=>[i.ref,i.state])),after=new Map<string,unknown>(second.items.map((i:any)=>[i.ref,i.state]))
+     return {kind,comparable:true,added:[...after.keys()].filter(id=>!before.has(id)),removed:[...before.keys()].filter(id=>!after.has(id)),changed:[...after.keys()].filter(id=>before.has(id)&&sha(before.get(id))!==sha(after.get(id)))}
+    })
+    return {first:summary(a),second:summary(b),delta:Object.fromEntries(Object.keys(x.metrics).filter(k=>typeof x.metrics[k]==='number'&&typeof y.metrics[k]==='number').map(k=>[k,y.metrics[k]-x.metrics[k]])),entityChanges:changes,limitations:'Snapshot differences are descriptive, not causal effects.'}
    }
    // All tenant mutations serialized to prevent installation/publication races.
    await q('SELECT id FROM organizations WHERE id=$1 FOR UPDATE',[office])
    if(c.op==='create'){
+    if(c.document.kind==='analysis'){await principal(q,cookie,uid,office,Date.now(),true,true);requireAccess(!signal?.aborted,'cancelled',409)}
     const [count]=await q('SELECT count(*)::int AS n FROM nexus_omega_artifacts WHERE office=$1',[office]);requireAccess(count.n<1000,'omega_storage_quota',429)
     let revision=1,lineage:string,parent:string|null=null;const id=randomUUID();lineage=id
-    if(c.previous){const p=await row(q,office,c.previous);requireAccess(p.kind===c.document.kind&&p.status!=='revoked','omega_version_invalid',409);const [latest]=await q('SELECT max(revision)::int AS n FROM nexus_omega_artifacts WHERE office=$1 AND lineage=$2',[office,p.lineage]);requireAccess(latest.n===Number(p.revision)&&latest.n<100,'omega_version_conflict',409);revision=latest.n+1;lineage=p.lineage;parent=p.id}
-    const payload=await materialize(q,box,settings,office,now,c.document)
+    if(c.previous){const p=await row(q,office,c.previous);requireAccess(p.kind===c.document.kind&&p.status!=='revoked','omega_version_invalid',409);if(c.document.kind==='analysis')requireAccess(content(box,p).input.tool===c.document.input.tool,'singularity_version_tool_mismatch',409);const [latest]=await q('SELECT max(revision)::int AS n FROM nexus_omega_artifacts WHERE office=$1 AND lineage=$2',[office,p.lineage]);requireAccess(latest.n===Number(p.revision)&&latest.n<100,'omega_version_conflict',409);revision=latest.n+1;lineage=p.lineage;parent=p.id}
+    const payload=await materialize(q,box,settings,office,now,c.document,signal)
+    requireAccess(!signal?.aborted,'cancelled',409)
     requireAccess(Buffer.byteLength(JSON.stringify(payload))<=131072,'omega_artifact_limit',413)
     const status=recorded.has(c.document.kind)?'recorded':'draft'
     await q('INSERT INTO nexus_omega_artifacts(id,office,lineage,revision,parent_id,kind,name,payload_box,digest,status,owner_uid,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)',[id,office,lineage,revision,parent,c.document.kind,c.name,box.seal(purpose(office,id),payload),sha(payload),status,uid,now])
@@ -267,7 +316,7 @@ export function omega(db:Store,box:Vault,settings:AIConfig,request:typeof fetch=
    const r=await row(q,office,c.id);content(box,r)
    if(c.op==='install')return install(q,box,settings,uid,office,r,now)
    if(c.op==='delegate'){
-    requireAccess(['recorded','published'].includes(r.status)&&['twin','forecast','scenario','schedule','decision','research'].includes(r.kind),'omega_source_not_shareable',409)
+    requireAccess(['recorded','published'].includes(r.status)&&['twin','forecast','scenario','schedule','decision','research','analysis'].includes(r.kind),'omega_source_not_shareable',409)
     const [old]=await q('SELECT * FROM nexus_omega_delegations WHERE office=$1 AND request_id=$2',[office,c.requestId])
     if(old){requireAccess(old.artifact_id===r.id&&old.agent_id===c.agentId&&old.objective_digest===sha(c.objective),'omega_delegation_conflict',409);return {runId:old.run_id,alreadySubmitted:true}}
     await meterOperation(q,office,'delegation',now)

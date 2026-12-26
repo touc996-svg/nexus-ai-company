@@ -157,3 +157,31 @@ The final authentication system supports email or username/password, verified co
 **Explore Platform** describes the features. **Try Live Demo** opens an isolated browser-only Command Center with fictional sample data, interactive drafts, deterministic workflow/connector/voice previews and measured local preview counts. It never authenticates as a manager, calls private APIs, executes external tools or reports live AI results. The production dashboard remains available after authorized sign-in.
 
 Render remains the existing deployment blueprint. No paid authentication provider, AI API or extra infrastructure is mandatory for this restricted demonstration.
+
+### Local cognitive computation (V0.10 integration)
+
+Use the existing Command Center → ΩMEGA → Computation & verification → Cognitive
+computation, or run a supported calculation through an authorized custom agent,
+precision mission, or confirmed voice turn. The existing exact-decimal financial
+calculator remains authoritative; the shared native kernel adds bounded expression,
+scientific and circuit computation with no additional service or paid API.
+Run `node --import tsx scripts/cognitive-benchmark.ts` to reproduce the supplied
+V0.10 challenge/generalization cases. See
+[architecture, security limits and verification](docs/COGNITIVE_V010_INTEGRATION.md).
+
+### ΩMEGA Singularity intelligence and evidence
+
+The existing ΩMEGA command center includes a manager-scoped workbench for the
+180-objective inventory and 37 executable bounded analysis tools. It stores
+versioned results in the existing encrypted OMEGA artifact store (migration
+030). Tool availability is partial scope, not a claim that all objectives are
+complete. See [actual implementation and acceptance evidence](docs/singularity/IMPLEMENTATION_REPORT.md).
+Reproduce the local example benchmark with
+`node --import tsx scripts/singularity-benchmark.ts`.
+
+The post-030 integration adds a directory showing scoped activity for all 25
+centers, actual versioned Digital Twin entity comparisons, and 18 new local
+tools including bounded multi-step analysis pipelines (55 tools in total).
+See [post-030 implementation and limitations](docs/singularity/COMPLETION_INCREMENT.md).
+
+**SINGULARITY 180 unified increment:** [installation, architecture, verification and known limits](docs/singularity/UNIFIED_INCREMENT.md). Existing deployments retain their records and private configuration; migration 031 extends the reviewed encrypted workspace appearance artifact.

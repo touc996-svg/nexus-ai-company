@@ -1,0 +1,26 @@
+{
+  "roles": 63,
+  "families": {
+    "Applied AI / ML": 18,
+    "Data / Analytics": 8,
+    "Platform / Infrastructure": 15,
+    "Security / Risk": 9,
+    "Product / Solutions": 13
+  },
+  "capabilities_mapped": 180,
+  "capability_role_links": 621,
+  "original_representative_postings_preserved": 7,
+  "newly_verified_roles": 0,
+  "minimum_capability_role_count": 1,
+  "max_capability_role_count": 8,
+  "checks": [
+    "unique role identifiers and names",
+    "valid exact 1\u2013180 capability identifiers and names",
+    "all 180 represented",
+    "every link includes functional acceptance and security gate",
+    "original seven posting rows retained",
+    "all candidate source/test paths exist in audited source inventory and current local snapshot"
+  ],
+  "unique_candidate_source_and_test_paths": 115,
+  "candidate_paths_verified_against_inventory_and_local_tree": true
+}

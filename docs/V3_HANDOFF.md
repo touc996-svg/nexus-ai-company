@@ -280,3 +280,78 @@ Embedded database startup now atomically acquires a canonical-path lock before o
 - No production database, external credential, live Resend delivery, actual model inference remotely, SMS, voice hardware, Render deployment, or paid resources accessed. The interactive demo deliberately does not execute real providers. Public mail registration requires an authorized sender; public recruiter demo does not require mail or any account.
 
 Installation: stop the server; back up existing database and matching key; from the exact 028 source run `git apply --check nexus-auth-demo-final.patch`, `git apply nexus-auth-demo-final.patch`, `npm ci`, `npm run check`, `npm run infra:verify`, `npm test`, `npm run migrate`, `npm start`. For Render use the existing migration role and existing secret environment. Never delete/reset the database.
+
+## ΩMEGA Cognitive Engine V0.10 integration
+
+Incremental integration against the supplied migration-029 application tree
+`d33a991a0a18a14f46065bdb300760e6d15b54e1`. The existing precision calculator
+and independent numerical verifier remain authoritative. Native bounded expression,
+scientific, operational, multilingual, algebraic and classical circuit capabilities
+are shared by Computation API, persistent agents, authorized precision missions
+and confirmed voice turns. Existing encrypted memory, runtime authorization,
+budgets, MCP/A2A, database migrations and local inference are preserved.
+See [COGNITIVE_V010_INTEGRATION.md](COGNITIVE_V010_INTEGRATION.md) for comparison,
+architecture, security design, reproducible benchmark, installation and limitations.
+
+Validation: final `npm test` **179 total, 177 passed, zero failed, 2 existing
+environment-gated skips** (212.120 s); 171 original tests preserved, eight new.
+TypeScript and infrastructure checks passed. The original V0.10 unit suite passed
+63/63; original and integrated benchmark each passed 500/500 with zero errors
+and no LLM calls. Final integrated challenge-2029 native median/P95 was
+0.0225/0.3759 ms, not a Mac or end-to-end voice measurement. Initial transient
+loopback reset passed in isolation and final full suite. No migration, new
+dependency or database reset required. Real PostgreSQL and Chromium virtual
+authenticator unavailable; live microphone/speaker and provider validation remain
+unverified. See the linked report for exact commands and limitations.
+
+## SINGULARITY 180 post-Cognitive V0.10 increment
+
+Authoritative reconstructed post-integration baseline Git tree
+`5cb6856cce90449061ca4f58696191d5c8620841`, migration 029, all 179 existing
+tests kept unchanged. Introduces 37 bounded functional local analysis tools
+linked to 70 approved objectives, a searchable 180-objective / 30-division /
+25-center evidence workbench in the existing ΩMEGA UI, and authorized versioned
+record/create/export/revoke/delegation through existing /api/omega. Migration
+030 extends the existing artifact kind constraint only; existing encrypted
+storage, rotation, RLS, account and agent permissions remain intact. The tools
+are scoped evidence toward requirements, not full completion of 70 or 180
+objectives. See [implementation and actual acceptance report](singularity/IMPLEMENTATION_REPORT.md)
+and [individual capability evidence snapshot](singularity/implementation-evidence.json).
+Existing voice, MCP/A2A, CRM, billing, model routing and Cognitive V0.10
+implementations remain in place. No deployment, paid service, live provider
+access or arbitrary command execution was introduced.
+
+Validation recorded for this increment: TypeScript and static infrastructure
+checks passed; full regression 225 tests (223 passed, 0 failed, 2 skipped,
+267.299 s), with all 179 original tests unchanged and 46 additions. Local
+Singularity examples 185/185; Cognitive benchmarks 500/500, zero errors.
+The existing real PostgreSQL concurrency and Chromium virtual-authenticator tests
+were skipped in this environment. This is a tested incremental patch, not
+full production acceptance of all 180 objectives.
+
+### Post-030 Singularity functional increment
+
+The next increment preserves migration 030, the local configuration and all
+225 original tests, adds 18 executable local analysis tools (55 total),
+tenant-scoped center activity, entity-state twin snapshots and a bounded
+pipeline in the existing encrypted artifact lifecycle. The user deferred
+Live Voice Center changes; no voice runtime or setup changes were made.
+See [scope, architecture, installation and validation](singularity/COMPLETION_INCREMENT.md)
+and the updated [capability evidence snapshot](singularity/implementation-evidence.json).
+
+Validation: 253 total regression tests, 251 passed, zero failed, two skipped
+(real PostgreSQL worker concurrency and Chromium virtual authenticator), 28
+new tests and all 225 previous tests unchanged. TypeScript/static infra checks
+passed. Singularity benchmark 275/275; Cognitive benchmark 500/500. Full
+production acceptance of all 180 objectives is not claimed.
+
+### SINGULARITY 180 unified increment (post-030)
+See [UNIFIED_INCREMENT.md](singularity/UNIFIED_INCREMENT.md) for architecture, actual implementation, limitations, verification and startup. Migration 031 adds reviewed tenant OMEGA workspace appearance in the existing encrypted artifact store. The manager intelligence dashboard now supports a searchable directory and center-focused execution; the voice engine has patient endpoint detection and explicit turn control. The original capability inventory is unchanged; bounded evidence is not full commercial or production acceptance.
+
+### OMEGA Experience redesign (post-031)
+The manager shell, 25-center OMEGA directory/workbench, Live Voice Center,
+customer and employee portals, public landing and isolated demo now use a
+restructured shared interface. This increment is presentation-only; no
+migration or runtime/authentication changes. See
+[EXPERIENCE_REDESIGN.md](singularity/EXPERIENCE_REDESIGN.md) for exact scope,
+local installation, verification and limitations.

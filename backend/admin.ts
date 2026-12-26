@@ -1,4 +1,4 @@
-import { loadKey,token,digest } from './security.ts'
+import { loadKey,token,digest,vault } from './security.ts'
 import { openStore,audit } from './db.ts'
 import { invite } from './accounts.ts'
 import { directory } from './directory.ts'
@@ -8,8 +8,8 @@ import { disableAccount } from './administration.ts'
 const [cmd, office, role, login] = process.argv.slice(2)
 const url = process.env.DATABASE_URL
 if (process.env.NODE_ENV === 'production' && !url) throw Error('A database URL is required')
-if (!url) loadKey(process.env.NEXUS_DATA || '.nexus', process.env.NEXUS_KEY)
-const db = await openStore(url, process.env.NEXUS_DATA || '.nexus', cmd === 'migrate')
+const memoryVault=(!url||process.env.NEXUS_KEY)?vault(loadKey(process.env.NEXUS_DATA || '.nexus', process.env.NEXUS_KEY)):undefined
+const db = await openStore(url, process.env.NEXUS_DATA || '.nexus', cmd === 'migrate',memoryVault)
 try {
   if(cmd==='invite')await db.tx(directory)
   if(cmd==='migration-recovery'){

@@ -836,7 +836,7 @@ test('React client registers, shows only authorized workspaces, and signs out th
     assert.ok(doc.querySelector('.nx-empty'))
     for (const label of [
       'Mission Control','Agent Swarm','Knowledge Graph','Intelligence Feed','Competitive War Room',
-      'Live Voice Center','Business Operations','Customer Center','Workforce Center','Memory Center',
+      'NEXUS Ω LIVE','Business Operations','Customer Center','Workforce Center','Memory Center',
       'Business Solutions','Evaluation Lab','Security Center','Cost & Performance','Time Machine','Settings',
     ]) assert.ok(doc.body.textContent.includes(label), 'Missing rendered module: ' + label)
     const businessSolutionsButton=[...doc.querySelectorAll<HTMLButtonElement>('.ncc-rail nav button')]

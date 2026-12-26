@@ -46,3 +46,24 @@ export function transcriptDisagreement(a:string,b:string){
  for(let i=1;i<=x.length;i++){const next=[i];for(let j=1;j<=y.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(x[i-1]===y[j-1]?0:1));row=next}
  return row[y.length]>0 // even one changed number/negation can be consequential
 }
+
+/** Joining explicitly continued speech preserves the full prior transcript and never silently truncates it. */
+export function joinVoiceDraft(previous:string,next:string,limit=2000){
+ const text=[previous.trim(),next.trim()].filter(Boolean).join(' ')
+ return {text,overflow:text.length>limit}
+}
+
+export type VoiceRecognitionMode='hybrid'|'accuracy'|'streaming'
+/** Select only advertised local engines; a browser fallback still requires consent. */
+export function selectVoiceRecognition(mode:VoiceRecognitionMode,capabilities:{localTranscription?:boolean;streamingTranscription?:boolean}){
+ const local=Boolean(capabilities.localTranscription)
+ const streaming=Boolean(capabilities.streamingTranscription)&&(mode!=='accuracy'||!local)
+ const verify=streaming&&local&&mode==='hybrid'
+ const engine=verify?'Zipformer + Whisper review':streaming?'Zipformer streaming':local?'Local Whisper':'Browser recognition'
+ return {local,streaming,verify,engine,notice:mode==='accuracy'&&!local?'Whisper unavailable; accuracy-first mode is not available.':mode==='hybrid'&&(!local||!streaming)?'Both local engines are not available; cross-checking is disabled.':null}
+}
+export function voiceVisualState(active:boolean,phase:string){
+ if(!active)return 'standby'
+ const normalized=phase.toLowerCase()
+ return normalized.startsWith('speaking')?'speaking':normalized.startsWith('listening')?'listening':normalized.startsWith('processing')?'processing':normalized
+}

@@ -1,3 +1,4 @@
+import {chooseCognitive,executeCognitive} from './cognitive.ts'
 import {chooseCalculation,executiveCalculation,choosePlan,executeCalculationPlan} from './precision.ts'
 import {datasetInput,runDataset} from './python-isolation.ts'
 import {refreshConnector} from './connector-oauth.ts'
@@ -300,7 +301,8 @@ async function runOne(db:Store,box:Vault,settings:AIConfig,run:any,origin:string
   let selectedDataset:unknown
   if(!selectedCalculation&&!selectedPlan&&!input.toolId&&!grants.length&&input.message.trim().startsWith('{')){try{const candidate=JSON.parse(input.message);if(candidate.tool==='python'&&Object.keys(candidate).length===2&&datasetInput.safeParse(candidate.input).success)selectedDataset=candidate.input}catch{}}
   if(selectedDataset)requireAccess(conf.pythonEnabled===true,'python_tool_not_assigned')
-  const localCompute=Boolean(selectedCalculation||selectedPlan||selectedDataset)
+  const selectedCognitive=!selectedCalculation&&!selectedPlan&&!selectedDataset&&!input.toolId&&!grants.length?chooseCognitive(input.message):null
+  const localCompute=Boolean(selectedCalculation||selectedPlan||selectedDataset||selectedCognitive)
   const budgetModel=localCompute?{...model,inputPricePerMillion:0,outputPricePerMillion:0}:model
   const reserved=await reserveAgentUsage(db,office,profile,budgetModel,size,now)
   const deptProfile=dept?{...profile,id:'department:'+run.department,usageLimit:Number(dept.call_limit),costLimitUsd:Number(dept.cost_limit)}:null
@@ -342,6 +344,7 @@ async function runOne(db:Store,box:Vault,settings:AIConfig,run:any,origin:string
   if(localCompute){
    await db.tx(async q=>{await executionCheck(q,run);requireAccess(!controller.signal.aborted,'agent_call_canceled');await audit(q,run.owner_uid,'custom_agent.computation_started',true,office)})
    if(selectedCalculation)answer=executiveCalculation(selectedCalculation)
+   else if(selectedCognitive)answer=executeCognitive(selectedCognitive,controller.signal)
    else if(selectedPlan)answer=await executeCalculationPlan(selectedPlan,async index=>{
     if(index){await reserveAgentUsage(db,office,profile,budgetModel,0,Date.now());if(deptProfile)await reserveAgentUsage(db,office,deptProfile,budgetModel,0,Date.now())}
     await db.tx(q=>executionCheck(q,run))

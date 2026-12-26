@@ -35,7 +35,7 @@ let mediaBusy=false
 
 /** Small, explicitly selected local media clips. Only fixed commands; never execute uploaded content. */
 export async function analyzeMedia(
-  options:MediaOptions, visionModel:string, mime:string, base64:string, request:typeof fetch=fetch, run:RunProcess=runProcess,signal?:AbortSignal,
+  options:MediaOptions, visionModel:string, mime:string, base64:string, request:typeof fetch=fetch, run:RunProcess=runProcess,signal?:AbortSignal,speechLanguage?:'en'|'fr'|'es'|'ht',
 ){
   requireAccess(!signal?.aborted,'media_cancelled',409)
   requireAccess(['audio/mpeg','audio/wav','video/mp4'].includes(mime),'media_type',400)
@@ -60,7 +60,7 @@ export async function analyzeMedia(
       const wav=join(dir,'speech.wav'), output=join(dir,'transcript')
       try{
         await run(options.ffmpegPath||'ffmpeg',[...common,'-vn','-ac','1','-ar','16000','-c:a','pcm_s16le',wav],30000,signal)
-        await run(options.whisperPath||'whisper-cli',['-m',options.whisperModel,'-f',wav,'-l','auto','-t','2','-otxt','-of',output],180000,signal)
+        await run(options.whisperPath||'whisper-cli',['-m',options.whisperModel,'-f',wav,'-l',speechLanguage||'auto','-t','2','-otxt','-of',output],180000,signal)
         const transcript=(await readFile(output+'.txt','utf8')).trim().slice(0,4000)
         if(transcript)sections.push('Unverified speech transcript:\n'+transcript)
         else sections.push('No speech transcript returned.')

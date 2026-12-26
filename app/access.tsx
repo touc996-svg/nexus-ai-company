@@ -213,7 +213,7 @@ export default function Gate({onAuthenticated}:{onAuthenticated?:()=>void}) {
     }
   }
   return (
-    <div className="authScreen">
+    <div className="authScreen omega-auth-experience">
       <div className="authHeader">
         <Logo />
         <label className="authLanguage">

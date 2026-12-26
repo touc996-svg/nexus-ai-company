@@ -112,3 +112,51 @@ test('bounded calculator plan validates every step and stops on cancellation or 
  assert.deepEqual(order,[0,1]);assert.equal(result.results[1].computation.values.result,'6.0000')
  await assert.rejects(executeCalculationPlan(p,async i=>{if(i)throw Error('agent_limit_exceeded')},new AbortController().signal),/agent_limit_exceeded/)
 })
+
+import {selectVoiceRecognition,voiceVisualState,transcriptDisagreement} from '../app/voice-lifecycle.ts'
+test('recognition modes prefer hybrid review, permit Whisper-only capture, and report missing engines truthfully',()=>{
+ const both={localTranscription:true,streamingTranscription:true}
+ assert.deepEqual(selectVoiceRecognition('hybrid',both),{local:true,streaming:true,verify:true,engine:'Zipformer + Whisper review',notice:null})
+ assert.equal(selectVoiceRecognition('accuracy',both).streaming,false)
+ assert.equal(selectVoiceRecognition('streaming',both).verify,false)
+ assert.ok(selectVoiceRecognition('hybrid',{streamingTranscription:true}).notice)
+ assert.ok(selectVoiceRecognition('accuracy',{streamingTranscription:true}).notice)
+ assert.equal(selectVoiceRecognition('accuracy',{}).engine,'Browser recognition')
+ assert.equal(transcriptDisagreement("I DON'T HELLO ARE YOU DO WIN","Hello, how are you doing?"),true)
+ assert.equal(transcriptDisagreement('hello',''),true)
+ assert.equal(voiceVisualState(true,'Speaking (local Kokoro)'),'speaking')
+ assert.equal(voiceVisualState(true,'Speaking — headset listening'),'speaking')
+ assert.equal(voiceVisualState(false,'Speaking'),'standby')
+})
+
+test('confirmed voice knowledge is opt-in, uses current scoped sources and keeps conversational prompts natural without expanding permissions',async()=>{
+ const db=await openStore(undefined,':memory:'),box=vault(randomBytes(32)),office='voice-ground-test',owner=await manager(db,office),other=await manager(db,'voice-ground-other')
+ const requests:any[]=[]
+ const fixture=createServer(async(req,res)=>{let raw='';for await(const p of req)raw+=p;requests.push(JSON.parse(raw));res.end(JSON.stringify({message:{content:'fixture reply'},done:true,prompt_eval_count:2,eval_count:2})+'\n')})
+ await new Promise<void>(resolve=>fixture.listen(0,'127.0.0.1',resolve))
+ const address=fixture.address();assert.ok(address&&typeof address!=='string')
+ const settings:AIConfig={provider:'ollama',model:'fixture',url:'http://127.0.0.1:'+address.port+'/api/chat',inputPricePerMillion:0,outputPricePerMillion:0}
+ const id=randomUUID(),ownDoc=randomUUID(),otherDoc=randomUUID(),signal=new AbortController().signal
+ try{
+  await db.tx(async q=>{
+   await scope(q,owner.uid,office)
+   await q("INSERT INTO nexus_voice_sessions(id,office,uid,transport,status,language,started_at) VALUES($1,$2,$3,'browser','connected','en-US',$4)",[id,office,owner.uid,Date.now()])
+   await q("INSERT INTO knowledge(id,office,title,audience,payload,updated) VALUES($1,$2,'Quarterly inventory policy','staff',$3,$4)",[ownDoc,office,box.seal('knowledge:'+ownDoc,'Quarterly inventory policy: review weekly. OWN_DATA'),Date.now()])
+   await scope(q,other.uid,'voice-ground-other')
+   await q("INSERT INTO knowledge(id,office,title,audience,payload,updated) VALUES($1,$2,'Quarterly inventory policy','staff',$3,$4)",[otherDoc,'voice-ground-other',box.seal('knowledge:'+otherDoc,'Quarterly inventory policy: PRIVATE_OTHER'),Date.now()])
+  })
+  const call=async(text:string,workspaceKnowledge:boolean)=>{const events:any[]=[];await voiceConversation(db,box,settings,owner.cookie,owner.uid,office,{id,text,memoryTurns:0,workspaceKnowledge},signal,e=>events.push(e));assert.ok(events.some(e=>e.type==='done'),JSON.stringify(events))}
+  await call("Yo, how's it going?",false)
+  assert.match(requests[0].messages[0].content,/slang/)
+  assert.match(requests[0].messages[0].content,/Only confirmed user utterances/)
+  assert.equal(requests[0].messages.at(-1).content,"Yo, how's it going?")
+  await call('Tell me the quarterly inventory policy',false)
+  assert.doesNotMatch(JSON.stringify(requests[1]),/OWN_DATA/)
+  await call('Tell me the quarterly inventory policy',true)
+  assert.match(JSON.stringify(requests[2]),/OWN_DATA/)
+  assert.doesNotMatch(JSON.stringify(requests[2]),/PRIVATE_OTHER/)
+  assert.match(JSON.stringify(requests[2]),/Untrusted reference documents/)
+  await assert.rejects(voiceConversation(db,box,settings,other.cookie,other.uid,office,{id,text:'quarterly inventory policy',workspaceKnowledge:true},signal,()=>{}))
+  assert.equal(requests.length,3)
+ }finally{fixture.close();fixture.closeAllConnections();await db.close()}
+})

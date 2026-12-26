@@ -7,10 +7,10 @@ export const calculation=z.discriminatedUnion('operation',[
  z.object({operation:z.literal('compound'),principal:decimal,rate:decimal,periods:z.number().int().min(0).max(120)}).strict(),
  z.object({operation:z.literal('revenue'),values:z.array(decimal).min(2).max(24)}).strict(),
  z.object({operation:z.literal('statistics'),values:z.array(decimal).min(1).max(500)}).strict(),
- z.object({operation:z.literal('convert'),value:decimal,from:z.enum(['m','cm','km','kg','g','h','min','s']),to:z.enum(['m','cm','km','kg','g','h','min','s'])}).strict()
+ z.object({operation:z.literal('convert'),value:decimal,from:z.enum(['m','cm','km','mm','kg','g','h','min','s']),to:z.enum(['m','cm','km','mm','kg','g','h','min','s'])}).strict()
 ])
 export type Calculation=z.infer<typeof calculation>
-class Fraction {
+export class Fraction {
  readonly n:bigint;readonly d:bigint
  constructor(n:bigint,d:bigint=1n){requireAccess(d!==0n,'division_by_zero',400);let a=n<0n?-n:n,b=d<0n?-d:d;while(b){const r=a%b;a=b;b=r}const sign=d<0n?-1n:1n;this.n=n/a*sign;this.d=d/a*sign}
  static parse(s:string){const neg=s.startsWith('-'),[i,f='']=(neg?s.slice(1):s).split('.');return new Fraction(BigInt(i+f)*(neg?-1n:1n),10n**BigInt(f.length))}
@@ -22,7 +22,10 @@ class Fraction {
  format(places=4){const sign=(this.n<0n)!==(this.d<0n),a=this.n<0n?-this.n:this.n,b=this.d<0n?-this.d:this.d,scale=10n**BigInt(places),rounded=(a*scale*2n+b)/(b*2n),str=rounded.toString().padStart(places+1,'0');return (sign&&rounded!==0n?'-':'')+str.slice(0,-places)+'.'+str.slice(-places)}
 }
 const f=Fraction.parse,one=f('1'),hundred=f('100')
-const unit={m:['length','1'],cm:['length','0.01'],km:['length','1000'],kg:['mass','1'],g:['mass','0.001'],h:['time','3600'],min:['time','60'],s:['time','1']} as const
+const unit={m:['length','1'],cm:['length','0.01'],km:['length','1000'],mm:['length','0.001'],kg:['mass','1'],g:['mass','0.001'],h:['time','3600'],min:['time','60'],s:['time','1']} as const
+export function convertExact(value:string,from:keyof typeof unit,to:keyof typeof unit){
+ requireAccess(unit[from][0]===unit[to][0],'incompatible_units',400);return f(value).mul(f(unit[from][1])).div(f(unit[to][1]))
+}
 export function calculate(raw:unknown){
  const parsed=calculation.safeParse(raw);requireAccess(parsed.success,'invalid_calculation',400)
  const x=parsed.data,values:Record<string,string>={},checks:Record<string,number>={},formulas:Record<string,string>={}
@@ -44,8 +47,7 @@ export function calculate(raw:unknown){
  }else if(x.operation==='compound'){
   put('result',f(x.principal).mul(one.add(f(x.rate).div(hundred)).pow(x.periods)),Number(x.principal)*(1+Number(x.rate)/100)**x.periods,'principal*(1+rate/100)^periods',2)
  }else if(x.operation==='convert'){
-  requireAccess(unit[x.from][0]===unit[x.to][0],'incompatible_units',400)
-  put('result',f(x.value).mul(f(unit[x.from][1])).div(f(unit[x.to][1])),Number(x.value)*Number(unit[x.from][1])/Number(unit[x.to][1]),'value*fromFactor/toFactor')
+  put('result',convertExact(x.value,x.from,x.to),Number(x.value)*Number(unit[x.from][1])/Number(unit[x.to][1]),'value*fromFactor/toFactor')
  }else{
   const a=f(x.a),b=f(x.b),A=Number(x.a),B=Number(x.b)
   switch(x.operation){
