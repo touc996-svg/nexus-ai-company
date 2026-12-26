@@ -1,3 +1,47 @@
+# NEXUS ΩMEGA — Enterprise Agentic AI Operating System
+
+> **Release candidate documentation (migration 037, locally tested).** The source on the current Render deployment branch is an earlier baseline. This documentation branch prepares the engineering portfolio update; it does not upgrade the deployed application.
+
+NEXUS ΩMEGA connects AI-assisted conversation, authorized business operations, grounded knowledge retrieval and persistent agent workflows within a tenant-scoped enterprise system. Its three fictional enterprise templates cover fitness and wellness, dental administration and hospitality.
+
+### Release candidate engineering evidence
+
+| Local evidence | Result |
+| --- | ---: |
+| Regression suite | 304 tests: 302 passed, 0 failed, 2 skipped |
+| Registered capabilities | 180 |
+| Intelligence Centers | 25 |
+| Enterprise agent configurations | 37 |
+| Deterministic business pricing evaluations | 750/750 |
+| Cognitive V0.10 benchmark (previous run) | 500/500 |
+
+The regression summary is from the completed owner-provided local run on December 26, 2026. The pricing fixtures were independently rerun. Registered capabilities and agent configurations are not equivalent to full production certification.
+
+### Architecture and portfolio
+
+- [System architecture and eight engineering diagrams](docs/OMEGA_ARCHITECTURE.md)
+- [Release candidate evidence, limitations and acceptance checklist](docs/OMEGA_RELEASE_STATUS.md)
+- [Existing live demo — older deployed version](https://nexus-ai-company-demo-yr5s.onrender.com)
+
+```mermaid
+flowchart LR
+    User["Enterprise users"] --> NEXUS["NEXUS ΩMEGA"]
+    NEXUS --> Live["Live intelligence"]
+    NEXUS --> Ops["Business operations"]
+    NEXUS --> Agent["Agent orchestration"]
+    NEXUS --> Knowledge["Grounded knowledge"]
+    NEXUS --> Studio["Creative and document tools"]
+    NEXUS --> Security["Tenant security and approvals"]
+```
+
+Live provider calls, hosted agent activation, generative media and full production acceptance remain subject to the release gates. Use fictional data only.
+
+---
+
+# Historical published baseline
+
+The original README below documents the earlier source currently available on the deployment branch. Its results are retained for historical accuracy and must not be conflated with the local Omega candidate.
+
 # NEXUS AI COMPANY
 
 ## Engineering Impact & Verified Results
