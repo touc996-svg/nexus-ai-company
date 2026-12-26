@@ -1,3 +1,127 @@
+# NEXUS ΩMEGA
+### Enterprise Agentic AI Operating System
+
+NEXUS ΩMEGA connects AI-assisted conversations, grounded knowledge, computational reasoning, persistent agent workflows and business operations in a secure, multi-tenant enterprise workspace.
+
+**Engineered by Jacques Hugo St Cyr · Applied AI · Cloud · DevSecOps · Software Engineering**
+
+> **Release candidate:** migration 037, with NEXUS Ω LIVE branding. The source is synchronized on this branch. Local validation does not establish production readiness; the older Render demo is not this release.
+
+[Architecture diagrams](docs/OMEGA_ARCHITECTURE.md) · [Release evidence](docs/OMEGA_RELEASE_STATUS.md) · [Capability matrix](docs/OMEGA_FEATURE_MATRIX.md) · [Live branding](docs/NEXUS_LIVE_BRANDING.md)
+
+## Engineering evidence
+
+| Metric | Result |
+| --- | ---: |
+| Local regression suite | **304 tests** |
+| Passed / failed / skipped | **302 / 0 / 2** |
+| Registered SINGULARITY capabilities | 180 |
+| Intelligence Centers | 25 |
+| Architectural objectives | 114 |
+| Persistent enterprise agent configurations | 37 |
+| Deterministic business pricing cases | 750/750 |
+| Cognitive V0.10 benchmark (earlier run) | 500/500 |
+| Synthetic enterprise templates | 3 |
+
+Evidence dated December 26, 2026. The local regression results come from the completed owner-provided log after the branding update. The pricing fixtures were independently rerun from isolated implementation code. Capability and agent counts do not certify production availability. See the [release status](docs/OMEGA_RELEASE_STATUS.md) for all known limitations.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    Users["Customers · employees · managers"] --> UI["React workspace"]
+    UI --> API["TypeScript / Node API"]
+    API --> Security["Identity · roles · tenant scope"]
+    Security --> Ops["Enterprise operations"]
+    Security --> Agents["Mission and custom agent runtime"]
+    Security --> Knowledge["Synapse retrieval"]
+    Security --> Live["NEXUS Ω LIVE"]
+    Security --> Studio["Creative and document tools"]
+    Ops --> Data[("PostgreSQL / PGlite")]
+    Agents --> Data
+    Knowledge --> Data
+    Studio --> Data
+    Agents --> Gateway["Configurable AI providers"]
+    Live -. "configured provider" .-> Gemini["Google Gemini Live"]
+    API --> Redis[("Redis when configured")]
+```
+
+Explore [eight detailed architecture and workflow diagrams](docs/OMEGA_ARCHITECTURE.md), covering agent orchestration, retrieval, tenant isolation, business transactions, document generation and cloud deployment.
+
+## Core experiences
+
+| Experience | Implementation scope |
+| --- | --- |
+| **Mission Control** | Grounded missions, Analyst/Critic/Writer/Supervisor activity, approval gates and report export |
+| **NEXUS Ω LIVE** | Native voice and typed conversation via Google Gemini Live; authorized business quote preview and local confirmation flow |
+| **Synapse** | Scoped knowledge ingestion, hybrid retrieval, graph expansion, source versions and evidence receipts |
+| **Cognitive computation** | Bounded exact and scientific computation with reproducible local benchmarks |
+| **Enterprise operations** | Synthetic catalog pricing, memberships, reservations, customer self-service, financial journal and recruitment records |
+| **Agent runtime** | Persistent custom agents, scoped tools, permissions, budgets, task coordination and revocation |
+| **Creative & Document Studio** | Local FFmpeg rendering/editing, encrypted assets and PDF/DOCX/XLSX/PPTX export |
+| **Security and governance** | Sessions, passkeys, sensitive-action verification, role checks, row-level policies, encrypted payloads and audit events |
+
+Provider-dependent features require authorized configuration. Deterministic media rendering is not generative image/video AI. Live camera streaming and full hosted agent activation are not certified.
+
+## Fictional demo enterprises
+
+| Enterprise | Template data |
+| --- | --- |
+| **VANTERRA FITNESS & SPA** | 500 member records, 35 staff records, 12 agent configurations |
+| **AURELIS DENTAL GROUP** | 350 patient records, 25 staff records, 10 agent configurations |
+| **VELMONT GRAND HOTEL** | 600 guest records, 65 staff records, 15 agent configurations, 120 modeled rooms |
+
+Provision the templates in an authorized workspace before testing them. All records are synthetic. No real payments, clinical decisions or consequential hiring actions are authorized by the demo.
+
+### Verified mission example
+
+A fictional 120-room hotel analysis produced a source-grounded monthly revenue estimate of **$785,000**, listed expenses of **$306,000**, and a **$479,000** surplus before unlisted expenses and taxes. Recorded Analyst, Critic, Writer and Supervisor events culminated in a manager approval request. The report is a synthetic exercise, not real financial performance.
+
+## Technology
+
+TypeScript · React · Node.js · PostgreSQL · PGlite · Redis · Gemini Live · Ollama · MCP · A2A · GraphRAG · FFmpeg · Docker
+
+## Run locally
+
+Use Node.js 24 or later and npm, from the repository root:
+
+```sh
+npm ci
+npm run check
+npm run infra:verify
+npm test
+npm start
+```
+
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Create an account and use fictional data only. There are no bundled administrative credentials. Existing embedded databases must be opened with their original encryption key; stop the instance cleanly before migrations or maintenance.
+
+For upgrade instructions and migration 037, read the [final release addendum](docs/OMEGA_FINAL_RELEASE_ADDENDUM.md). For local benchmarking:
+
+```sh
+node --import tsx scripts/cognitive-benchmark.ts
+node --import tsx scripts/singularity-benchmark.ts
+```
+
+## Security and deployment
+
+Use a dedicated PostgreSQL environment and appropriately scoped runtime credentials, HTTPS, a configured encryption key, and Redis where required. Keep API credentials, database URLs, private records and local database files out of Git.
+
+- [Operations documentation](docs/operations.md)
+- [Authentication and migration instructions](docs/OMEGA_AUTHENTICATION.md)
+- [Enterprise batch 1](docs/OMEGA_MASTER_ENTERPRISE_BATCH1.md)
+- [Enterprise batch 2](docs/OMEGA_MASTER_ENTERPRISE_BATCH2.md)
+- [Enterprise batch 3](docs/OMEGA_MASTER_ENTERPRISE_BATCH3.md)
+
+[Existing Render demo](https://nexus-ai-company-demo-yr5s.onrender.com) · [Readiness endpoint](https://nexus-ai-company-demo-yr5s.onrender.com/health/ready)
+
+The existing deployment predates this branch. Before switching it, verify container media dependencies, PostgreSQL migrations, browser rendering, configured providers and the remaining pricing defects. Do not enable paid services without authorization.
+
+---
+
+## Historical implementation notes
+
+The earlier README and instructions remain below as development history. Historical measurements and limitations refer to the corresponding earlier baseline, not the current release candidate.
+
 # NEXUS AI COMPANY
 
 ## Engineering Impact & Verified Results
