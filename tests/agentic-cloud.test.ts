@@ -68,3 +68,30 @@ test('cloud studio uses explicit free and trial flags, bounded provider protocol
   await db.tx(async q=>{await scope(q,a.uid,site.office);const [r]=await q('SELECT input_box,result_box FROM nexus_creative_jobs WHERE id=$1',[queued.id]);assert.doesNotMatch(JSON.stringify(r),/Fictional hotel garden/)})
  }finally{await studio.close();await db.close()}
 })
+
+test('video trial retries only a rejected preflight quote; cheaper silent Wan generation consumes the single submission slot',async()=>{
+ const env={SHOTSTACK_API_KEY:'stage-fixture',NEXUS_SHOTSTACK_TRIAL_ONLY:'1',NEXUS_SHOTSTACK_MAX_CREDITS:'2'}
+ let quoteCredits=3.75,quotes=0,submissions=0,downloads=0
+ const cloud=cloudCreative(env,async(url,init)=>{
+  const name=String(url)
+  if(name.endsWith('/quote')||name.endsWith('/generate')){
+   const payload=JSON.parse(String(init?.body));assert.equal(payload.asset.model,'wan-3.0-prime-text-to-video');assert.equal(payload.asset.options.generateAudio,false);assert.equal(payload.length,4);assert.equal(payload.asset.options.resolution,'480p')
+   if(name.endsWith('/quote')){quotes++;return Response.json({credits:quoteCredits})}
+   submissions++;return Response.json({id:'video-fixture',status:'done',url:'https://shotstack-api-stage-output.s3-ap-southeast-2.amazonaws.com/video.mp4'})
+  }
+  downloads++;assert.equal(init?.headers,undefined);return new Response(Buffer.from('0000ftypmp42'))
+ })
+ const db=await openStore(undefined,':memory:'),box=vault(randomBytes(32)),a=await owner(db,'video-retry-owner'),studio=creativeStudio(db,box,undefined,Date.now,cloud)
+ try{
+  const site=await industryOperations(db,box)(a.cookie,a.uid,a.office,Date.now(),{op:'provision',template:'velmont',confirmSynthetic:true}) as {office:string}
+  const call=(v:object)=>studio.call(a.cookie,a.uid,site.office,Date.now(),v)
+  const enqueue=()=>call({op:'enqueue',requestId:randomUUID(),job:{kind:'aiVideo',prompt:'Fictional hotel garden',confirmSynthetic:true}})
+  async function finish(id:string){await call({op:'start',id});for(let i=0;i<100;i++){const state=await call({op:'list'});const job=state.jobs.find((j:any)=>j.id===id);if(job.status!=='running')return job;await new Promise(r=>setTimeout(r,20))}throw Error('fixture timed out')}
+  const first=await enqueue();const failed=await finish(first.id);assert.equal(failed.status,'failed');assert.equal(failed.error,'studio_trial_credit_limit');assert.equal(submissions,0)
+  quoteCredits=1.7
+  const next=await enqueue();await assert.rejects(enqueue(),/studio_provider_quota/)
+  assert.equal((await finish(next.id)).status,'completed');assert.equal(quotes,2);assert.equal(submissions,1);assert.equal(downloads,1)
+  await assert.rejects(enqueue(),/studio_provider_quota/)
+  assert.equal((await call({op:'download',id:next.id})).media.mime,'video/mp4')
+ }finally{await studio.close();await db.close()}
+})

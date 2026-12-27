@@ -31,7 +31,7 @@ export function cloudCreative(env:NodeJS.ProcessEnv=process.env,request:typeof f
    data=Buffer.from(value.result.image,'base64');ext='jpg';mime='image/jpeg'
    requireAccess(data[0]===255&&data[1]===216&&data.at(-2)===255&&data.at(-1)===217,'studio_asset_invalid',502)
   }else{
-   const body=JSON.stringify({asset:{type:'video',model:'seedance-2.0-text-to-video',prompt:job.prompt,options:{resolution:'480p',generateAudio:false}},length:4})
+   const body=JSON.stringify({asset:{type:'video',model:'wan-3.0-prime-text-to-video',prompt:job.prompt,options:{resolution:'480p',aspectRatio:'16:9',generateAudio:false,enhancePrompt:false}},length:4})
    const headers={'x-api-key':env.SHOTSTACK_API_KEY!,'content-type':'application/json',accept:'application/json'}
    const json=async(url:string,init:RequestInit)=>JSON.parse((await response(url,init,signal,32768)).toString())
    const quote=await json(stage+'/quote',{method:'POST',headers,body})

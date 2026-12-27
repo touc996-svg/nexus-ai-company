@@ -136,7 +136,9 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
     if(a.job.kind==='aiImage'||a.job.kind==='aiVideo'){
      requireAccess(cloud.ready(a.job.kind),'studio_provider_disabled',409)
      const [site]=await q('SELECT office FROM nexus_industry_sites WHERE office=$1 AND synthetic AND published',[office]);requireAccess(site,'studio_synthetic_only',403)
-     const [count]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND kind=$2 AND created_at>$3",[office,a.job.kind,a.job.kind==='aiVideo'?0:now-86400000]);requireAccess(Number(count.n)<(a.job.kind==='aiVideo'?1:3),'studio_provider_quota',429)
+     const [count]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND kind=$2 AND created_at>$3 AND NOT (kind='aiVideo' AND status='failed' AND COALESCE(error,'')='studio_trial_credit_limit')",[office,a.job.kind,a.job.kind==='aiVideo'?0:now-86400000]);requireAccess(Number(count.n)<(a.job.kind==='aiVideo'?1:3),'studio_provider_quota',429)
+     // Only a rejected quote proves no generation POST was made. Preserve every other attempt, including uncertain outcomes.
+     if(a.job.kind==='aiVideo'){const [attempts]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND kind='aiVideo' AND created_at>$2",[office,now-86400000]);requireAccess(Number(attempts.n)<3,'studio_provider_quota',429)}
     }
     const snapshot:Snapshot={...a.job}
     if(a.job.kind==='report'){
