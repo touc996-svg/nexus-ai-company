@@ -9,7 +9,7 @@ import {industryVoiceContext,industryVoiceRead,type IndustryVoiceContext} from '
 import {computationApi} from './computation-api.ts'
 import type {AIConfig} from './ai.ts'
 export const GEMINI_LIVE_PATH='/api/voice/gemini'
-export const LIVE_SECONDS=120
+export const LIVE_SECONDS=180
 export const LIVE_TURNS=8
 export const LIVE_MODEL='gemini-live-1'
 const hello=z.object({uid:z.number().int().positive(),office:z.string().regex(/^[a-z0-9-]{1,24}$/),consent:z.literal(true)}).strict()
@@ -59,7 +59,7 @@ export function attachGeminiLive(server:Server,db:Store,ai:AIConfig,origin:strin
    const send=(v:object)=>{if(!closed&&client.readyState===WebSocket.OPEN){if(client.bufferedAmount>262144){finish('backpressure');return}client.send(JSON.stringify(v))}}
    const authorize=async()=>{requireAccess(identity);const {uid,office}=identity;return db.tx(async q=>{const user=await authenticate(q,cookie,Date.now());requireAccess(Number(user.id)===uid);requireAccess(!settings.cloudManagerIds||settings.cloudManagerIds.has(uid),'cloud_manager_not_allowlisted');await scope(q,uid,office);requireAccess(await membership(q,uid,office,user.strong)==='manager','manager_required');if(industryContext){const [current]=await q('SELECT revision FROM nexus_industry_sites WHERE office=$1 AND published AND synthetic',[office]);requireAccess(current&&Number(current.revision)===industryContext.revision,'industry_context_changed',409)}const [budget]=await q('SELECT monthly_limit_usd FROM nexus_tenant_budgets WHERE office=$1',[office]);requireAccess(!budget,'gemini_live_money_budget_unavailable',409)})}
    const persist=async()=>{if(!identity||!id)return;const {uid,office}=identity;await db.tx(async q=>{await scope(q,uid,office);await q("UPDATE nexus_voice_sessions SET status='ended',ended_at=$1 WHERE id=$2 AND uid=$3 AND office=$4",[Date.now(),id,uid,office]);await q('UPDATE nexus_cost_usage SET input_tokens=$1,output_tokens=$2,latency_ms=$3 WHERE id=$4 AND office=$5',[usage.input,usage.output,Math.max(0,Date.now()-started),id,office]);await audit(q,uid,'voice.gemini_ended',true,office)})}
-   function finish(reason:string){if(closed)return;closed=true;finishers.delete(shutdown);abort.abort();clearTimeout(timer);clearInterval(check);remote?.terminate();if(claimed&&identity)active.delete(identity.uid);if(client.readyState===WebSocket.OPEN){client.send(JSON.stringify({type:'ended',reason}));client.close(1000)}else client.terminate();track(persist().catch(()=>{}))}
+   function finish(reason:string){if(closed)return;closed=true;console.info('nexus.gemini_live.ended',{reason});finishers.delete(shutdown);abort.abort();clearTimeout(timer);clearInterval(check);remote?.terminate();if(claimed&&identity)active.delete(identity.uid);if(client.readyState===WebSocket.OPEN){client.send(JSON.stringify({type:'ended',reason}));client.close(1000)}else client.terminate();track(persist().catch(()=>{}))}
    const shutdown=()=>finish('server_shutdown');finishers.add(shutdown)
    let timer=setTimeout(()=>finish('setup_timeout'),15000);const check=setInterval(()=>{if(identity&&ready&&!rechecking){rechecking=true;void authorize().catch(()=>finish('authorization_ended')).finally(()=>rechecking=false)}},1000);check.unref();timer.unref()
    const relay=(v:object)=>{if(!remote||remote.readyState!==WebSocket.OPEN||remote.bufferedAmount>262144){finish('provider_unavailable');return}remote.send(JSON.stringify(v))}
