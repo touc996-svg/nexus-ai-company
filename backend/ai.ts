@@ -317,7 +317,22 @@ export async function modelAnswer(
           ? {
               systemInstruction: { parts: [{ text: system }] },
               contents: [{ role: 'user', parts: [{ text: content }] }],
-              generationConfig: { maxOutputTokens: settings.responseTokens || 1200, responseMimeType: 'application/json' },
+              generationConfig: {
+                maxOutputTokens: settings.responseTokens || 1200,
+                responseMimeType: 'application/json',
+                responseJsonSchema: {
+                  ...schema,
+                  properties: {
+                    answer: { type: 'string', description: 'A nonempty, concise answer in the requested language, at most 6000 characters.' },
+                    citations: {
+                      type: 'array',
+                      maxItems: sources.length ? 8 : 0,
+                      items: sources.length ? { type: 'string', enum: [...new Set(sources.map(source => source.id))] } : { type: 'string' },
+                    },
+                    handoff: { type: 'boolean', description: 'True if a human must review missing or uncertain evidence, otherwise false.' },
+                  },
+                },
+              },
             }
           : settings.provider === 'anthropic'
             ? {
@@ -390,9 +405,11 @@ export async function modelAnswer(
         : rawUsage?.output_tokens
   const validTokens = (value: unknown): number | null =>
     Number.isSafeInteger(value) && Number(value) >= 0 ? Number(value) : null
+  const outputTokens = validTokens(rawOutput)
+  const thoughtTokens = settings.provider === 'gemini' ? validTokens(rawUsage?.thoughtsTokenCount ?? 0) : 0
   await onUsage?.({
     inputTokens: validTokens(rawInput),
-    outputTokens: validTokens(rawOutput),
+    outputTokens: outputTokens === null || thoughtTokens === null ? null : validTokens(outputTokens + thoughtTokens),
     latencyMs: Math.max(0, Date.now() - startedAt),
   })
   const text =
@@ -405,7 +422,7 @@ export async function modelAnswer(
       : settings.provider === 'azure'
         ? data.choices?.[0]?.message?.content
         : settings.provider === 'gemini'
-          ? data.candidates?.[0]?.content?.parts?.map((p: any) => p.text || '').join('')
+          ? data.candidates?.[0]?.content?.parts?.filter((p: any) => p.thought !== true && typeof p.text === 'string').map((p: any) => p.text).join('')
           : settings.provider === 'anthropic'
             ? data.content?.map((p: any) => p.text || '').join('')
             : data.message?.content
