@@ -2,6 +2,8 @@ import {createHash} from 'node:crypto'
 import {setTimeout as sleep} from 'node:timers/promises'
 import {requireAccess} from './db.ts'
 export type CloudJob={kind:'aiImage'|'aiVideo';prompt:string;confirmSynthetic:true}
+export type VideoProgress={generationId:string;assetHost?:string}
+export type VideoRecovery={generationId?:string;progress?:(value:VideoProgress)=>Promise<void>}
 export type CloudMedia={mime:string;ext:string;base64:string;bytes:number;sha256:string}
 const cap=2097152
 const flux='https://api.cloudflare.com/client/v4/accounts/'
@@ -12,6 +14,13 @@ export function cloudCreative(env:NodeJS.ProcessEnv=process.env,request:typeof f
  const creditCap=Number(env.NEXUS_SHOTSTACK_MAX_CREDITS||'0')
  const videoReady=video&&Number.isFinite(creditCap)&&creditCap>0&&creditCap<=2
  const ready=(kind:CloudJob['kind'])=>kind==='aiImage'?image:videoReady
+ const legacyRetry=env.NEXUS_SHOTSTACK_ALLOW_LEGACY_RETRY==='1'
+ const approvedHost=(env.NEXUS_SHOTSTACK_ASSET_HOST||'').toLowerCase()
+ const ownedBucket=/^shotstack-[a-z0-9-]+\.s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$/
+ const outputBucket=/^shotstack-api-(stage|v1|production)-output\.s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$/
+ const trustedAsset=(u:URL)=>u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!u.hash&&(
+  outputBucket.test(u.hostname)||(u.hostname==='cdn.shotstack.io'&&/^\/au\/(stage|v1)\//.test(u.pathname))||
+  (u.hostname===approvedHost&&(ownedBucket.test(u.hostname)||/^[a-z0-9-]+\.shotstack\.io$/.test(u.hostname))))
  async function response(url:string,init:RequestInit,signal:AbortSignal,limit:number){
   requireAccess(!signal.aborted,'studio_cancelled',409)
   const r=await request(url,{...init,redirect:'error',signal})
@@ -21,7 +30,7 @@ export function cloudCreative(env:NodeJS.ProcessEnv=process.env,request:typeof f
   try{while(true){const p=await reader.read();if(p.done)break;size+=p.value.length;requireAccess(size<=limit,'studio_asset_size',413);chunks.push(p.value)}}finally{await reader.cancel().catch(()=>{})}
   return Buffer.concat(chunks)
  }
- async function generate(job:CloudJob,outer:AbortSignal):Promise<CloudMedia>{
+ async function generate(job:CloudJob,outer:AbortSignal,recovery:VideoRecovery={}):Promise<CloudMedia>{
   requireAccess(ready(job.kind)&&job.confirmSynthetic===true,'studio_provider_disabled',409)
   const signal=AbortSignal.any([outer,AbortSignal.timeout(100000)])
   let data:Buffer,mime:string,ext:string
@@ -34,18 +43,29 @@ export function cloudCreative(env:NodeJS.ProcessEnv=process.env,request:typeof f
    const body=JSON.stringify({asset:{type:'video',model:'wan-3.0-prime-text-to-video',prompt:job.prompt,options:{resolution:'480p',aspectRatio:'16:9',generateAudio:false,enhancePrompt:false}},length:4})
    const headers={'x-api-key':env.SHOTSTACK_API_KEY!,'content-type':'application/json',accept:'application/json'}
    const json=async(url:string,init:RequestInit)=>JSON.parse((await response(url,init,signal,32768)).toString())
-   const quote=await json(stage+'/quote',{method:'POST',headers,body})
-   requireAccess(typeof quote.credits==='number'&&quote.credits>=0&&quote.credits<=creditCap,'studio_trial_credit_limit',409)
-   // One submission only. Do not retry a possibly charged POST.
-   let status=await json(stage,{method:'POST',headers,body})
-   requireAccess(typeof status.id==='string'&&/^[a-z0-9-]{1,80}$/i.test(status.id),'studio_provider_error',502)
-   const id=status.id
+   let id=recovery.generationId
+   let status:any
+   if(id){
+    requireAccess(/^[a-z0-9-]{1,80}$/i.test(id),'studio_provider_error',502)
+    status=await json(stage+'/'+id,{headers})
+   }else{
+    const quote=await json(stage+'/quote',{method:'POST',headers,body})
+    requireAccess(typeof quote.credits==='number'&&quote.credits>=0&&quote.credits<=creditCap,'studio_trial_credit_limit',409)
+    // One submission only. An existing generation is recovered with GET, never POST.
+    status=await json(stage,{method:'POST',headers,body})
+    requireAccess(typeof status.id==='string'&&/^[a-z0-9-]{1,80}$/i.test(status.id),'studio_provider_error',502)
+    id=String(status.id)
+    await recovery.progress?.({generationId:id})
+   }
    while(status.status!=='done'){
     requireAccess(status.status!=='failed','studio_provider_error',502)
     await sleep(5000,undefined,{signal});status=await json(stage+'/'+id,{headers})
+    requireAccess(status.id===id,'studio_provider_error',502)
    }
+   requireAccess(status.id===id&&typeof status.url==='string','studio_provider_error',502)
    const u=new URL(status.url)
-   requireAccess(u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!u.hash&&/^shotstack-api-(stage|v1|production)-output\.s3[.-][a-z0-9-]+\.amazonaws\.com$/.test(u.hostname),'studio_asset_host_denied',502)
+   await recovery.progress?.({generationId:id,assetHost:u.hostname.slice(0,253)})
+   requireAccess(trustedAsset(u),'studio_asset_host_denied',502)
    // No API credential is sent to the asset host. No redirects.
    data=await response(u.href,{},signal,cap);ext='mp4';mime='video/mp4'
    requireAccess(data.subarray(4,8).toString()==='ftyp','studio_asset_invalid',502)
@@ -53,5 +73,5 @@ export function cloudCreative(env:NodeJS.ProcessEnv=process.env,request:typeof f
   requireAccess(data.length>0&&data.length<=cap&&!signal.aborted,'studio_asset_size',413)
   return {mime,ext,base64:data.toString('base64'),bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')}
  }
- return {ready,generate}
+ return {ready,generate,legacyRetry}
 }

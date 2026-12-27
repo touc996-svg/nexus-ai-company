@@ -1,4 +1,4 @@
-import {cloudCreative} from './creative-cloud.ts'
+import {cloudCreative,type VideoRecovery,type VideoProgress} from './creative-cloud.ts'
 import {randomUUID,createHash} from 'node:crypto'
 import {execFile} from 'node:child_process'
 import {mkdtemp,writeFile,readFile,stat,rm} from 'node:fs/promises'
@@ -29,12 +29,13 @@ const input=z.discriminatedUnion('op',[
  z.object({op:z.literal('list')}).strict(),
  z.object({op:z.literal('enqueue'),requestId:key,job}).strict(),
  z.object({op:z.literal('start'),id:key}).strict(),
+ z.object({op:z.literal('recover'),id:key}).strict(),
  z.object({op:z.literal('cancel'),id:key}).strict(),
  z.object({op:z.literal('download'),id:key}).strict(),
 ])
 type Row=Record<string,any>
 type Media={mime:string;base64:string;ext:string;sha256:string;bytes:number}
-type Snapshot=Job&{sourceRows?:Source[];sourceAsset?:Media}
+type Snapshot=Job&{sourceRows?:Source[];sourceAsset?:Media;providerGenerationId?:string;providerAssetHost?:string;recoveries?:number}
 const purpose=(office:string,id:string,kind:'input'|'result')=>'creative-'+kind+':'+office+':'+id
 const maxBytes=2097152,maxActive=16,maxJobs=80
 const themes={teal:['0x0b2b34','0x2dd4bf'],midnight:['0x15213f','0x8db9fe'],wine:['0x391d35','0xf6b6cc']}
@@ -44,10 +45,10 @@ type Runner=(args:string[],signal:AbortSignal)=>Promise<void>
 export function ffmpegRunner(binary:string):Runner{return (args,signal)=>new Promise((resolve,reject)=>{
  execFile(binary,['-nostdin','-hide_banner','-loglevel','error','-threads','1','-filter_threads','1','-filter_complex_threads','1',...args],{timeout:24000,signal,maxBuffer:32*1024,killSignal:'SIGKILL',windowsHide:true},err=>err?reject(Error('studio_media_failed')):resolve())
 })}
-export async function createMedia(snapshot:Snapshot,office:string,id:string,now:number,run:Runner,signal:AbortSignal,cloud=cloudCreative()):Promise<Media>{
+export async function createMedia(snapshot:Snapshot,office:string,id:string,now:number,run:Runner,signal:AbortSignal,cloud=cloudCreative(),recovery:VideoRecovery={}):Promise<Media>{
  interrupted(signal)
  let data:Buffer,mime:string,ext:string
- if(snapshot.kind==='aiImage'||snapshot.kind==='aiVideo')return cloud.generate(snapshot,signal)
+ if(snapshot.kind==='aiImage'||snapshot.kind==='aiVideo')return cloud.generate(snapshot,signal,recovery)
  if(snapshot.kind==='report'){
   const result=await buildSourceDocument(snapshot.title,snapshot.sourceRows||[],snapshot.format,office,id,now)
   ;({data,mime,ext}=result)
@@ -102,7 +103,17 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
  function decrypt(row:Row,kind:'input'|'result'){return box.open<any>(purpose(row.office,row.id,kind),row[kind+'_box'])}
  async function execute(row:Row,snapshot:Snapshot,controller:AbortController){
   let output:Media|undefined,reason='studio_media_failed'
-  try{output=await createMedia(snapshot,row.office,row.id,Number(row.updated_at),run,controller.signal,cloud)}catch(e){reason=controller.signal.aborted?'studio_cancelled':typeof (e as any)?.message==='string'&&/^studio_[a-z_]+$/.test((e as any).message)?(e as any).message:'studio_media_failed'}
+  async function progress(value:VideoProgress){
+   await db.tx(async q=>{
+    await scope(q,row.owner_uid,row.office)
+    const [current]=await q('SELECT status,run_token FROM nexus_creative_jobs WHERE id=$1 AND office=$2 FOR UPDATE',[row.id,row.office])
+    requireAccess(current?.status==='running'&&current.run_token===row.run_token&&!controller.signal.aborted,'studio_cancelled',409)
+    snapshot.providerGenerationId=value.generationId
+    if(value.assetHost)snapshot.providerAssetHost=value.assetHost
+    await q('UPDATE nexus_creative_jobs SET input_box=$3 WHERE office=$1 AND id=$2',[row.office,row.id,box.seal(purpose(row.office,row.id,'input'),snapshot)])
+   })
+  }
+  try{output=await createMedia(snapshot,row.office,row.id,Number(row.updated_at),run,controller.signal,cloud,{generationId:snapshot.providerGenerationId,progress})}catch(e){reason=controller.signal.aborted?'studio_cancelled':typeof (e as any)?.message==='string'&&/^studio_[a-z_]+$/.test((e as any).message)?(e as any).message:'studio_media_failed'}
   await db.tx(async q=>{
    await scope(q,row.owner_uid,row.office)
    const [current]=await q('SELECT status,run_token FROM nexus_creative_jobs WHERE id=$1 AND office=$2 FOR UPDATE',[row.id,row.office])
@@ -122,21 +133,32 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
   const result=await db.tx(async q=>{
    await authorize(q,cookie,uid,office,now)
    if(a.op==='list'){
-    const jobs=await q('SELECT id,kind,status,mime,byte_count,created_at,updated_at,error FROM nexus_creative_jobs WHERE office=$1 ORDER BY created_at DESC LIMIT 80',[office])
+    const jobs=await q('SELECT id,kind,status,mime,byte_count,created_at,updated_at,error,owner_uid,input_box FROM nexus_creative_jobs WHERE office=$1 ORDER BY created_at DESC LIMIT 80',[office])
     const sources=await q('SELECT id,title,version FROM knowledge WHERE office=$1 ORDER BY title LIMIT 100',[office])
-    return {jobs,sources,provider:'local-deterministic',externalUsage:false,externalProviders:cloud.ready('aiImage')||cloud.ready('aiVideo')?'opt-in':'disabled',cloudImage:cloud.ready('aiImage'),cloudVideo:cloud.ready('aiVideo')} as any
+    const safeJobs=jobs.map(({input_box,owner_uid,...j})=>{
+     if(j.kind!=='aiVideo'||Number(owner_uid)!==uid)return j
+     const snap=decrypt({...j,input_box,office},'input') as Snapshot
+     return {...j,providerAssetHost:snap.providerAssetHost||null,providerGenerationId:snap.providerGenerationId||null,recoveryAvailable:!!snap.providerGenerationId&&j.status==='failed'&&(snap.recoveries||0)<3}
+    })
+    return {jobs:safeJobs,sources,provider:'local-deterministic',externalUsage:false,externalProviders:cloud.ready('aiImage')||cloud.ready('aiVideo')?'opt-in':'disabled',cloudImage:cloud.ready('aiImage'),cloudVideo:cloud.ready('aiVideo')} as any
    }
    if(a.op==='enqueue'){
     // Cross-process serialize against organization row for per-tenant bounds.
     await q('SELECT id FROM organizations WHERE id=$1 FOR UPDATE',[office])
     const [prior]=await q('SELECT * FROM nexus_creative_jobs WHERE office=$1 AND owner_uid=$2 AND request_id=$3',[office,uid,a.requestId])
-    if(prior){const original=job.safeParse(Object.fromEntries(Object.entries(decrypt(prior,'input')).filter(([k])=>!['sourceRows','sourceAsset'].includes(k))));requireAccess(original.success&&JSON.stringify(original.data)===JSON.stringify(a.job),'idempotency_conflict',409);return {id:prior.id,status:prior.status}}
+    if(prior){const original=job.safeParse(Object.fromEntries(Object.entries(decrypt(prior,'input')).filter(([k])=>!['sourceRows','sourceAsset','providerGenerationId','providerAssetHost','recoveries'].includes(k))));requireAccess(original.success&&JSON.stringify(original.data)===JSON.stringify(a.job),'idempotency_conflict',409);return {id:prior.id,status:prior.status}}
     const [counts]=await q("SELECT count(*) AS total, count(*) FILTER(WHERE status IN ('queued','running')) AS waiting FROM nexus_creative_jobs WHERE office=$1",[office])
     requireAccess(Number(counts.total)<maxJobs&&Number(counts.waiting)<maxActive,'studio_quota',429)
     if(a.job.kind==='aiImage'||a.job.kind==='aiVideo'){
      requireAccess(cloud.ready(a.job.kind),'studio_provider_disabled',409)
      const [site]=await q('SELECT office FROM nexus_industry_sites WHERE office=$1 AND synthetic AND published',[office]);requireAccess(site,'studio_synthetic_only',403)
-     const [count]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND kind=$2 AND created_at>$3 AND NOT (kind='aiVideo' AND status='failed' AND COALESCE(error,'')='studio_trial_credit_limit')",[office,a.job.kind,a.job.kind==='aiVideo'?0:now-86400000]);requireAccess(Number(count.n)<(a.job.kind==='aiVideo'?1:3),'studio_provider_quota',429)
+     const [count]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND kind=$2 AND created_at>$3 AND NOT (kind='aiVideo' AND status='failed' AND COALESCE(error,'')='studio_trial_credit_limit')",[office,a.job.kind,a.job.kind==='aiVideo'?0:now-86400000])
+     let legacyRetry=false
+     if(a.job.kind==='aiVideo'&&cloud.legacyRetry&&Number(count.n)===1){
+      const [priorVideo]=await q("SELECT * FROM nexus_creative_jobs WHERE office=$1 AND kind='aiVideo' AND status='failed' AND error='studio_asset_host_denied' AND owner_uid=$2",[office,uid])
+      legacyRetry=!!priorVideo&&!decrypt(priorVideo,'input').providerGenerationId
+     }
+     requireAccess(legacyRetry||Number(count.n)<(a.job.kind==='aiVideo'?1:3),'studio_provider_quota',429)
      // Only a rejected quote proves no generation POST was made. Preserve every other attempt, including uncertain outcomes.
      if(a.job.kind==='aiVideo'){const [attempts]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND kind='aiVideo' AND created_at>$2",[office,now-86400000]);requireAccess(Number(attempts.n)<3,'studio_provider_quota',429)}
     }
@@ -155,7 +177,7 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
     await q("INSERT INTO nexus_creative_jobs(id,office,owner_uid,request_id,kind,status,input_box,created_at,updated_at) VALUES($1,$2,$3,$4,$5,'queued',$6,$7,$7)",[id,office,uid,a.requestId,a.job.kind,box.seal(purpose(office,id,'input'),snapshot),now])
     await audit(q,uid,'studio.queued',true,office);return {id,status:'queued'}
    }
-   if(a.op==='start')await q('SELECT id FROM organizations WHERE id=$1 FOR UPDATE',[office])
+   if(a.op==='start'||a.op==='recover')await q('SELECT id FROM organizations WHERE id=$1 FOR UPDATE',[office])
    const [row]=await q('SELECT * FROM nexus_creative_jobs WHERE office=$1 AND id=$2 FOR UPDATE',[office,a.id])
    requireAccess(row,'studio_missing',404)
    if(a.op==='download'){requireAccess(row.status==='completed'&&row.result_box,'studio_unavailable',409);return {media:decrypt(row,'result')}}
@@ -170,7 +192,11 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
     await q("UPDATE nexus_creative_jobs SET status='failed',error='studio_interrupted',run_token=NULL,updated_at=$3 WHERE office=$1 AND id=$2",[office,a.id,now])
     return {id:a.id,status:'failed'}
    }
-   requireAccess(row.status==='queued','studio_not_queued',409)
+   const snapshot=decrypt(row,'input') as Snapshot
+   if(a.op==='recover'){
+    requireAccess(row.kind==='aiVideo'&&row.status==='failed'&&snapshot.providerGenerationId&&(snapshot.recoveries||0)<3,'studio_recovery_unavailable',409)
+    snapshot.recoveries=(snapshot.recoveries||0)+1
+   }else requireAccess(row.status==='queued','studio_not_queued',409)
    if(row.kind==='aiImage'||row.kind==='aiVideo'){
     requireAccess(cloud.ready(row.kind),'studio_provider_disabled',409)
     const [site]=await q('SELECT office FROM nexus_industry_sites WHERE office=$1 AND synthetic AND published',[office]);requireAccess(site,'studio_synthetic_only',403)
@@ -178,9 +204,9 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
    const [running]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND status='running'",[office])
    requireAccess(active.size<2&&Number(running.n)<2,'studio_busy',429)
    const token=randomUUID()
-   await q("UPDATE nexus_creative_jobs SET status='running',run_token=$3,updated_at=$4 WHERE office=$1 AND id=$2",[office,a.id,token,now])
+   await q("UPDATE nexus_creative_jobs SET status='running',run_token=$3,updated_at=$4,input_box=$5,error=NULL WHERE office=$1 AND id=$2",[office,a.id,token,now,box.seal(purpose(office,a.id,'input'),snapshot)])
    await audit(q,uid,'studio.started',true,office)
-   return {id:a.id,status:'running',work:{row:{...row,run_token:token,updated_at:now},snapshot:decrypt(row,'input')}}
+   return {id:a.id,status:'running',work:{row:{...row,run_token:token,updated_at:now},snapshot}}
   })
   if(result.cancel)active.get(result.id)?.controller.abort()
   if(result.work){const controller=new AbortController();const promise=execute(result.work.row,result.work.snapshot,controller).catch(()=>{}).finally(()=>active.delete(result.id));active.set(result.id,{controller,promise})}

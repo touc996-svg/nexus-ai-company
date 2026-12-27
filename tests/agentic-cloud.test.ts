@@ -95,3 +95,36 @@ test('video trial retries only a rejected preflight quote; cheaper silent Wan ge
   assert.equal((await call({op:'download',id:next.id})).media.mime,'video/mp4')
  }finally{await studio.close();await db.close()}
 })
+
+test('Shotstack persists generation before host denial, permits one legacy retry only and recovers with GET without another generation',async()=>{
+ const env={SHOTSTACK_API_KEY:'stage-fixture',NEXUS_SHOTSTACK_TRIAL_ONLY:'1',NEXUS_SHOTSTACK_MAX_CREDITS:'2',NEXUS_SHOTSTACK_ALLOW_LEGACY_RETRY:'1'}
+ let host='untrusted.example',quotes=0,submissions=0,statusReads=0,downloads=0
+ const cloud=cloudCreative(env,async(url,init)=>{
+  const u=new URL(String(url))
+  if(u.pathname.endsWith('/quote')){quotes++;return Response.json({credits:1.7})}
+  if(u.pathname.endsWith('/generate')){submissions++;return Response.json({id:'video-recovery-fixture',status:'done',url:'https://'+host+'/au/stage/owner/video.mp4'})}
+  if(u.hostname==='api.shotstack.io'){assert.equal(init?.method,undefined);statusReads++;return Response.json({id:'video-recovery-fixture',status:'done',url:'https://'+host+'/au/stage/owner/video.mp4'})}
+  assert.equal(u.hostname,'cdn.shotstack.io');assert.equal(init?.headers,undefined);downloads++;return new Response(Buffer.from('0000ftypmp42'))
+ })
+ const db=await openStore(undefined,':memory:'),box=vault(randomBytes(32)),a=await owner(db,'video-recovery-owner'),b=await owner(db,'video-asset-other'),studio=creativeStudio(db,box,undefined,Date.now,cloud)
+ try{
+  const site=await industryOperations(db,box)(a.cookie,a.uid,a.office,Date.now(),{op:'provision',template:'velmont',confirmSynthetic:true}) as {office:string}
+  const call=(v:object)=>studio.call(a.cookie,a.uid,site.office,Date.now(),v)
+  const spec={kind:'aiVideo',prompt:'Fictional hotel garden',confirmSynthetic:true}
+  const enqueue=()=>call({op:'enqueue',requestId:randomUUID(),job:spec})
+  async function finish(id:string,op='start'){await call({op,id});for(let i=0;i<100;i++){const state=await call({op:'list'});const job=state.jobs.find((j:any)=>j.id===id);if(job.status!=='running')return job;await new Promise(r=>setTimeout(r,20))}throw Error('fixture timed out')}
+  // Represent a historical terminal host-denial row created by the pre-recovery code.
+  const legacy=await enqueue()
+  await db.tx(async q=>{await scope(q,a.uid,site.office);await q("UPDATE nexus_creative_jobs SET status='failed',error='studio_asset_host_denied' WHERE office=$1 AND id=$2",[site.office,legacy.id])})
+  await assert.rejects(call({op:'recover',id:legacy.id}),/studio_recovery_unavailable/)
+  const next=await enqueue();await assert.rejects(enqueue(),/studio_provider_quota/)
+  const failed=await finish(next.id);assert.equal(failed.error,'studio_asset_host_denied');assert.equal(failed.providerGenerationId,'video-recovery-fixture');assert.equal(failed.providerAssetHost,'untrusted.example');assert.equal(failed.recoveryAvailable,true)
+  assert.equal(downloads,0);assert.equal(quotes,1);assert.equal(submissions,1)
+  await assert.rejects(studio.call(b.cookie,b.uid,b.office,Date.now(),{op:'recover',id:next.id}),/studio_missing/)
+  host='cdn.shotstack.io'
+  const result=await finish(next.id,'recover');assert.equal(result.status,'completed');assert.equal(quotes,1);assert.equal(submissions,1);assert.equal(statusReads,1);assert.equal(downloads,1)
+  assert.equal((await call({op:'download',id:next.id})).media.mime,'video/mp4')
+  await assert.rejects(enqueue(),/studio_provider_quota/)
+  await assert.rejects(call({op:'recover',id:next.id}),/studio_recovery_unavailable/)
+ }finally{await studio.close();await db.close()}
+})
