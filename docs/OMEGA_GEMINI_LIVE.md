@@ -44,3 +44,6 @@ The bounded pilot now allows up to three minutes after provider readiness (5.76 
 
 ### Full-turn speaker protection
 Speaker mode now requests provider `NO_INTERRUPTION` while keeping automatic activity detection. Capture stays gated from first audio until the provider completes or interrupts the turn, including gaps in queued playback. Headphones explicitly select `START_OF_ACTIVITY_INTERRUPTS`; existing clients default to speaker mode. Actual provider interruptions still discard stale audio. Sanitized interruption and completion events record only counters, never content. Live hardware verification remains required.
+
+### Demo allowance (current)
+The internal per-user/workspace rolling allowance is 20 attempted sessions, and the ready-session timer is five minutes (9.6 MB maximum input PCM). Eight completed turns, plan meters, output and buffer caps, strong authorization, and explicit free-only operator attestation remain unchanged. The server reports remaining attempts on readiness, and returns a distinct daily-limit status. The earlier lower limits in this document describe superseded pilot versions. Google project quotas and billing status are separate; no paid fallback is enabled.
