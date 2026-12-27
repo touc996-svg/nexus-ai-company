@@ -181,7 +181,7 @@ test('manager NEXUS Ω LIVE opens Gemini directly, never renders the local provi
   assert.match(gemini()!.textContent!,/Real-time Multimodal Intelligence/)
   assert.match(gemini()!.querySelector('label')!.textContent!,/sending microphone audio and typed messages to Google Gemini/)
   assert.match(gemini()!.querySelector('details')!.textContent!,/Conversational engine: Google Gemini Live/)
-  assert.match(gemini()!.querySelector('details')!.textContent!,/live camera and video streaming are not available/)
+  assert.match(gemini()!.querySelector('details')!.textContent!,/opt-in sampled camera or screen frames\. Visual analysis is not continuous video/)
   assert.ok(gemini()!.querySelector('[aria-label="Live Conversation transcript"]'))
   assert.doesNotMatch(gemini()!.textContent!,/Gemini Live Intelligence|Start Gemini conversation|NEXUS via Gemini/)
   assert.equal(host.querySelector('[aria-label="Voice provider selection"]'),null)
