@@ -271,6 +271,19 @@ export function industryOperations(db:Store,box:Vault){return async(cookie:strin
  await event(q,office,uid,op.id,op.kind+'_'+state,now);return {id:op.id,state}
 })}
 
+/** Bounded public-only context for the active synthetic industry site. Call only after scoped manager authorization. */
+export async function industryVoiceContext(q:SQL,office:string){
+ const [site]=await q('SELECT catalog,revision FROM nexus_industry_sites WHERE office=$1 AND published AND synthetic',[office])
+ if(!site)return null
+ const c=site.catalog as IndustryTemplate
+ const offering=z.object({id:z.string().max(64),name:z.string().min(1).max(160),cents:z.number().int().nonnegative().safe(),unit:z.string().max(24),description:z.string().max(500),includes:z.array(z.string().max(160)).max(30).optional(),eligibility:z.string().max(320).optional(),occupancy:z.number().int().positive().optional(),maxCents:z.number().int().nonnegative().safe().optional(),enrollmentCents:z.number().int().nonnegative().safe().optional()})
+ const parsed=z.object({name:z.string().min(1).max(160),industry:z.string().max(64),tagline:z.string().max(320),currency:z.literal('USD'),zone:z.string().max(64),services:z.array(offering).max(100),plans:z.array(offering).max(100),facilities:z.array(z.string().max(160)).max(100),hours:z.array(z.tuple([z.number().int().min(0).max(24),z.number().int().min(0).max(24)])).length(7),policies:z.array(z.string().max(500)).max(50),benefits:z.array(z.string().max(160)).max(50),vacancies:z.array(z.object({id:z.string().max(64),title:z.string().max(160),pay:z.string().max(160),requirements:z.string().max(500)})).max(50)}).parse(c)
+ const context={...parsed,source:'published_catalog' as const,synthetic:true as const,revision:Number(site.revision)}
+ requireAccess(Number.isSafeInteger(context.revision)&&context.revision>0&&JSON.stringify(context).length<=16000,'industry_context_limit',409)
+ return context
+}
+export type IndustryVoiceContext=NonNullable<Awaited<ReturnType<typeof industryVoiceContext>>>
+
 const voiceQuoteSchema=quoteSchema.omit({op:true,requestId:true,profile:true})
 export async function industryVoiceRead(q:SQL,office:string,name:string,raw:unknown,now:number){
  const [site]=await q('SELECT catalog,revision FROM nexus_industry_sites WHERE office=$1 AND published AND synthetic',[office]);requireAccess(site,'industry_catalog_unavailable',404)
