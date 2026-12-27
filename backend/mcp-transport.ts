@@ -109,7 +109,10 @@ export function validSchema(schema:unknown,value:unknown,depth=0):boolean {
  if(depth>12||!schema||typeof schema!=='object'||Array.isArray(schema))return false
  const s=schema as Record<string,any>
  const supported=new Set(['type','title','description','properties','required','additionalProperties','items','enum','const','minimum','maximum','minLength','maxLength','minItems','maxItems','default','$schema'])
- if(Object.keys(s).some(k=>!supported.has(k)))return false
+ // GitHub uses this annotation for request-routing metadata. It is not a
+ // validation constraint and is never used to construct HTTP headers here.
+ if(Object.hasOwn(s,'x-mcp-header')&&(typeof s['x-mcp-header']!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(s['x-mcp-header'])))return false
+ if(Object.keys(s).some(k=>k!=='x-mcp-header'&&!supported.has(k)))return false
  if(s.enum&&!s.enum.some((x:unknown)=>JSON.stringify(x)===JSON.stringify(value)))return false
  if(Object.hasOwn(s,'const')&&JSON.stringify(s.const)!==JSON.stringify(value))return false
  if(s.type==='object'){

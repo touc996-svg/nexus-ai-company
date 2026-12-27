@@ -36,6 +36,18 @@ test('MCP validation and SSRF restrictions',async()=>{
  process.env.NEXUS_MCP_ALLOWED_HOSTS='10.0.0.1';await assert.rejects(resolveMcpEndpoint('https://10.0.0.1/mcp'),/mcp_ssrf_blocked/)
  await assert.rejects(resolveMcpEndpoint('https://example.com/mcp'),/mcp_endpoint_not_approved/)
 })
+test('GitHub MCP routing annotations preserve strict input validation',()=>{
+ const github={type:'object',properties:{owner:{type:'string','x-mcp-header':'owner'},repo:{type:'string','x-mcp-header':'repo'},sha:{type:'string'},detail:{type:'string',enum:['none','stats','full_patch']}},required:['owner','repo','sha'],additionalProperties:false}
+ const args={owner:'touc996-svg',repo:'nexus-ai-company',sha:'omega-enterprise-release',detail:'none'}
+ assert.equal(validSchema(github,args),true)
+ assert.equal(validSchema(github,{...args,owner:42}),false)
+ assert.equal(validSchema(github,{owner:args.owner,repo:args.repo}),false)
+ assert.equal(validSchema(github,{...args,detail:'invalid'}),false)
+ assert.equal(validSchema(github,{...args,unexpected:true}),false)
+ assert.equal(validSchema({...github,properties:{...github.properties,owner:{type:'string','x-mcp-header':'owner\r\nAuthorization'}}},args),false)
+ assert.equal(validSchema({...github,properties:{...github.properties,owner:{type:'string','x-mcp-header':true}}},args),false)
+ assert.equal(validSchema({...github,properties:{...github.properties,owner:{type:'string',pattern:'^other$'}}},args),false)
+})
 test('MCP stdio real protocol and fixed command vector',async()=>{
  const script="const r=require('node:readline').createInterface({input:process.stdin});r.on('line',l=>{const q=JSON.parse(l);if(!q.id)return;const result=q.method==='initialize'?{protocolVersion:'2025-11-25',capabilities:{tools:{}}}:{tools:[{name:'read',inputSchema:{type:'object',properties:{}}}]};console.log(JSON.stringify({jsonrpc:'2.0',id:q.id,result}))})"
  process.env.NEXUS_MCP_STDIO_ALLOWLIST=JSON.stringify({fixture:{command:process.execPath,args:['-e',script]}})
