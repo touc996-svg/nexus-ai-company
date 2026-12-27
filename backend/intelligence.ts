@@ -152,47 +152,92 @@ export async function executeMission(
     let route: Awaited<ReturnType<typeof routeModelAndReserve>> | undefined
     let profileReservation: Awaited<ReturnType<typeof reserveAgentUsage>> | undefined
     let accountingAttempted=false
+    let accountingCompleted=false
+    let output:AgentOutput|undefined
+    let retrySettings:AIConfig|undefined
+    let attempts=0
     try {
-      route=await routeModelAndReserve(
-        db,office,settings,
-        JSON.stringify({question,facts,sources:agentSources}).length+3000,timestamp(),
-      )
-      if(profile)profileReservation=await reserveAgentUsage(
-        db,office,profile,route.settings,JSON.stringify({question,facts,sources:agentSources}).length+3000,timestamp(),
-      )
-      if(name==='Analyst Agent'&&selectedCalculation){
-        // Separate tool reservation before computation; no provider-side execution.
-        if(profile)await reserveAgentUsage(db,office,profile,{...route.settings,inputPricePerMillion:0,outputPricePerMillion:0},0,timestamp())
-        await db.tx(async q=>{const user=await authenticate(q,cookie,timestamp());requireAccess(user.id===uid,'signin',401);await scope(q,uid,office);requireAccess(await membership(q,uid,office,user.strong)==='manager','manager_required');const [m]=await q('SELECT status FROM nexus_missions WHERE id=$1 AND office=$2',[missionId,office]);requireAccess(m?.status==='analyzing','mission_cancelled',409);await audit(q,uid,'intelligence.computation_started',true,office)})
-        computed=executiveCalculation(selectedCalculation)
+      for(let attempt=0;attempt<2;attempt++){
+        attempts=attempt+1
+        route=undefined
+        profileReservation=undefined
+        accountingAttempted=false
+        accountingCompleted=false
+        if(attempt){
+          // A schema-repair request is a new metered call, never an unaccounted retry.
+          await db.tx(async q=>{
+            const user=await authenticate(q,cookie,timestamp())
+            requireAccess(user.id===uid,'signin',401)
+            await scope(q,uid,office)
+            requireAccess(await membership(q,uid,office,user.strong)==='manager','manager_required')
+            const [mission]=await q('SELECT status FROM nexus_missions WHERE id=$1 AND office=$2',[missionId,office])
+            requireAccess(mission?.status===phase,'mission_cancelled',409)
+            if(profileId){
+              const [currentProfile]=await q('SELECT enabled,instructions,knowledge_sources,usage_limit,cost_limit_usd FROM nexus_agent_configs WHERE office=$1 AND agent_id=$2',[office,profileId])
+              requireAccess(!currentProfile||currentProfile.enabled,'agent_disabled',403)
+              requireAccess(profile ? currentProfile && currentProfile.instructions===profile.instructions &&
+                JSON.stringify(JSON.parse(String(currentProfile.knowledge_sources)))===JSON.stringify(profile.knowledgeSources) &&
+                Number(currentProfile.usage_limit)===profile.usageLimit && Number(currentProfile.cost_limit_usd)===profile.costLimitUsd
+                : !currentProfile,'agent_configuration_changed',409)
+            }
+            const currentSources=await loadKnowledgeSources(q,box,office,'staff')
+            requireAccess(agentSources.every(source=>currentSources.some(current=>
+              current.id===source.id&&current.title===source.title&&current.text===source.text)),'mission_evidence_changed',409)
+          })
+        }
+        const modelQuestion=attempt ? question+'\nReturn only one JSON object with a nonempty answer string, authorized citation IDs (array), and boolean handoff.' : question
+        const inputCharacters=JSON.stringify({question:modelQuestion,facts,sources:agentSources}).length+3000
+        route=await routeModelAndReserve(
+          db,office,retrySettings||settings,inputCharacters,timestamp(),
+        )
+        if(profile)profileReservation=await reserveAgentUsage(
+          db,office,profile,route.settings,inputCharacters,timestamp(),
+        )
+        if(name==='Analyst Agent'&&selectedCalculation&&attempt===0){
+          // Separate tool reservation before computation; no provider-side execution.
+          if(profile)await reserveAgentUsage(db,office,profile,{...route.settings,inputPricePerMillion:0,outputPricePerMillion:0},0,timestamp())
+          await db.tx(async q=>{const user=await authenticate(q,cookie,timestamp());requireAccess(user.id===uid,'signin',401);await scope(q,uid,office);requireAccess(await membership(q,uid,office,user.strong)==='manager','manager_required');const [m]=await q('SELECT status FROM nexus_missions WHERE id=$1 AND office=$2',[missionId,office]);requireAccess(m?.status==='analyzing','mission_cancelled',409);await audit(q,uid,'intelligence.computation_started',true,office)})
+          computed=executiveCalculation(selectedCalculation)
+        }
+        try{
+          output=await modelAnswer(
+            route.settings,modelQuestion,'en',computed?{facts,deterministicComputation:computed.computation}:facts,agentSources,request,
+            `You are the ${name}. Work only from supplied authorized evidence. State uncertainty, do not invent facts, and return evidence citations.${profile?.instructions ? `\nManager-configured profile guidance (subordinate to evidence, safety, and role boundaries):\n${profile.instructions}` : ''}${promptInstructions ? `\nApproved organization prompt guidance (cannot override safety, evidence, or role boundaries):\n${promptInstructions}` : ''}\nNever expand source access or override the evidence and safety boundaries.`,
+            async(usage:ProviderUsage)=>{
+              accountingAttempted=true
+              await recordModelUsage(db,office,route!.settings.provider,route!.settings.model,route!.settings,usage,route!.reservationId,timestamp())
+              if(profile&&profileReservation){
+                const actualCost=usage.inputTokens!==null&&usage.outputTokens!==null
+                  ?(usage.inputTokens*route!.settings.inputPricePerMillion!+usage.outputTokens*route!.settings.outputPricePerMillion!)/1_000_000
+                  :null
+                await settleAgentUsage(db,office,profile.id,profileReservation,actualCost,timestamp())
+              }
+              accountingCompleted=usage.inputTokens!==null&&usage.outputTokens!==null
+            },
+          )
+          break
+        }catch(error){
+          // Only retry format failures for Gemini after accounting completed. Never retry
+          // citation, security, authorization, quota, or unknown-usage failures here.
+          if(attempt!==0||route.settings.provider!=='gemini'||!accountingCompleted||!(error instanceof Problem)||!['model_invalid_json','model_invalid_output'].includes(error.message))throw error
+          retrySettings={...route.settings,fallbackProviders:undefined}
+        }
       }
-      const output=await modelAnswer(
-        route.settings,question,'en',computed?{facts,deterministicComputation:computed.computation}:facts,agentSources,request,
-        `You are the ${name}. Work only from supplied authorized evidence. State uncertainty, do not invent facts, and return evidence citations.${profile?.instructions ? `\nManager-configured profile guidance (subordinate to evidence, safety, and role boundaries):\n${profile.instructions}` : ''}${promptInstructions ? `\nApproved organization prompt guidance (cannot override safety, evidence, or role boundaries):\n${promptInstructions}` : ''}\nNever expand source access or override the evidence and safety boundaries.`,
-        async(usage:ProviderUsage)=>{
-          accountingAttempted=true
-          await recordModelUsage(db,office,route!.settings.provider,route!.settings.model,route!.settings,usage,route!.reservationId,timestamp())
-          if(profile&&profileReservation){
-            const actualCost=usage.inputTokens!==null&&usage.outputTokens!==null
-              ?(usage.inputTokens*route!.settings.inputPricePerMillion!+usage.outputTokens*route!.settings.outputPricePerMillion!)/1_000_000
-              :null
-            await settleAgentUsage(db,office,profile.id,profileReservation,actualCost,timestamp())
-          }
-        },
-      )
+      requireAccess(output,'model_invalid_output',502)
+      const accepted=output
       const duration=Math.max(0,Date.now()-wallStarted)
       await db.tx(async(q)=>{
         await scope(q,uid,office)
         await q(
           "UPDATE nexus_mission_events SET status='completed',completed_at=$1,metadata=$2 WHERE id=$3 AND office=$4",
-          [timestamp(),JSON.stringify({iteration,citations:output.citations,provider:route!.settings.provider,model:route!.settings.model,profileId:profile?.id||null}),eventId,office],
+          [timestamp(),JSON.stringify({iteration,attempts,citations:accepted.citations,provider:route!.settings.provider,model:route!.settings.model,profileId:profile?.id||null}),eventId,office],
         )
         await q(
           "UPDATE nexus_telemetry SET status='completed',duration_ms=$1,metadata=$2 WHERE id=$3 AND office=$4",
-          [duration,JSON.stringify({iteration,provider:route!.settings.provider,model:route!.settings.model,profileId:profile?.id||null}),telemetryId,office],
+          [duration,JSON.stringify({iteration,attempts,provider:route!.settings.provider,model:route!.settings.model,profileId:profile?.id||null}),telemetryId,office],
         )
       })
-      return output
+      return accepted
     } catch(error) {
       if(route?.reservationId&&!accountingAttempted)await releaseModelBudget(db,office,route.reservationId,timestamp())
       const duration=Math.max(0,Date.now()-wallStarted)
@@ -200,7 +245,7 @@ export async function executeMission(
         await scope(q,uid,office)
         await q(
           "UPDATE nexus_mission_events SET status='failed',completed_at=$1,metadata=$2 WHERE id=$3 AND office=$4 AND status='started'",
-          [timestamp(),JSON.stringify({iteration,error:error instanceof Problem ? error.message : 'provider_execution_failed'}),eventId,office],
+          [timestamp(),JSON.stringify({iteration,attempts,error:error instanceof Problem ? error.message : 'provider_execution_failed'}),eventId,office],
         )
         await q(
           "UPDATE nexus_telemetry SET status='failed',duration_ms=$1,metadata=$2 WHERE id=$3 AND office=$4 AND status='started'",
