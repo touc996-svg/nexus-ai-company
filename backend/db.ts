@@ -90,7 +90,7 @@ export async function openStore(url?: string, dir = '.nexus', migrate = false, m
           await script(readFileSync('schema.sql', 'utf8'))
         }
         const [v] = await q('SELECT max(version) AS n FROM nexus_version')
-        requireAccess(v.n === 1 || v.n === 2 || v.n === 3 || v.n === 4 || v.n === 5 || v.n === 6 || v.n === 7 || v.n === 8 || v.n === 9 || v.n === 10 || v.n === 11 || v.n === 12 || v.n === 13 || v.n === 14 || v.n === 15 || v.n === 16 || v.n === 17 || v.n === 18 || v.n === 19 || v.n === 20 || v.n === 21 || v.n === 22 || v.n === 23 || v.n === 24 || v.n === 25 || v.n === 26 || v.n === 27 || v.n === 28 || v.n === 29 || v.n === 30 || v.n === 31 || v.n === 32 || v.n === 33 || v.n === 34 || v.n === 35 || v.n === 36 || v.n === 37, 'unsupported_schema', 503)
+        requireAccess(v.n === 1 || v.n === 2 || v.n === 3 || v.n === 4 || v.n === 5 || v.n === 6 || v.n === 7 || v.n === 8 || v.n === 9 || v.n === 10 || v.n === 11 || v.n === 12 || v.n === 13 || v.n === 14 || v.n === 15 || v.n === 16 || v.n === 17 || v.n === 18 || v.n === 19 || v.n === 20 || v.n === 21 || v.n === 22 || v.n === 23 || v.n === 24 || v.n === 25 || v.n === 26 || v.n === 27 || v.n === 28 || v.n === 29 || v.n === 30 || v.n === 31 || v.n === 32 || v.n === 33 || v.n === 34 || v.n === 35 || v.n === 36 || v.n === 37 || v.n === 38, 'unsupported_schema', 503)
         if(v.n===1)await script(readFileSync('migrations/002_platform.sql','utf8'))
         const [next] = await q('SELECT max(version) AS n FROM nexus_version')
         if(next.n===2)await script(readFileSync('migrations/003_intelligence.sql','utf8'))
@@ -162,6 +162,8 @@ export async function openStore(url?: string, dir = '.nexus', migrate = false, m
         if(synapseVersion.n===35)await script(readFileSync('migrations/036_search_index.sql','utf8'))
         const [lifecycleVersion]=await q('SELECT max(version) AS n FROM nexus_version')
         if(lifecycleVersion.n===36)await script(readFileSync('migrations/037_memory_lifecycle.sql','utf8'))
+        const [creativeCloudVersion]=await q('SELECT max(version) AS n FROM nexus_version')
+        if(creativeCloudVersion.n===37)await script(readFileSync('migrations/038_creative_cloud.sql','utf8'))
         if(memoryVault){
           const [legacy]=await q('SELECT id FROM nexus_memories WHERE content_box IS NULL LIMIT 1')
           if(legacy){const [key]=await q('SELECT sentinel FROM key_check WHERE id');requireAccess(key&&memoryVault.open('config',key.sentinel)==='nexus','wrong_key');await encryptLegacyMemories(q,memoryVault)}

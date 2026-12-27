@@ -40,6 +40,7 @@ export type AIConfig = {
   embeddingModel?: string
   voiceModel?: string
   responseTokens?: number
+  workforceProvider?: AIConfig
 }
 export type ProviderUsage = { inputTokens: number | null; outputTokens: number | null; latencyMs: number }
 export function aiConfig(env: NodeJS.ProcessEnv = process.env): AIConfig {
@@ -69,7 +70,11 @@ export function aiConfig(env: NodeJS.ProcessEnv = process.env): AIConfig {
   if (provider === 'none') url = ''
   const embeddingModel = env.NEXUS_EMBEDDING_MODEL?.trim() || undefined
   if (embeddingModel && embeddingModel.length > 120) throw Error('Invalid NEXUS_EMBEDDING_MODEL')
-  if (provider === 'none') return { provider, model, url, embeddingModel }
+  // Dedicated, opt-in text-only route; never a general model fallback.
+  const workforceProvider:AIConfig|undefined=env.NEXUS_GEMINI_WORKFORCE_FREE_ONLY==='1'&&env.GEMINI_API_KEY?{
+    provider:'gemini',model:'gemini-3.1-flash-lite',url:'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key='+encodeURIComponent(env.GEMINI_API_KEY),key:env.GEMINI_API_KEY,inputPricePerMillion:0,outputPricePerMillion:0
+  }:undefined
+  if (provider === 'none') return { provider, model, url, embeddingModel, workforceProvider }
   const price = (name: string) => {
     const value = env[name]
     if (value === undefined || value === '') return undefined
@@ -85,7 +90,7 @@ export function aiConfig(env: NodeJS.ProcessEnv = process.env): AIConfig {
     throw Error('The model endpoint requires HTTPS')
   const voiceModel=env.NEXUS_VOICE_MODEL?.trim()||undefined
   if(voiceModel&&voiceModel.length>120)throw Error('Invalid NEXUS_VOICE_MODEL')
-  const settings: AIConfig = { provider, model, key, url, inputPricePerMillion, outputPricePerMillion, embeddingModel, voiceModel }
+  const settings: AIConfig = { provider, model, key, url, inputPricePerMillion, outputPricePerMillion, embeddingModel, voiceModel, workforceProvider }
   if (env.AI_ROUTING_CANDIDATES) {
     const candidates = z.array(z.object({
       provider: z.enum(['openai','azure','gemini','anthropic','ollama']),

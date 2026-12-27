@@ -1,3 +1,4 @@
+import {cloudCreative} from './creative-cloud.ts'
 import {randomUUID,createHash} from 'node:crypto'
 import {execFile} from 'node:child_process'
 import {mkdtemp,writeFile,readFile,stat,rm} from 'node:fs/promises'
@@ -14,6 +15,8 @@ const text=z.string().trim().min(1).max(100).regex(/^[^\x00-\x1f\x7f]+$/u)
 const color=z.enum(['teal','midnight','wine'])
 const visual={title:text.max(40),caption:text.max(65),theme:color}
 const job=z.discriminatedUnion('kind',[
+ z.object({kind:z.literal('aiImage'),prompt:z.string().trim().min(5).max(500),confirmSynthetic:z.literal(true)}).strict(),
+ z.object({kind:z.literal('aiVideo'),prompt:z.string().trim().min(5).max(500),confirmSynthetic:z.literal(true)}).strict(),
  z.object({kind:z.literal('poster'),...visual}).strict(),
  z.object({kind:z.literal('storyboard'),...visual,scenes:z.array(text.max(60)).min(2).max(3)}).strict(),
  z.object({kind:z.literal('video'),...visual,seconds:z.number().int().min(2).max(10)}).strict(),
@@ -41,9 +44,10 @@ type Runner=(args:string[],signal:AbortSignal)=>Promise<void>
 export function ffmpegRunner(binary:string):Runner{return (args,signal)=>new Promise((resolve,reject)=>{
  execFile(binary,['-nostdin','-hide_banner','-loglevel','error','-threads','1','-filter_threads','1','-filter_complex_threads','1',...args],{timeout:24000,signal,maxBuffer:32*1024,killSignal:'SIGKILL',windowsHide:true},err=>err?reject(Error('studio_media_failed')):resolve())
 })}
-export async function createMedia(snapshot:Snapshot,office:string,id:string,now:number,run:Runner,signal:AbortSignal):Promise<Media>{
+export async function createMedia(snapshot:Snapshot,office:string,id:string,now:number,run:Runner,signal:AbortSignal,cloud=cloudCreative()):Promise<Media>{
  interrupted(signal)
  let data:Buffer,mime:string,ext:string
+ if(snapshot.kind==='aiImage'||snapshot.kind==='aiVideo')return cloud.generate(snapshot,signal)
  if(snapshot.kind==='report'){
   const result=await buildSourceDocument(snapshot.title,snapshot.sourceRows||[],snapshot.format,office,id,now)
   ;({data,mime,ext}=result)
@@ -89,7 +93,7 @@ export async function createMedia(snapshot:Snapshot,office:string,id:string,now:
  requireAccess(data.length>0&&data.length<=maxBytes,'studio_asset_size',413)
  return {base64:data.toString('base64'),mime,ext,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')}
 }
-export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpeg'),clock:()=>number=Date.now){
+export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpeg'),clock:()=>number=Date.now,cloud=cloudCreative()){
  const active=new Map<string,{controller:AbortController,promise:Promise<void>}>()
  async function authorize(q:SQL,cookie:string,uid:number,office:string,now:number){
   const u=await authenticate(q,cookie,now,true);requireAccess(u.id===uid,'signin',401)
@@ -98,7 +102,7 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
  function decrypt(row:Row,kind:'input'|'result'){return box.open<any>(purpose(row.office,row.id,kind),row[kind+'_box'])}
  async function execute(row:Row,snapshot:Snapshot,controller:AbortController){
   let output:Media|undefined,reason='studio_media_failed'
-  try{output=await createMedia(snapshot,row.office,row.id,Number(row.updated_at),run,controller.signal)}catch(e){reason=controller.signal.aborted?'studio_cancelled':typeof (e as any)?.message==='string'&&/^studio_[a-z_]+$/.test((e as any).message)?(e as any).message:'studio_media_failed'}
+  try{output=await createMedia(snapshot,row.office,row.id,Number(row.updated_at),run,controller.signal,cloud)}catch(e){reason=controller.signal.aborted?'studio_cancelled':typeof (e as any)?.message==='string'&&/^studio_[a-z_]+$/.test((e as any).message)?(e as any).message:'studio_media_failed'}
   await db.tx(async q=>{
    await scope(q,row.owner_uid,row.office)
    const [current]=await q('SELECT status,run_token FROM nexus_creative_jobs WHERE id=$1 AND office=$2 FOR UPDATE',[row.id,row.office])
@@ -120,7 +124,7 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
    if(a.op==='list'){
     const jobs=await q('SELECT id,kind,status,mime,byte_count,created_at,updated_at,error FROM nexus_creative_jobs WHERE office=$1 ORDER BY created_at DESC LIMIT 80',[office])
     const sources=await q('SELECT id,title,version FROM knowledge WHERE office=$1 ORDER BY title LIMIT 100',[office])
-    return {jobs,sources,provider:'local-deterministic',externalUsage:false,externalProviders:'disabled'} as any
+    return {jobs,sources,provider:'local-deterministic',externalUsage:false,externalProviders:cloud.ready('aiImage')||cloud.ready('aiVideo')?'opt-in':'disabled',cloudImage:cloud.ready('aiImage'),cloudVideo:cloud.ready('aiVideo')} as any
    }
    if(a.op==='enqueue'){
     // Cross-process serialize against organization row for per-tenant bounds.
@@ -129,6 +133,11 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
     if(prior){const original=job.safeParse(Object.fromEntries(Object.entries(decrypt(prior,'input')).filter(([k])=>!['sourceRows','sourceAsset'].includes(k))));requireAccess(original.success&&JSON.stringify(original.data)===JSON.stringify(a.job),'idempotency_conflict',409);return {id:prior.id,status:prior.status}}
     const [counts]=await q("SELECT count(*) AS total, count(*) FILTER(WHERE status IN ('queued','running')) AS waiting FROM nexus_creative_jobs WHERE office=$1",[office])
     requireAccess(Number(counts.total)<maxJobs&&Number(counts.waiting)<maxActive,'studio_quota',429)
+    if(a.job.kind==='aiImage'||a.job.kind==='aiVideo'){
+     requireAccess(cloud.ready(a.job.kind),'studio_provider_disabled',409)
+     const [site]=await q('SELECT office FROM nexus_industry_sites WHERE office=$1 AND synthetic AND published',[office]);requireAccess(site,'studio_synthetic_only',403)
+     const [count]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND kind=$2 AND created_at>$3",[office,a.job.kind,a.job.kind==='aiVideo'?0:now-86400000]);requireAccess(Number(count.n)<(a.job.kind==='aiVideo'?1:3),'studio_provider_quota',429)
+    }
     const snapshot:Snapshot={...a.job}
     if(a.job.kind==='report'){
      const sourceIDs=a.job.sources;requireAccess(new Set(sourceIDs).size===sourceIDs.length,'studio_duplicate_source',400)
@@ -160,6 +169,10 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
     return {id:a.id,status:'failed'}
    }
    requireAccess(row.status==='queued','studio_not_queued',409)
+   if(row.kind==='aiImage'||row.kind==='aiVideo'){
+    requireAccess(cloud.ready(row.kind),'studio_provider_disabled',409)
+    const [site]=await q('SELECT office FROM nexus_industry_sites WHERE office=$1 AND synthetic AND published',[office]);requireAccess(site,'studio_synthetic_only',403)
+   }
    const [running]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND status='running'",[office])
    requireAccess(active.size<2&&Number(running.n)<2,'studio_busy',429)
    const token=randomUUID()

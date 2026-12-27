@@ -53,6 +53,8 @@ function httpExchange(config:McpTransport,signal?:AbortSignal):Exchange {
    if(method!=='initialize')headers['mcp-protocol-version']=version
    if(session)headers['mcp-session-id']=session
    if(config.credential)headers.authorization='Bearer '+config.credential
+  // Official GitHub remote MCP is deliberately restricted to read-only repo/issue/PR tools.
+  if(host==='api.githubcopilot.com'){headers['X-MCP-Readonly']='true';headers['X-MCP-Toolsets']='repos,issues,pull_requests'}
    const request=(url.protocol==='https:'?https:http)({protocol:url.protocol,hostname:host,port:url.port||undefined,path:url.pathname,method:'POST',headers,agent:false,lookup:(_host,_options,callback)=>callback(null,address,family),...(url.protocol==='https:'?{servername:isIP(host)?undefined:host,rejectUnauthorized:true}:{}),family},res=>{
     const status=res.statusCode||0
     if(status<200||status>=300){res.destroy();reject(Error('mcp_http_'+status));return}

@@ -1,3 +1,5 @@
+import {roles,stableId} from './industry-roles.ts'
+import {industryTemplates} from '../lib/industry-templates.ts'
 import {chooseCognitive,executeCognitive} from './cognitive.ts'
 import {chooseCalculation,executiveCalculation,choosePlan,executeCalculationPlan} from './precision.ts'
 import {datasetInput,runDataset} from './python-isolation.ts'
@@ -23,7 +25,7 @@ export const customConfig=quota.extend({
  name:z.string().trim().min(1).max(80), instructions:text, responsibilities:z.string().max(1000).default(''),
  provider:z.enum(['openai','azure','gemini','anthropic','ollama']),model:z.string().min(1).max(120),
  knowledgeSources:z.array(z.string().max(100)).max(20),mcpTools:z.array(uuid).max(10),
- pythonEnabled:z.boolean().optional(),
+ pythonEnabled:z.boolean().optional(),syntheticWorkforce:z.literal(true).optional(),
  maxTokens:z.number().int().min(64).max(1200), timeoutMs:z.number().int().min(1000).max(120000)
 }).strict()
 type Config=z.infer<typeof customConfig>
@@ -48,6 +50,11 @@ const commands=z.discriminatedUnion('op',[
 function key(kind:string,office:string,id:string){return kind+':'+office+':'+id}
 const hash=(value:string)=>createHash('sha256').update(value).digest('hex')
 function selectedModel(settings:AIConfig,c:Config):AIConfig {
+ if(c.syntheticWorkforce){
+  const found=settings.workforceProvider
+  requireAccess(found?.provider==='gemini'&&found.model===c.model&&c.provider==='gemini'&&found.inputPricePerMillion===0&&found.outputPricePerMillion===0&&c.costLimitUsd===0&&c.mcpTools.length===0&&!c.pythonEnabled,'synthetic_workforce_unavailable',409)
+  return {...found,fallbackProviders:[],responseTokens:Math.min(c.maxTokens,350)}
+ }
  const found=[settings,...(settings.fallbackProviders||[])].find(p=>p.provider===c.provider&&p.model===c.model)
  requireAccess(found,'custom_model_not_configured',409)
  return {...found,fallbackProviders:[],responseTokens:c.maxTokens}
@@ -103,6 +110,7 @@ export function createBatch8(db:Store,box:Vault,settings:AIConfig,origin=process
     let conf:Config, id:string
     if(c.op==='clone'){const a=await checkedAgent(q,office,c.id);conf=customConfig.parse(box.open(key('custom-version',office,a.published_id),a.config));conf={...conf,name:(conf.name+' copy').slice(0,80)};id=randomUUID()}
     else{conf=c.config;id=c.id||randomUUID()}
+    requireAccess(!conf.syntheticWorkforce,'use_demo_workforce_activation',409)
     selectedModel(settings,conf)
     if(c.op==='save'&&c.id){const [a]=await q('SELECT id FROM nexus_custom_agents WHERE office=$1 AND id=$2 AND revoked_at IS NULL FOR UPDATE',[office,id]);requireAccess(a,'agent_not_found',404)}
     else await q('INSERT INTO nexus_custom_agents(id,office,payload,enabled,created_at) VALUES($1,$2,$3,false,$4)',[id,office,box.seal('custom-agent:'+id,JSON.stringify({name:conf.name,instructions:conf.instructions})),now])
@@ -286,6 +294,15 @@ async function runOne(db:Store,box:Vault,settings:AIConfig,run:any,origin:string
    const [version]=await q('SELECT payload FROM nexus_custom_versions WHERE id=$1 AND office=$2',[run.version_id,office])
    const conf=customConfig.parse(box.open(key('custom-version',office,run.version_id),version.payload))
    const input=box.open<any>(key('custom-input',office,run.id),run.input_box)
+   if(conf.syntheticWorkforce){
+    const [site]=await q('SELECT template_id FROM nexus_industry_sites WHERE office=$1 AND synthetic AND published',[office])
+    const template=industryTemplates.find(t=>t.id===site?.template_id),role=template&&roles[template.id]?.find(r=>stableId(office,'agent',r.slug)===run.agent_id)
+    requireAccess(template&&role&&!input.toolId,'synthetic_workforce_scope',403)
+    const grants=await authorizedConnectorGrants(q,run);requireAccess(grants.length===0,'synthetic_workforce_external_tools_denied')
+    // Never serialize member input, private knowledge, connector results or prior agent output to a free-tier provider.
+    const {name,services,plans,facilities,policies,hours,benefits,vacancies,currency}=template
+    return {conf:{...conf,instructions:'Review the fictional public catalog only. No private records or external actions.',responsibilities:role.task},input:{message:role.task},sources:[{id:'synthetic-public-catalog',title:name,text:JSON.stringify({name,services,plans,facilities,policies,hours,benefits,vacancies,currency})}],dept,grants:[]}
+   }
    const sources=(await loadKnowledgeSources(q,box,office,'staff')).filter(s=>conf.knowledgeSources.includes(s.id)).slice(0,12).map(s=>({...s,text:s.text.slice(0,4000)}))
    const grants=await authorizedConnectorGrants(q,run)
    return {conf,input,sources,dept,grants}
@@ -334,7 +351,7 @@ async function runOne(db:Store,box:Vault,settings:AIConfig,run:any,origin:string
   let dispatched=false
   const request:typeof fetch=async(url,init)=>{
    requireAccess(!dispatched&&!controller.signal.aborted,'agent_call_canceled')
-   const response=await db.tx(async q=>{await executionCheck(q,run);requireAccess(!controller.signal.aborted,'agent_call_canceled');dispatched=true;return fetch(url,{...init,signal:AbortSignal.any([controller.signal,init?.signal||new AbortController().signal])})})
+   const response=await db.tx(async q=>{await executionCheck(q,run);if(conf.syntheticWorkforce){const [site]=await q('SELECT office FROM nexus_industry_sites WHERE office=$1 AND synthetic AND published',[office]);requireAccess(site,'synthetic_workforce_scope',403)}requireAccess(!controller.signal.aborted,'agent_call_canceled');dispatched=true;return fetch(url,{...init,...(conf.syntheticWorkforce?{redirect:'error' as const}:{}),signal:AbortSignal.any([controller.signal,init?.signal||new AbortController().signal])})})
    const reader=response.body?.getReader();if(!reader)return response
    let n=0;const chunks:Uint8Array[]=[]
    try{while(true){const p=await reader.read();if(p.done)break;n+=p.value.length;requireAccess(n<=1_048_576,'model_response_limit');chunks.push(p.value)}}finally{await reader.cancel().catch(()=>{})}

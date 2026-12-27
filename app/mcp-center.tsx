@@ -13,6 +13,7 @@ export function McpCenter({access}:{access:Access}) {
  const run=async(body:object)=>{setBusy(true);setNotice('');try{const r=await request(body);setNotice(JSON.stringify(r,null,2));setData(await request());return r}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  return <div className="ncc-learning-form"><h3>External MCP servers</h3>
  <p>Manager and recent MFA required for configuration. Deployment-approved HTTPS hosts or fixed local stdio commands only.</p>
+ <button disabled={busy} onClick={()=>{setName('GitHub MCP (read only)');setTransport('streamable-http');setEndpoint('https://api.githubcopilot.com/mcp/');setCredential('')}}>Configure GitHub read-only MCP</button>
  <label>Server name<input value={name} maxLength={100} onChange={e=>setName(e.target.value)}/></label>
  <label>Transport<select value={transport} onChange={e=>setTransport(e.target.value)}><option value="streamable-http">Streamable HTTP</option><option value="stdio">Local stdio</option></select></label>
  {transport==='streamable-http'?<><label>HTTPS MCP endpoint<input value={endpoint} onChange={e=>setEndpoint(e.target.value)}/></label><label>Bearer credential (optional)<input type="password" autoComplete="off" value={credential} onChange={e=>setCredential(e.target.value)}/></label></>:<><label>Allowlisted command ID<input value={commandId} onChange={e=>setCommandId(e.target.value)}/></label><label>Fixed argument vector as JSON<input value={args} onChange={e=>setArgs(e.target.value)}/></label></>}
