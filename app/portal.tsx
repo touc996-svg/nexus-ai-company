@@ -6,7 +6,7 @@ import Home from './page'
 import { api } from './platform'
 import { partners, day } from '../lib/hub'
 import { translate } from '../lib/languages'
-import CommandCenter from './command-center'
+import CommandCenter,{type ModuleKey} from './command-center'
 import PublicDemo from './public-demo'
 import ReauthenticationBoundary,{reauthCompleteEvent} from './reauth'
 import { industries, industryById } from '../lib/industries'
@@ -19,6 +19,7 @@ function PortalContent() {
   const [demo,setDemo]=useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [office, setOffice] = useState('')
+  const [dashboardModule,setDashboardModule]=useState<ModuleKey>('mission')
   const [business, setBusiness] = useState(false)
   const [catalog,setCatalog] = useState([...partners])
   const [query, setQuery] = useState('')
@@ -131,6 +132,7 @@ function PortalContent() {
       if(target===office)void session()
       setOffice(target)
       setData(null)
+      setDashboardModule('mission')
       setPage(user?.memberships.some(m=>m.office===target && m.role==='manager') ? 'dashboard' : 'workspace')
     },
     refresh: () => {
@@ -140,6 +142,7 @@ function PortalContent() {
   }
 
   function enterBusiness() {
+    setDashboardModule('mission')
     setData(null)
     setBusiness(true)
     const membership = user?.memberships.find(m => m.role === 'manager')
@@ -260,10 +263,10 @@ function PortalContent() {
     const access: Access = {
       user,
       office,
-      select: target => setOffice(target),
+      select: target => {if(user.memberships.some(m=>m.office===target&&m.role==='manager')){setData(null);setOffice(target)}},
       refresh: () => void session(),
     }
-    return <CommandCenter access={access} data={data} company={company}/>
+    return <CommandCenter key={user.id+':'+office} access={access} data={data} company={company} initialModule={dashboardModule} onCompanySwitch={(target,module)=>{if(target!==office&&user.memberships.some(m=>m.office===target&&m.role==='manager')){setDashboardModule(module);setData(null);setOffice(target)}}}/>
   }
 
   if(demo)return <PublicDemo onExit={()=>setDemo(false)}/>

@@ -2,6 +2,7 @@ import {MemoryLifecycle} from './memory-lifecycle'
 import {CreativeStudio} from './creative-studio'
 import {SynapseCenter} from './synapse-center'
 import {IndustryCenter} from './industry-center'
+import {CompanySwitcher} from './company-switcher'
 import {GeminiLive} from './gemini-live'
 import {LiveOperations,type LiveSnapshot,type LiveWorkspace} from './live-operations'
 import {ExperienceNavigation,NexusMark,WorkspaceShortcut,moduleIcon} from './omega-experience'
@@ -30,7 +31,7 @@ const modules = [
   ['solutions','Business Solutions'],['marketplace','Agent Marketplace'],['memory','Memory Center'],['evaluation','Evaluation Lab'],['security','Security Center'],
   ['cost','Cost & Performance'],['time','Time Machine'],['workflows','Workflow Automation'],['settings','Settings'],
  ] as const
-type ModuleKey=(typeof modules)[number][0]
+export type ModuleKey=(typeof modules)[number][0]
 const centerModules:Record<string,ModuleKey>={C01:'mission',C02:'voice',C03:'voice',C04:'swarm',C05:'mission',C06:'business',C07:'cost',C08:'customer',C09:'memory',C10:'evaluation',C12:'evaluation',C13:'advanced',C16:'security',C18:'reports',C19:'time',C20:'workflows',C21:'advanced',C22:'marketplace',C23:'security',C24:'reports',C25:'cost'}
 async function nexus(access: Access, path: string, body?: object) {
   const response = await fetch(path,{
@@ -46,8 +47,9 @@ async function nexus(access: Access, path: string, body?: object) {
   return value
 }
 
-export default function CommandCenter({access,data,company}:{access:Access;data:any;company:any}) {
-  const [active,setActive]=useState<(typeof modules)[number][0]>('mission')
+export default function CommandCenter({access,data,company,initialModule='mission',onCompanySwitch}:{access:Access;data:any;company:any;initialModule?:ModuleKey;onCompanySwitch?:(office:string,module:ModuleKey)=>void}) {
+  const [active,setActive]=useState<ModuleKey>(initialModule)
+  const switchCompany=(office:string)=>{if(access.user.memberships.some(m=>m.office===office&&m.role==='manager')&&office!==access.office){if(onCompanySwitch)onCompanySwitch(office,active);else access.select(office)}}
   const [liveWorkspace,setLiveWorkspace]=useState<LiveWorkspace>('conversation')
   useEffect(()=>{if(active==='voice')setLiveWorkspace('conversation')},[active,access.office,access.user.id])
   const [liveSnapshot,setLiveSnapshot]=useState<{owner:string;data:LiveSnapshot}|null>(null)
@@ -904,6 +906,7 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
     <aside className="ncc-rail omega-command-rail">
       <button className="ncc-brand" aria-label="NEXUS command center" onClick={()=>{setActive('mission');setModuleQuery('')}}><NexusMark/><div><strong>NEXUS<span> Ω</span></strong><small>OMEGA COMMAND</small></div></button>
       <div className="omega-workspace-identity"><span className="omega-workspace-avatar">{(company?.name||'Workspace').slice(0,1)}</span><div><strong>{company?.name||'Workspace'}</strong><small>Manager workspace</small></div></div>
+      <div className="nexus-company-rail"><CompanySwitcher access={access} onSelect={switchCompany}/></div>
       <ExperienceNavigation modules={modules} active={active} query={moduleQuery} setQuery={setModuleQuery} onSelect={setActive}/>
       <div className="ncc-rail-foot"><span className="ncc-avatar">{(access.user.name||'M').slice(0,1)}</span><div><strong>{access.user.name}</strong><small>Manager</small></div><button title="Sign out" aria-label="Sign out" onClick={async()=>{try{await account({op:'logout'},access.user.id);access.refresh()}catch(err){setError((err as Error).message)}}}><LogOut size={17}/></button></div>
     </aside>
@@ -915,6 +918,7 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
         <div className="ncc-mobile-module"><label>Workspace module<select value={active} onChange={e=>setActive(e.target.value as typeof active)}>{modules.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><button onClick={async()=>{try{await account({op:'logout'},access.user.id);access.refresh()}catch(err){setError((err as Error).message)}}}>Sign out</button></div>
         <div className="ncc-top-actions"><button aria-label="Refresh workspace" title="Refresh workspace" onClick={()=>void refresh()}><RefreshCw size={17}/></button><button aria-label="Open settings" title="Settings" onClick={()=>setActive('settings')}><Settings size={17}/></button></div>
       </header>
+      <div className={'nexus-company-main '+(active==='voice'?'nexus-company-live':'')}><CompanySwitcher access={access} onSelect={switchCompany} live={active==='voice'}/></div>
       <div className="omega-command-heading"><div className="omega-module-icon"><CurrentIcon size={27}/></div><div><p>{company?.name||'Workspace'}</p><h1>{moduleTitle}</h1></div><div className="omega-heading-actions"><button className="ncc-ghost" onClick={()=>setActive('omega')}><LayoutGrid size={16}/> Intelligence centers</button><button className="ncc-primary" onClick={()=>setActive('voice')}><Mic size={16}/> Live intelligence</button></div></div>
       <div className="nx-title" aria-hidden="true"><h1>{company?.name||'Workspace'}</h1></div>
       <div className="nx-metrics" aria-hidden="true"><article><span>Active requests</span><b>{activeOrders.length}</b></article><article><span>Completed</span><b>{completed.length}</b></article></div>
