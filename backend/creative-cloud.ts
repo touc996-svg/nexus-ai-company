@@ -6,6 +6,7 @@ export type VideoProgress={generationId:string;assetHost?:string}
 export type VideoRecovery={generationId?:string;progress?:(value:VideoProgress)=>Promise<void>}
 export type CloudMedia={mime:string;ext:string;base64:string;bytes:number;sha256:string}
 const cap=2097152
+export const maxCloudVideoInputBytes=12*1024*1024
 const flux='https://api.cloudflare.com/client/v4/accounts/'
 const stage='https://api.shotstack.io/edit/stage/generate'
 export function cloudCreative(env:NodeJS.ProcessEnv=process.env,request:typeof fetch=fetch){
@@ -67,10 +68,10 @@ export function cloudCreative(env:NodeJS.ProcessEnv=process.env,request:typeof f
    await recovery.progress?.({generationId:id,assetHost:u.hostname.slice(0,253)})
    requireAccess(trustedAsset(u),'studio_asset_host_denied',502)
    // No API credential is sent to the asset host. No redirects.
-   data=await response(u.href,{},signal,cap);ext='mp4';mime='video/mp4'
+   data=await response(u.href,{},signal,maxCloudVideoInputBytes);ext='mp4';mime='video/mp4'
    requireAccess(data.subarray(4,8).toString()==='ftyp','studio_asset_invalid',502)
   }
-  requireAccess(data.length>0&&data.length<=cap&&!signal.aborted,'studio_asset_size',413)
+  requireAccess(data.length>0&&data.length<=(job.kind==='aiVideo'?maxCloudVideoInputBytes:cap)&&!signal.aborted,'studio_asset_size',413)
   return {mime,ext,base64:data.toString('base64'),bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')}
  }
  return {ready,generate,legacyRetry}

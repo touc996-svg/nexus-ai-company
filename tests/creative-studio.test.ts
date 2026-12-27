@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {randomBytes,randomUUID} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import JSZip from 'jszip'
+import {cloudCreative} from '../backend/creative-cloud.ts'
 import {creativeStudio,createMedia,ffmpegRunner} from '../backend/creative-studio.ts'
 import {buildSourceDocument} from '../backend/creative-documents.ts'
 import {extractDocumentText} from '../backend/document-extraction.ts'
@@ -79,4 +80,22 @@ test('creative studio persists private job history, encrypted source snapshots, 
   await assert.rejects(cCall({op:'download',id:work.id}),/studio_unavailable/)
 
  }finally{await studio.close();await db.close()}
+})
+
+test('oversized provider video is recovered by GET and normalized by real FFmpeg within the encrypted asset limit',{skip:!mediaAvailable},async()=>{
+ const run=ffmpegRunner('ffmpeg'),signal=new AbortController().signal
+ const source=await createMedia({kind:'video',title:'Hotel lobby',caption:'Synthetic clip',theme:'midnight',seconds:4},'fixture',randomUUID(),now,run,signal)
+ // A valid ISO-BMFF free atom represents a vendor file exceeding the storage limit.
+ const padding=Buffer.alloc(3*1024*1024);padding.writeUInt32BE(padding.length,0);padding.write('free',4)
+ const oversized=Buffer.concat([Buffer.from(source.base64,'base64'),padding])
+ let reads=0,downloads=0
+ const cloud=cloudCreative({SHOTSTACK_API_KEY:'stage-fixture',NEXUS_SHOTSTACK_TRIAL_ONLY:'1',NEXUS_SHOTSTACK_MAX_CREDITS:'2'},async(url,init)=>{
+  assert.equal(init?.method,undefined);assert.equal(init?.redirect,'error')
+  if(String(url).startsWith('https://api.shotstack.io/')){reads++;return Response.json({id:'existing-clip',status:'done',url:'https://cdn.shotstack.io/au/stage/owner/clip.mp4'})}
+  downloads++;assert.equal(String(url),'https://cdn.shotstack.io/au/stage/owner/clip.mp4');assert.equal(init?.headers,undefined);return new Response(oversized)
+ })
+ const recovered=await createMedia({kind:'aiVideo',prompt:'Fictional hotel lobby',confirmSynthetic:true},'fixture',randomUUID(),now,run,signal,cloud,{generationId:'existing-clip'})
+ assert.equal(reads,1);assert.equal(downloads,1);assert.equal(recovered.mime,'video/mp4')
+ assert.ok(recovered.bytes>100&&recovered.bytes<=2097152)
+ assert.equal(Buffer.from(recovered.base64,'base64').subarray(4,8).toString(),'ftyp')
 })

@@ -1,4 +1,4 @@
-import {cloudCreative,type VideoRecovery,type VideoProgress} from './creative-cloud.ts'
+import {cloudCreative,maxCloudVideoInputBytes,type VideoRecovery,type VideoProgress} from './creative-cloud.ts'
 import {randomUUID,createHash} from 'node:crypto'
 import {execFile} from 'node:child_process'
 import {mkdtemp,writeFile,readFile,stat,rm} from 'node:fs/promises'
@@ -48,7 +48,27 @@ export function ffmpegRunner(binary:string):Runner{return (args,signal)=>new Pro
 export async function createMedia(snapshot:Snapshot,office:string,id:string,now:number,run:Runner,signal:AbortSignal,cloud=cloudCreative(),recovery:VideoRecovery={}):Promise<Media>{
  interrupted(signal)
  let data:Buffer,mime:string,ext:string
- if(snapshot.kind==='aiImage'||snapshot.kind==='aiVideo')return cloud.generate(snapshot,signal,recovery)
+ if(snapshot.kind==='aiImage'||snapshot.kind==='aiVideo'){
+  const raw=await cloud.generate(snapshot,signal,recovery)
+  if(snapshot.kind==='aiImage'||raw.bytes<=maxBytes)return raw
+  // The provider's high-bitrate video is temporary; only a bounded local derivative enters the database.
+  requireAccess(raw.mime==='video/mp4'&&raw.bytes<=maxCloudVideoInputBytes,'studio_asset_size',413)
+  const dir=await mkdtemp(join(tmpdir(),'nexus-creative-normalize-'))
+  try{
+   const source=join(dir,'source.mp4'),target=join(dir,'result.mp4')
+   const bytes=Buffer.from(raw.base64,'base64')
+   requireAccess(bytes.length===raw.bytes&&bytes.subarray(4,8).toString()==='ftyp','studio_asset_invalid',502)
+   await writeFile(source,bytes,{mode:0o600})
+   interrupted(signal)
+   await run(['-max_alloc','67108864','-protocol_whitelist','file,pipe','-f','mov','-enable_drefs','0','-i',source,'-map','0:v:0','-an','-sn','-dn','-t','5','-vf','scale=854:480:force_original_aspect_ratio=decrease,pad=854:480:(ow-iw)/2:(oh-ih)/2,setsar=1','-r','24','-c:v','libx264','-preset','fast','-b:v','1200k','-maxrate','1500k','-bufsize','1500k','-pix_fmt','yuv420p','-threads','1','-movflags','+faststart','-fs',String(maxBytes*2),'-y',target],signal)
+   const size=(await stat(target)).size
+   requireAccess(size>0&&size<=maxBytes,'studio_asset_size',413)
+   data=await readFile(target)
+   requireAccess(data.subarray(4,8).toString()==='ftyp','studio_asset_invalid',502)
+   interrupted(signal)
+   return {base64:data.toString('base64'),mime:'video/mp4',ext:'mp4',bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')}
+  }finally{await rm(dir,{recursive:true,force:true})}
+ }
  if(snapshot.kind==='report'){
   const result=await buildSourceDocument(snapshot.title,snapshot.sourceRows||[],snapshot.format,office,id,now)
   ;({data,mime,ext}=result)
