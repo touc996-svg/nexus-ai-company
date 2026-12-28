@@ -16,7 +16,7 @@ const color=z.enum(['teal','midnight','wine'])
 const visual={title:text.max(40),caption:text.max(65),theme:color}
 const job=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('aiImage'),prompt:z.string().trim().min(5).max(500),confirmSynthetic:z.literal(true)}).strict(),
- z.object({kind:z.literal('aiVideo'),prompt:z.string().trim().min(5).max(500),confirmSynthetic:z.literal(true)}).strict(),
+ z.object({kind:z.literal('aiVideo'),prompt:z.string().trim().min(5).max(500),confirmSynthetic:z.literal(true),videoProvider:z.enum(['shotstack','magicHour']).optional()}).strict(),
  z.object({kind:z.literal('poster'),...visual}).strict(),
  z.object({kind:z.literal('storyboard'),...visual,scenes:z.array(text.max(60)).min(2).max(3)}).strict(),
  z.object({kind:z.literal('video'),...visual,seconds:z.number().int().min(2).max(10)}).strict(),
@@ -133,7 +133,7 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
     await q('UPDATE nexus_creative_jobs SET input_box=$3 WHERE office=$1 AND id=$2',[row.office,row.id,box.seal(purpose(row.office,row.id,'input'),snapshot)])
    })
   }
-  try{output=await createMedia(snapshot,row.office,row.id,Number(row.updated_at),run,controller.signal,cloud,{generationId:snapshot.providerGenerationId,progress})}catch(e){reason=controller.signal.aborted?'studio_cancelled':typeof (e as any)?.message==='string'&&/^studio_[a-z_]+$/.test((e as any).message)?(e as any).message:'studio_media_failed'}
+  try{output=await createMedia(snapshot,row.office,row.id,Number(row.updated_at),run,controller.signal,cloud,{generationId:snapshot.providerGenerationId,requestId:row.id,progress})}catch(e){reason=controller.signal.aborted?'studio_cancelled':typeof (e as any)?.message==='string'&&/^studio_[a-z_]+$/.test((e as any).message)?(e as any).message:'studio_media_failed'}
   await db.tx(async q=>{
    await scope(q,row.owner_uid,row.office)
    const [current]=await q('SELECT status,run_token FROM nexus_creative_jobs WHERE id=$1 AND office=$2 FOR UPDATE',[row.id,row.office])
@@ -156,11 +156,13 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
     const jobs=await q('SELECT id,kind,status,mime,byte_count,created_at,updated_at,error,owner_uid,input_box FROM nexus_creative_jobs WHERE office=$1 ORDER BY created_at DESC LIMIT 80',[office])
     const sources=await q('SELECT id,title,version FROM knowledge WHERE office=$1 ORDER BY title LIMIT 100',[office])
     const safeJobs=jobs.map(({input_box,owner_uid,...j})=>{
-     if(j.kind!=='aiVideo'||Number(owner_uid)!==uid)return j
+     if(j.kind!=='aiVideo')return j
      const snap=decrypt({...j,input_box,office},'input') as Snapshot
-     return {...j,providerAssetHost:snap.providerAssetHost||null,providerGenerationId:snap.providerGenerationId||null,recoveryAvailable:!!snap.providerGenerationId&&j.status==='failed'&&(snap.recoveries||0)<3}
+     const labeled={...j,videoProvider:snap.kind==='aiVideo'?(snap.videoProvider||'shotstack'):undefined}
+     if(Number(owner_uid)!==uid)return labeled
+     return {...labeled,providerAssetHost:snap.providerAssetHost||null,providerGenerationId:snap.providerGenerationId||null,recoveryAvailable:!!snap.providerGenerationId&&j.status==='failed'&&(snap.recoveries||0)<3}
     })
-    return {jobs:safeJobs,sources,provider:'local-deterministic',externalUsage:false,externalProviders:cloud.ready('aiImage')||cloud.ready('aiVideo')?'opt-in':'disabled',cloudImage:cloud.ready('aiImage'),cloudVideo:cloud.ready('aiVideo')} as any
+    return {jobs:safeJobs,sources,provider:'local-deterministic',externalUsage:false,externalProviders:cloud.ready('aiImage')||cloud.ready('aiVideo')||cloud.ready('aiVideo','magicHour')?'opt-in':'disabled',cloudImage:cloud.ready('aiImage'),cloudVideo:cloud.ready('aiVideo'),cloudMagicVideo:cloud.ready('aiVideo','magicHour')} as any
    }
    if(a.op==='enqueue'){
     // Cross-process serialize against organization row for per-tenant bounds.
@@ -170,17 +172,28 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
     const [counts]=await q("SELECT count(*) AS total, count(*) FILTER(WHERE status IN ('queued','running')) AS waiting FROM nexus_creative_jobs WHERE office=$1",[office])
     requireAccess(Number(counts.total)<maxJobs&&Number(counts.waiting)<maxActive,'studio_quota',429)
     if(a.job.kind==='aiImage'||a.job.kind==='aiVideo'){
-     requireAccess(cloud.ready(a.job.kind),'studio_provider_disabled',409)
+     requireAccess(cloud.ready(a.job.kind,a.job.kind==='aiVideo'?a.job.videoProvider:undefined),'studio_provider_disabled',409)
      const [site]=await q('SELECT office FROM nexus_industry_sites WHERE office=$1 AND synthetic AND published',[office]);requireAccess(site,'studio_synthetic_only',403)
-     const [count]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND kind=$2 AND created_at>$3 AND NOT (kind='aiVideo' AND status='failed' AND COALESCE(error,'')='studio_trial_credit_limit')",[office,a.job.kind,a.job.kind==='aiVideo'?0:now-86400000])
-     let legacyRetry=false
-     if(a.job.kind==='aiVideo'&&cloud.legacyRetry&&Number(count.n)===1){
-      const [priorVideo]=await q("SELECT * FROM nexus_creative_jobs WHERE office=$1 AND kind='aiVideo' AND status='failed' AND error='studio_asset_host_denied' AND owner_uid=$2",[office,uid])
-      legacyRetry=!!priorVideo&&!decrypt(priorVideo,'input').providerGenerationId
+     if(a.job.kind==='aiVideo'){
+      // Same job kind and encryption purpose preserve migration-038 compatibility.
+      // Separate provider quotas without interpreting historical Shotstack IDs as Magic Hour IDs.
+      const provider=a.job.videoProvider||'shotstack'
+      const rows=await q("SELECT id,office,owner_uid,status,error,created_at,input_box FROM nexus_creative_jobs WHERE office=$1 AND kind='aiVideo'",[office])
+      const ownProvider=rows.map(row=>({row,snap:decrypt(row,'input') as Snapshot})).filter(({snap})=>snap.kind==='aiVideo'&&(snap.videoProvider||'shotstack')===provider)
+      const recent=ownProvider.filter(({row})=>Number(row.created_at)>now-86400000)
+      if(provider==='magicHour'){
+       // Count every admitted attempt, even rejected quotes and uncertain outcomes.
+       requireAccess(recent.length<3,'studio_provider_quota',429)
+      }else{
+       const counted=ownProvider.filter(({row})=>Number(row.created_at)>0&&!(row.status==='failed'&&row.error==='studio_trial_credit_limit'))
+       const legacy=cloud.legacyRetry&&counted.length===1&&counted.some(({row,snap})=>row.status==='failed'&&row.error==='studio_asset_host_denied'&&Number(row.owner_uid)===uid&&!snap.providerGenerationId)
+       requireAccess(legacy||counted.length<1,'studio_provider_quota',429)
+       requireAccess(recent.length<3,'studio_provider_quota',429)
+      }
+     }else{
+      const [count]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND kind='aiImage' AND created_at>$2",[office,now-86400000])
+      requireAccess(Number(count.n)<3,'studio_provider_quota',429)
      }
-     requireAccess(legacyRetry||Number(count.n)<(a.job.kind==='aiVideo'?1:3),'studio_provider_quota',429)
-     // Only a rejected quote proves no generation POST was made. Preserve every other attempt, including uncertain outcomes.
-     if(a.job.kind==='aiVideo'){const [attempts]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND kind='aiVideo' AND created_at>$2",[office,now-86400000]);requireAccess(Number(attempts.n)<3,'studio_provider_quota',429)}
     }
     const snapshot:Snapshot={...a.job}
     if(a.job.kind==='report'){
@@ -218,7 +231,7 @@ export function creativeStudio(db:Store,box:Vault,run:Runner=ffmpegRunner('ffmpe
     snapshot.recoveries=(snapshot.recoveries||0)+1
    }else requireAccess(row.status==='queued','studio_not_queued',409)
    if(row.kind==='aiImage'||row.kind==='aiVideo'){
-    requireAccess(cloud.ready(row.kind),'studio_provider_disabled',409)
+    requireAccess(cloud.ready(row.kind,snapshot.kind==='aiVideo'?snapshot.videoProvider:undefined),'studio_provider_disabled',409)
     const [site]=await q('SELECT office FROM nexus_industry_sites WHERE office=$1 AND synthetic AND published',[office]);requireAccess(site,'studio_synthetic_only',403)
    }
    const [running]=await q("SELECT count(*) AS n FROM nexus_creative_jobs WHERE office=$1 AND status='running'",[office])
