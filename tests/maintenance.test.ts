@@ -20,3 +20,22 @@ test('maintenance rotates protected records atomically and rolls back a mismatch
  assert.equal(next.open('contact:1:email',(await db.query<any>('SELECT payload FROM contacts')).rows[0].payload),'fixture@example.invalid')
  }finally{await db.close()}
 })
+
+test('maintenance rotates MCP credential and approval ciphertext',async()=>{
+ const db=new PGlite(),old=vault(randomBytes(32)),next=vault(randomBytes(32))
+ try{
+ await db.exec(readFileSync('schema.sql','utf8'));await db.exec(readFileSync('migrations/002_platform.sql','utf8'));await db.exec(readFileSync('migrations/022_mcp.sql','utf8'))
+ await db.query("INSERT INTO organizations(id) VALUES('mcp-test') ON CONFLICT DO NOTHING")
+ await db.query('INSERT INTO key_check VALUES(true,$1)',[old.seal('config','nexus')])
+ await db.query("INSERT INTO people(login,display_box,oidc_id) VALUES('mcp-rotation',$1,'mcp-rotation')",[old.seal('name:mcp-rotation','Fixture')])
+ const server='00000000-0000-4000-8000-000000000001',tool='00000000-0000-4000-8000-000000000002',approval='00000000-0000-4000-8000-000000000003'
+ await db.query("INSERT INTO nexus_mcp_servers(id,office,name,transport,endpoint,credentials_box,created_by,created_at,updated_at) VALUES($1,'mcp-test','Fixture','streamable-http','https://fixture.invalid',$2,1,1,1)",[server,old.seal('mcp-credentials:mcp-test:'+server,'fixture')])
+ await db.query("INSERT INTO nexus_mcp_tools(id,office,server_id,name,input_schema,updated_at) VALUES($1,'mcp-test',$2,'fixture','{}',1)",[tool,server])
+ await db.query("INSERT INTO nexus_mcp_approvals(id,office,tool_id,arguments_box,status,requested_by,created_at) VALUES($1,'mcp-test',$2,$3,'pending',1,1)",[approval,tool,old.seal('mcp-approval:mcp-test:'+approval,{confirm:true})])
+ assert.equal(await db.transaction(tx=>rotateRecords(async(s,a)=>(await tx.query<any>(s,a)).rows,old,next)),3)
+ const {rows:[s]}=await db.query<any>('SELECT credentials_box FROM nexus_mcp_servers')
+ const {rows:[a]}=await db.query<any>('SELECT arguments_box FROM nexus_mcp_approvals')
+ assert.equal(next.open('mcp-credentials:mcp-test:'+server,s.credentials_box),'fixture')
+ assert.deepEqual(next.open('mcp-approval:mcp-test:'+approval,a.arguments_box),{confirm:true})
+ }finally{await db.close()}
+})

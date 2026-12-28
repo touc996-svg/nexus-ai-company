@@ -1,16 +1,25 @@
+import {NexusMark,WorkspaceShortcut} from './omega-experience'
+import {Sparkles,BriefcaseBusiness,LayoutGrid} from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import Gate, { account, Workspaces, type User, type Access } from './access'
 import Home from './page'
 import { api } from './platform'
 import { partners, day } from '../lib/hub'
 import { translate } from '../lib/languages'
-import CommandCenter from './command-center'
+import CommandCenter,{type ModuleKey} from './command-center'
+import PublicDemo from './public-demo'
+import ReauthenticationBoundary,{reauthCompleteEvent} from './reauth'
 import { industries, industryById } from '../lib/industries'
 
 export default function Portal() {
+ return <ReauthenticationBoundary><PortalContent/></ReauthenticationBoundary>
+}
+function PortalContent() {
   const [page, setPage] = useState('public')
+  const [demo,setDemo]=useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [office, setOffice] = useState('')
+  const [dashboardModule,setDashboardModule]=useState<ModuleKey>('mission')
   const [business, setBusiness] = useState(false)
   const [catalog,setCatalog] = useState([...partners])
   const [query, setQuery] = useState('')
@@ -63,18 +72,21 @@ export default function Portal() {
   }
 
   useEffect(() => {
+    if(demo)return
     void session()
     const changed = (e: StorageEvent) => { if (e.key === 'nexus:session') void session() }
     window.addEventListener('storage', changed)
     window.addEventListener('pageshow', session)
+    window.addEventListener(reauthCompleteEvent,session)
     const timer = page === 'login' ? setInterval(session, 1500) : page==='business'?setInterval(session,30000):undefined
     return () => {
       sequence.current++
       clearInterval(timer)
       window.removeEventListener('storage', changed)
       window.removeEventListener('pageshow', session)
+      window.removeEventListener(reauthCompleteEvent,session)
     }
-  }, [page, business,office])
+  }, [page, business,office,demo])
 
   useEffect(() => {
     if (page !== 'dashboard' || !user || !office) return
@@ -120,6 +132,7 @@ export default function Portal() {
       if(target===office)void session()
       setOffice(target)
       setData(null)
+      setDashboardModule('mission')
       setPage(user?.memberships.some(m=>m.office===target && m.role==='manager') ? 'dashboard' : 'workspace')
     },
     refresh: () => {
@@ -129,6 +142,7 @@ export default function Portal() {
   }
 
   function enterBusiness() {
+    setDashboardModule('mission')
     setData(null)
     setBusiness(true)
     const membership = user?.memberships.find(m => m.role === 'manager')
@@ -160,17 +174,17 @@ export default function Portal() {
   </>
 
   if (page === 'business' && user) return (
-    <div className="nx-onboarding">
+    <div className="nx-onboarding omega-onboarding-experience">
       {brand}
       <button onClick={() => setPage('public')}>← Explore services</button>
       <span className="nx-eyebrow">BUSINESS WORKSPACE</span>
       <h1>Build your company’s home.</h1>
       <p>Your team, customers and operations in one workspace.</p>
 
-      {!user.mfa ? (
+      {(!user.strong) ? (
         <section className="nx-panel">
           <h2>Secure your manager account</h2>
-          <p>Enable two-step verification to create your company.</p>
+          <p>Verify your password, registered email/SMS, or passkey to create your company.</p>
           <Workspaces access={access} t={translate('en')} initial="" />
         </section>
       ) : (
@@ -249,17 +263,19 @@ export default function Portal() {
     const access: Access = {
       user,
       office,
-      select: target => setOffice(target),
+      select: target => {if(user.memberships.some(m=>m.office===target&&m.role==='manager')){setData(null);setOffice(target)}},
       refresh: () => void session(),
     }
-    return <CommandCenter access={access} data={data} company={company}/>
+    return <CommandCenter key={user.id+':'+office} access={access} data={data} company={company} initialModule={dashboardModule} onCompanySwitch={(target,module)=>{if(target!==office&&user.memberships.some(m=>m.office===target&&m.role==='manager')){setDashboardModule(module);setData(null);setOffice(target)}}}/>
   }
+
+  if(demo)return <PublicDemo onExit={()=>setDemo(false)}/>
 
   const filtered = catalog.filter(p =>
     `${p.name} ${p.sector} ${p.area} ${p.services.flat().join(' ')}`.toLowerCase().includes(query.toLowerCase())
   )
 
-  return <div className="nx-public">
+  return <div className="nx-public omega-public-experience">
     <header className="nx-public-nav">
       {brand}
       <div role="navigation" aria-label="Main navigation">
@@ -271,24 +287,21 @@ export default function Portal() {
       <button className="nx-button" onClick={enterAccount}>{user ? 'My account ↗' : 'Sign in ↗'}</button>
     </header>
 
-    <section className="nx-hero">
+    <section className="nx-hero omega-public-hero">
       <div>
         <span className="nx-eyebrow">AUTONOMOUS ENTERPRISE INTELLIGENCE</span>
         <h1>One Platform.<br /><span className="nx-hero-accent">Infinite Intelligence.</span></h1>
         <p>Connect customer experiences, workforce operations and AI-assisted intelligence in one secure workspace. Configure specialized agents and guided workflows for your organization.</p>
-        <div className="nx-hero-actions"><button className="nx-button" onClick={enterAccount}>Personal workspace ↗</button><button className="nx-button nx-hero-secondary" onClick={enterBusiness}>For your business ↗</button></div>
+        <div className="nx-hero-actions"><button className="nx-button nx-hero-secondary" onClick={()=>document.getElementById('solutions')?.scrollIntoView?.({behavior:'smooth'})}>Explore Platform</button><button className="nx-button" onClick={()=>setDemo(true)}>Try Live Demo</button><button className="nx-button" onClick={enterAccount}>Personal workspace ↗</button><button className="nx-button nx-hero-secondary" onClick={enterBusiness}>For your business ↗</button></div>
         <small>Connect. Automate. Understand. Evolve.</small>
       </div>
-      <div className="nx-journey">
-        <span className="nx-eyebrow">CONNECTED INTELLIGENCE</span>
-        {[
-          ['01', 'Personal AI', 'Find providers, manage appointments and ask Nexus about authorized services.'],
-          ['02', 'Business operations', 'Coordinate assigned work, customers, reminders and approval-gated workflows.'],
-          ['03', 'Enterprise intelligence', 'Run evidence-grounded missions with a configured AI provider and human review.'],
-        ].map(([n, title, copy]) =>
-          <div className="nx-journey-step" key={n}><b>{n}</b><div><h3>{title}</h3><p>{copy}</p></div></div>
-        )}
-        <div className="nx-journey-footer">Personal and company workspaces. Role-based access.</div>
+      <div className="omega-public-system">
+        <div className="omega-public-core"><NexusMark size="large"/><div><h2>NEXUS ΩMEGA</h2><p>Connected intelligence workspaces</p></div></div>
+        <div className="omega-public-paths">
+          <WorkspaceShortcut label="Personal AI workspace" description="Services, appointments and reminders" icon={Sparkles} open={enterAccount}/>
+          <WorkspaceShortcut label="Enterprise operations" description="Customers, workforce and approvals" icon={BriefcaseBusiness} open={enterBusiness}/>
+          <WorkspaceShortcut label="Explore the public demo" description="Isolated, fictional data and interactive previews" icon={LayoutGrid} open={()=>setDemo(true)}/>
+        </div>
       </div>
     </section>
 
@@ -331,7 +344,7 @@ export default function Portal() {
         'Role-based access, MFA and passkey reauthentication',
         'Provider usage and budget controls when configured',
         'Industry profiles to help configure a workspace',
-      ].map((solution,index)=><article key={solution}><b>{String(index+1).padStart(2,'0')}</b><strong>{solution}</strong></article>)}</div>
+      ].map(solution=><article key={solution}><strong>{solution}</strong></article>)}</div>
       <small>AI execution is not live by default and requires a configured provider. Usage and cost reporting depend on returned provider data; no live voice service or automated savings are implied.</small>
       <small>Manager workspaces display measurable counts from their own recorded requests, assignments, customer connections, and execution events.</small>
       <button className="nx-button" onClick={enterBusiness}>Explore the Business Solutions Center ↗</button>

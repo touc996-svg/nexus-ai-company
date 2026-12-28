@@ -1,0 +1,3002 @@
+[
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (74+5)**2-74**2",
+    "expected": "765"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 5x + 74 = 99.",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([74,5,-74]))",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 74 km to cm",
+    "expected": "7400000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 74 ohms carries 5 amperes. What power in watts is dissipated?",
+    "expected": "1850"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 74 dollars. Sell 5 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "367"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (74+5)*3",
+    "expected": "237"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 74 livres après avoir donné 5 livres. Combien y en avait-il avant?",
+    "expected": "79"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "74 people each need 5 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "53"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (72+2)**2-72**2",
+    "expected": "292"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 2x + 72 = 76.",
+    "expected": "2"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([72,2,-72]))",
+    "expected": "2"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 72 km to cm",
+    "expected": "7200000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 72 ohms carries 2 amperes. What power in watts is dissipated?",
+    "expected": "288"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 72 dollars. Sell 2 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "141"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (72+2)*3",
+    "expected": "222"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 72 livres après avoir donné 2 livres. Combien y en avait-il avant?",
+    "expected": "74"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "72 people each need 2 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "21"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (33+5)**2-33**2",
+    "expected": "355"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 5x + 33 = 58.",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([33,5,-33]))",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 33 km to cm",
+    "expected": "3300000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 33 ohms carries 5 amperes. What power in watts is dissipated?",
+    "expected": "825"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 33 dollars. Sell 5 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "162"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (33+5)*3",
+    "expected": "114"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 33 livres après avoir donné 5 livres. Combien y en avait-il avant?",
+    "expected": "38"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "33 people each need 5 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "24"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (63+2)**2-63**2",
+    "expected": "256"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 2x + 63 = 67.",
+    "expected": "2"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([63,2,-63]))",
+    "expected": "2"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 63 km to cm",
+    "expected": "6300000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 63 ohms carries 2 amperes. What power in watts is dissipated?",
+    "expected": "252"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 63 dollars. Sell 2 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "123"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (63+2)*3",
+    "expected": "195"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 63 livres après avoir donné 2 livres. Combien y en avait-il avant?",
+    "expected": "65"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "63 people each need 2 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "18"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (77+3)**2-77**2",
+    "expected": "471"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 3x + 77 = 86.",
+    "expected": "3"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([77,3,-77]))",
+    "expected": "3"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 77 km to cm",
+    "expected": "7700000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 77 ohms carries 3 amperes. What power in watts is dissipated?",
+    "expected": "693"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 77 dollars. Sell 3 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "228"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (77+3)*3",
+    "expected": "240"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 77 livres après avoir donné 3 livres. Combien y en avait-il avant?",
+    "expected": "80"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "77 people each need 3 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "33"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (78+8)**2-78**2",
+    "expected": "1312"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 8x + 78 = 142.",
+    "expected": "8"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([78,8,-78]))",
+    "expected": "8"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 78 km to cm",
+    "expected": "7800000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 78 ohms carries 8 amperes. What power in watts is dissipated?",
+    "expected": "4992"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 78 dollars. Sell 8 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "621"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (78+8)*3",
+    "expected": "258"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 78 livres après avoir donné 8 livres. Combien y en avait-il avant?",
+    "expected": "86"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "78 people each need 8 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "90"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (28+6)**2-28**2",
+    "expected": "372"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 6x + 28 = 64.",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([28,6,-28]))",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 28 km to cm",
+    "expected": "2800000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 28 ohms carries 6 amperes. What power in watts is dissipated?",
+    "expected": "1008"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 28 dollars. Sell 6 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "165"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (28+6)*3",
+    "expected": "102"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 28 livres après avoir donné 6 livres. Combien y en avait-il avant?",
+    "expected": "34"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "28 people each need 6 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "24"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (47+6)**2-47**2",
+    "expected": "600"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 6x + 47 = 83.",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([47,6,-47]))",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 47 km to cm",
+    "expected": "4700000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 47 ohms carries 6 amperes. What power in watts is dissipated?",
+    "expected": "1692"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 47 dollars. Sell 6 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "279"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (47+6)*3",
+    "expected": "159"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 47 livres après avoir donné 6 livres. Combien y en avait-il avant?",
+    "expected": "53"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "47 people each need 6 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "41"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (51+6)**2-51**2",
+    "expected": "648"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 6x + 51 = 87.",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([51,6,-51]))",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 51 km to cm",
+    "expected": "5100000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 51 ohms carries 6 amperes. What power in watts is dissipated?",
+    "expected": "1836"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 51 dollars. Sell 6 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "303"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (51+6)*3",
+    "expected": "171"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 51 livres après avoir donné 6 livres. Combien y en avait-il avant?",
+    "expected": "57"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "51 people each need 6 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "44"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (62+3)**2-62**2",
+    "expected": "381"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 3x + 62 = 71.",
+    "expected": "3"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([62,3,-62]))",
+    "expected": "3"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 62 km to cm",
+    "expected": "6200000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 62 ohms carries 3 amperes. What power in watts is dissipated?",
+    "expected": "558"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 62 dollars. Sell 3 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "183"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (62+3)*3",
+    "expected": "195"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 62 livres après avoir donné 3 livres. Combien y en avait-il avant?",
+    "expected": "65"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "62 people each need 3 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "27"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (70+3)**2-70**2",
+    "expected": "429"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 3x + 70 = 79.",
+    "expected": "3"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([70,3,-70]))",
+    "expected": "3"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 70 km to cm",
+    "expected": "7000000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 70 ohms carries 3 amperes. What power in watts is dissipated?",
+    "expected": "630"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 70 dollars. Sell 3 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "207"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (70+3)*3",
+    "expected": "219"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 70 livres après avoir donné 3 livres. Combien y en avait-il avant?",
+    "expected": "73"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "70 people each need 3 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "30"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (61+3)**2-61**2",
+    "expected": "375"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 3x + 61 = 70.",
+    "expected": "3"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([61,3,-61]))",
+    "expected": "3"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 61 km to cm",
+    "expected": "6100000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 61 ohms carries 3 amperes. What power in watts is dissipated?",
+    "expected": "549"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 61 dollars. Sell 3 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "180"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (61+3)*3",
+    "expected": "192"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 61 livres après avoir donné 3 livres. Combien y en avait-il avant?",
+    "expected": "64"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "61 people each need 3 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "27"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (79+5)**2-79**2",
+    "expected": "815"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 5x + 79 = 104.",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([79,5,-79]))",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 79 km to cm",
+    "expected": "7900000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 79 ohms carries 5 amperes. What power in watts is dissipated?",
+    "expected": "1975"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 79 dollars. Sell 5 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "392"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (79+5)*3",
+    "expected": "252"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 79 livres après avoir donné 5 livres. Combien y en avait-il avant?",
+    "expected": "84"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "79 people each need 5 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "57"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (39+5)**2-39**2",
+    "expected": "415"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 5x + 39 = 64.",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([39,5,-39]))",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 39 km to cm",
+    "expected": "3900000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 39 ohms carries 5 amperes. What power in watts is dissipated?",
+    "expected": "975"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 39 dollars. Sell 5 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "192"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (39+5)*3",
+    "expected": "132"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 39 livres après avoir donné 5 livres. Combien y en avait-il avant?",
+    "expected": "44"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "39 people each need 5 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "28"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (43+6)**2-43**2",
+    "expected": "552"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 6x + 43 = 79.",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([43,6,-43]))",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 43 km to cm",
+    "expected": "4300000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 43 ohms carries 6 amperes. What power in watts is dissipated?",
+    "expected": "1548"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 43 dollars. Sell 6 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "255"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (43+6)*3",
+    "expected": "147"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 43 livres après avoir donné 6 livres. Combien y en avait-il avant?",
+    "expected": "49"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "43 people each need 6 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "37"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (94+8)**2-94**2",
+    "expected": "1568"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 8x + 94 = 158.",
+    "expected": "8"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([94,8,-94]))",
+    "expected": "8"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 94 km to cm",
+    "expected": "9400000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 94 ohms carries 8 amperes. What power in watts is dissipated?",
+    "expected": "6016"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 94 dollars. Sell 8 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "749"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (94+8)*3",
+    "expected": "306"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 94 livres après avoir donné 8 livres. Combien y en avait-il avant?",
+    "expected": "102"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "94 people each need 8 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "108"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (14+9)**2-14**2",
+    "expected": "333"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 9x + 14 = 95.",
+    "expected": "9"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([14,9,-14]))",
+    "expected": "9"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 14 km to cm",
+    "expected": "1400000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 14 ohms carries 9 amperes. What power in watts is dissipated?",
+    "expected": "1134"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 14 dollars. Sell 9 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "123"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (14+9)*3",
+    "expected": "69"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 14 livres après avoir donné 9 livres. Combien y en avait-il avant?",
+    "expected": "23"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "14 people each need 9 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "18"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (76+7)**2-76**2",
+    "expected": "1113"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 7x + 76 = 125.",
+    "expected": "7"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([76,7,-76]))",
+    "expected": "7"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 76 km to cm",
+    "expected": "7600000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 76 ohms carries 7 amperes. What power in watts is dissipated?",
+    "expected": "3724"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 76 dollars. Sell 7 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "529"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (76+7)*3",
+    "expected": "249"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 76 livres après avoir donné 7 livres. Combien y en avait-il avant?",
+    "expected": "83"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "76 people each need 7 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "76"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (23+8)**2-23**2",
+    "expected": "432"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 8x + 23 = 87.",
+    "expected": "8"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([23,8,-23]))",
+    "expected": "8"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 23 km to cm",
+    "expected": "2300000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 23 ohms carries 8 amperes. What power in watts is dissipated?",
+    "expected": "1472"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 23 dollars. Sell 8 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "181"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (23+8)*3",
+    "expected": "93"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 23 livres après avoir donné 8 livres. Combien y en avait-il avant?",
+    "expected": "31"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "23 people each need 8 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "27"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Calculate (34+7)**2-34**2",
+    "expected": "525"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "math",
+    "prompt": "Find x if 7x + 34 = 83.",
+    "expected": "7"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([34,7,-34]))",
+    "expected": "7"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "Convert 34 km to cm",
+    "expected": "3400000"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "science",
+    "prompt": "A resistor of 34 ohms carries 7 amperes. What power in watts is dissipated?",
+    "expected": "1666"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "enterprise",
+    "prompt": "A product costs 34 dollars. Sell 7 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "235"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Kalkile (34+7)*3",
+    "expected": "123"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "multilingual",
+    "prompt": "Il reste 34 livres après avoir donné 7 livres. Combien y en avait-il avant?",
+    "expected": "41"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "reasoning",
+    "prompt": "34 people each need 7 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "34"
+  },
+  {
+    "suite": "challenge09-2029",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (47+8)**2-47**2",
+    "expected": "816"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 8x + 47 = 111.",
+    "expected": "8"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([47,8,-47]))",
+    "expected": "8"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 47 km to cm",
+    "expected": "4700000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 47 ohms carries 8 amperes. What power in watts is dissipated?",
+    "expected": "3008"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 47 dollars. Sell 8 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "373"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (47+8)*3",
+    "expected": "165"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 47 livres après avoir donné 8 livres. Combien y en avait-il avant?",
+    "expected": "55"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "47 people each need 8 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "54"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (60+7)**2-60**2",
+    "expected": "889"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 7x + 60 = 109.",
+    "expected": "7"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([60,7,-60]))",
+    "expected": "7"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 60 km to cm",
+    "expected": "6000000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 60 ohms carries 7 amperes. What power in watts is dissipated?",
+    "expected": "2940"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 60 dollars. Sell 7 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "417"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (60+7)*3",
+    "expected": "201"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 60 livres après avoir donné 7 livres. Combien y en avait-il avant?",
+    "expected": "67"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "60 people each need 7 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "60"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (58+5)**2-58**2",
+    "expected": "605"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 5x + 58 = 83.",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([58,5,-58]))",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 58 km to cm",
+    "expected": "5800000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 58 ohms carries 5 amperes. What power in watts is dissipated?",
+    "expected": "1450"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 58 dollars. Sell 5 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "287"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (58+5)*3",
+    "expected": "189"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 58 livres après avoir donné 5 livres. Combien y en avait-il avant?",
+    "expected": "63"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "58 people each need 5 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "42"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (75+8)**2-75**2",
+    "expected": "1264"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 8x + 75 = 139.",
+    "expected": "8"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([75,8,-75]))",
+    "expected": "8"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 75 km to cm",
+    "expected": "7500000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 75 ohms carries 8 amperes. What power in watts is dissipated?",
+    "expected": "4800"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 75 dollars. Sell 8 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "597"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (75+8)*3",
+    "expected": "249"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 75 livres après avoir donné 8 livres. Combien y en avait-il avant?",
+    "expected": "83"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "75 people each need 8 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "86"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (11+4)**2-11**2",
+    "expected": "104"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 4x + 11 = 27.",
+    "expected": "4"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([11,4,-11]))",
+    "expected": "4"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 11 km to cm",
+    "expected": "1100000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 11 ohms carries 4 amperes. What power in watts is dissipated?",
+    "expected": "176"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 11 dollars. Sell 4 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "41"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (11+4)*3",
+    "expected": "45"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 11 livres après avoir donné 4 livres. Combien y en avait-il avant?",
+    "expected": "15"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "11 people each need 4 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "7"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (71+5)**2-71**2",
+    "expected": "735"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 5x + 71 = 96.",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([71,5,-71]))",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 71 km to cm",
+    "expected": "7100000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 71 ohms carries 5 amperes. What power in watts is dissipated?",
+    "expected": "1775"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 71 dollars. Sell 5 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "352"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (71+5)*3",
+    "expected": "228"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 71 livres après avoir donné 5 livres. Combien y en avait-il avant?",
+    "expected": "76"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "71 people each need 5 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "51"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (98+8)**2-98**2",
+    "expected": "1632"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 8x + 98 = 162.",
+    "expected": "8"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([98,8,-98]))",
+    "expected": "8"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 98 km to cm",
+    "expected": "9800000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 98 ohms carries 8 amperes. What power in watts is dissipated?",
+    "expected": "6272"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 98 dollars. Sell 8 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "781"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (98+8)*3",
+    "expected": "318"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 98 livres après avoir donné 8 livres. Combien y en avait-il avant?",
+    "expected": "106"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "98 people each need 8 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "112"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (69+6)**2-69**2",
+    "expected": "864"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 6x + 69 = 105.",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([69,6,-69]))",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 69 km to cm",
+    "expected": "6900000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 69 ohms carries 6 amperes. What power in watts is dissipated?",
+    "expected": "2484"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 69 dollars. Sell 6 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "411"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (69+6)*3",
+    "expected": "225"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 69 livres après avoir donné 6 livres. Combien y en avait-il avant?",
+    "expected": "75"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "69 people each need 6 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "60"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (66+3)**2-66**2",
+    "expected": "405"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 3x + 66 = 75.",
+    "expected": "3"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([66,3,-66]))",
+    "expected": "3"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 66 km to cm",
+    "expected": "6600000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 66 ohms carries 3 amperes. What power in watts is dissipated?",
+    "expected": "594"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 66 dollars. Sell 3 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "195"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (66+3)*3",
+    "expected": "207"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 66 livres après avoir donné 3 livres. Combien y en avait-il avant?",
+    "expected": "69"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "66 people each need 3 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "29"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (59+5)**2-59**2",
+    "expected": "615"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 5x + 59 = 84.",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([59,5,-59]))",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 59 km to cm",
+    "expected": "5900000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 59 ohms carries 5 amperes. What power in watts is dissipated?",
+    "expected": "1475"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 59 dollars. Sell 5 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "292"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (59+5)*3",
+    "expected": "192"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 59 livres après avoir donné 5 livres. Combien y en avait-il avant?",
+    "expected": "64"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "59 people each need 5 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "43"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (27+9)**2-27**2",
+    "expected": "567"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 9x + 27 = 108.",
+    "expected": "9"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([27,9,-27]))",
+    "expected": "9"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 27 km to cm",
+    "expected": "2700000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 27 ohms carries 9 amperes. What power in watts is dissipated?",
+    "expected": "2187"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 27 dollars. Sell 9 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "240"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (27+9)*3",
+    "expected": "108"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 27 livres après avoir donné 9 livres. Combien y en avait-il avant?",
+    "expected": "36"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "27 people each need 9 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "35"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (88+9)**2-88**2",
+    "expected": "1665"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 9x + 88 = 169.",
+    "expected": "9"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([88,9,-88]))",
+    "expected": "9"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 88 km to cm",
+    "expected": "8800000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 88 ohms carries 9 amperes. What power in watts is dissipated?",
+    "expected": "7128"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 88 dollars. Sell 9 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "789"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (88+9)*3",
+    "expected": "291"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 88 livres après avoir donné 9 livres. Combien y en avait-il avant?",
+    "expected": "97"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "88 people each need 9 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "114"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (49+6)**2-49**2",
+    "expected": "624"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 6x + 49 = 85.",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([49,6,-49]))",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 49 km to cm",
+    "expected": "4900000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 49 ohms carries 6 amperes. What power in watts is dissipated?",
+    "expected": "1764"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 49 dollars. Sell 6 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "291"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (49+6)*3",
+    "expected": "165"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 49 livres après avoir donné 6 livres. Combien y en avait-il avant?",
+    "expected": "55"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "49 people each need 6 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "42"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (22+7)**2-22**2",
+    "expected": "357"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 7x + 22 = 71.",
+    "expected": "7"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([22,7,-22]))",
+    "expected": "7"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 22 km to cm",
+    "expected": "2200000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 22 ohms carries 7 amperes. What power in watts is dissipated?",
+    "expected": "1078"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 22 dollars. Sell 7 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "151"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (22+7)*3",
+    "expected": "87"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 22 livres après avoir donné 7 livres. Combien y en avait-il avant?",
+    "expected": "29"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "22 people each need 7 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "22"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (85+3)**2-85**2",
+    "expected": "519"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 3x + 85 = 94.",
+    "expected": "3"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([85,3,-85]))",
+    "expected": "3"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 85 km to cm",
+    "expected": "8500000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 85 ohms carries 3 amperes. What power in watts is dissipated?",
+    "expected": "765"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 85 dollars. Sell 3 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "252"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (85+3)*3",
+    "expected": "264"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 85 livres après avoir donné 3 livres. Combien y en avait-il avant?",
+    "expected": "88"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "85 people each need 3 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "37"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (65+6)**2-65**2",
+    "expected": "816"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 6x + 65 = 101.",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([65,6,-65]))",
+    "expected": "6"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 65 km to cm",
+    "expected": "6500000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 65 ohms carries 6 amperes. What power in watts is dissipated?",
+    "expected": "2340"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 65 dollars. Sell 6 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "387"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (65+6)*3",
+    "expected": "213"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 65 livres après avoir donné 6 livres. Combien y en avait-il avant?",
+    "expected": "71"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "65 people each need 6 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "56"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (18+9)**2-18**2",
+    "expected": "405"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 9x + 18 = 99.",
+    "expected": "9"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([18,9,-18]))",
+    "expected": "9"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 18 km to cm",
+    "expected": "1800000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 18 ohms carries 9 amperes. What power in watts is dissipated?",
+    "expected": "1458"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 18 dollars. Sell 9 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "159"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (18+9)*3",
+    "expected": "81"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 18 livres après avoir donné 9 livres. Combien y en avait-il avant?",
+    "expected": "27"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "18 people each need 9 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "24"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (77+7)**2-77**2",
+    "expected": "1127"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 7x + 77 = 126.",
+    "expected": "7"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([77,7,-77]))",
+    "expected": "7"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 77 km to cm",
+    "expected": "7700000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 77 ohms carries 7 amperes. What power in watts is dissipated?",
+    "expected": "3773"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 77 dollars. Sell 7 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "536"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (77+7)*3",
+    "expected": "252"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 77 livres après avoir donné 7 livres. Combien y en avait-il avant?",
+    "expected": "84"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "77 people each need 7 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "77"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (38+4)**2-38**2",
+    "expected": "320"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 4x + 38 = 54.",
+    "expected": "4"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([38,4,-38]))",
+    "expected": "4"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 38 km to cm",
+    "expected": "3800000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 38 ohms carries 4 amperes. What power in watts is dissipated?",
+    "expected": "608"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 38 dollars. Sell 4 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "149"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (38+4)*3",
+    "expected": "126"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 38 livres après avoir donné 4 livres. Combien y en avait-il avant?",
+    "expected": "42"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "38 people each need 4 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "22"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; H 1; H 1; H 1; H 1; H 1; H 1; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Calculate (70+5)**2-70**2",
+    "expected": "725"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "math",
+    "prompt": "Find x if 5x + 70 = 95.",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "coding",
+    "prompt": "Calculate sum(sorted([70,5,-70]))",
+    "expected": "5"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "Convert 70 km to cm",
+    "expected": "7000000"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "science",
+    "prompt": "A resistor of 70 ohms carries 5 amperes. What power in watts is dissipated?",
+    "expected": "1750"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "enterprise",
+    "prompt": "A product costs 70 dollars. Sell 5 units at twice cost. After a fixed fee of 3 dollars, what is profit?",
+    "expected": "347"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Kalkile (70+5)*3",
+    "expected": "225"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "multilingual",
+    "prompt": "Il reste 70 livres après avoir donné 5 livres. Combien y en avait-il avant?",
+    "expected": "75"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "reasoning",
+    "prompt": "70 people each need 5 tickets. Tickets come in packs of 7. Minimum packs?",
+    "expected": "50"
+  },
+  {
+    "suite": "challenge09-2030",
+    "domain": "quantum_theory",
+    "prompt": "On 3 qubits initialized to zero, apply H 0; CX 0,1; CX 1,2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; Z 2; X 2. Probability of 100?",
+    "expected": "0.5"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "A triangle has base 12 and height 14. Find its area.",
+    "expected": "84"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "A cube has side length 6. What is its volume?",
+    "expected": "216"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "Find the greatest common divisor of 84 and 96.",
+    "expected": "12"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "What is the arithmetic mean of 6, 20, 34?",
+    "expected": "20"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "What is the remainder when 100 is divided by 14?",
+    "expected": "2"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "Python: what is 6 ^ 14?",
+    "expected": "8"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "What does Python sorted([6,14,16]) return?",
+    "expected": "[6, 14, 16]"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "Python: what is 6 & 14?",
+    "expected": "6"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A mass of 12 kg moves at 14 m/s. Kinetic energy in joules?",
+    "expected": "1176"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A block has mass 84 grams and volume 14 cubic centimeters. Density in g/cm3?",
+    "expected": "6"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A device uses 6 watts for 14 seconds. Energy in joules?",
+    "expected": "84"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "enterprise",
+    "prompt": "Buy 6 units at 14 dollars each and sell each for 30 dollars. Total gross profit?",
+    "expected": "96"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "enterprise",
+    "prompt": "A bill of 600 dollars receives a 14% discount. Final price?",
+    "expected": "516"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "Mwen pataje 84 mango egalman bay 14 moun. Konbyen chak moun jwenn?",
+    "expected": "6"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "On partage 84 euros également entre 6 personnes. Combien par personne?",
+    "expected": "14"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "Hay 6 cajas con 14 libros cada una. Se pierden 16 libros. ¿Cuántos quedan?",
+    "expected": "68"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "reasoning",
+    "prompt": "A tank starts with 84 liters. Each minute 14 liters drain. How many liters remain after 5 minutes?",
+    "expected": "14"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "reasoning",
+    "prompt": "A bus holds 14 passengers. There are 85 passengers. Minimum number of buses?",
+    "expected": "7"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "quantum_theory",
+    "prompt": "In a two-qubit Bell state (|00>+1|11>)/sqrt(2), probability of measuring 01? Return decimal.",
+    "expected": "0"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "memory",
+    "prompt": "Item 0 has code R6. Item 10 has code S14. Update only item 10 to T16. Return item 0 code.",
+    "expected": "R6"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "A triangle has base 34 and height 24. Find its area.",
+    "expected": "408"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "A cube has side length 17. What is its volume?",
+    "expected": "4913"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "Find the greatest common divisor of 408 and 136.",
+    "expected": "136"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "What is the arithmetic mean of 17, 41, 65?",
+    "expected": "41"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "What is the remainder when 416 is divided by 24?",
+    "expected": "8"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "Python: what is 17 ^ 24?",
+    "expected": "9"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "What does Python sorted([17,24,8]) return?",
+    "expected": "[8, 17, 24]"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "Python: what is 17 & 24?",
+    "expected": "16"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A mass of 34 kg moves at 24 m/s. Kinetic energy in joules?",
+    "expected": "9792"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A block has mass 408 grams and volume 24 cubic centimeters. Density in g/cm3?",
+    "expected": "17"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A device uses 17 watts for 24 seconds. Energy in joules?",
+    "expected": "408"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "enterprise",
+    "prompt": "Buy 17 units at 24 dollars each and sell each for 32 dollars. Total gross profit?",
+    "expected": "136"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "enterprise",
+    "prompt": "A bill of 1700 dollars receives a 24% discount. Final price?",
+    "expected": "1292"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "Mwen pataje 408 mango egalman bay 24 moun. Konbyen chak moun jwenn?",
+    "expected": "17"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "On partage 408 euros également entre 17 personnes. Combien par personne?",
+    "expected": "24"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "Hay 17 cajas con 24 libros cada una. Se pierden 8 libros. ¿Cuántos quedan?",
+    "expected": "400"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "reasoning",
+    "prompt": "A tank starts with 408 liters. Each minute 24 liters drain. How many liters remain after 16 minutes?",
+    "expected": "24"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "reasoning",
+    "prompt": "A bus holds 24 passengers. There are 409 passengers. Minimum number of buses?",
+    "expected": "18"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "quantum_theory",
+    "prompt": "In a two-qubit Bell state (|00>+-1|11>)/sqrt(2), probability of measuring 10? Return decimal.",
+    "expected": "0"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "memory",
+    "prompt": "Item 1 has code R17. Item 11 has code S24. Update only item 11 to T8. Return item 1 code.",
+    "expected": "R17"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "A triangle has base 10 and height 16. Find its area.",
+    "expected": "80"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "A cube has side length 5. What is its volume?",
+    "expected": "125"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "Find the greatest common divisor of 80 and 45.",
+    "expected": "5"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "What is the arithmetic mean of 5, 21, 37?",
+    "expected": "21"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "What is the remainder when 89 is divided by 16?",
+    "expected": "9"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "Python: what is 5 ^ 16?",
+    "expected": "21"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "What does Python sorted([5,16,9]) return?",
+    "expected": "[5, 9, 16]"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "Python: what is 5 & 16?",
+    "expected": "0"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A mass of 10 kg moves at 16 m/s. Kinetic energy in joules?",
+    "expected": "1280"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A block has mass 80 grams and volume 16 cubic centimeters. Density in g/cm3?",
+    "expected": "5"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A device uses 5 watts for 16 seconds. Energy in joules?",
+    "expected": "80"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "enterprise",
+    "prompt": "Buy 5 units at 16 dollars each and sell each for 25 dollars. Total gross profit?",
+    "expected": "45"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "enterprise",
+    "prompt": "A bill of 500 dollars receives a 16% discount. Final price?",
+    "expected": "420"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "Mwen pataje 80 mango egalman bay 16 moun. Konbyen chak moun jwenn?",
+    "expected": "5"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "On partage 80 euros également entre 5 personnes. Combien par personne?",
+    "expected": "16"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "Hay 5 cajas con 16 libros cada una. Se pierden 9 libros. ¿Cuántos quedan?",
+    "expected": "71"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "reasoning",
+    "prompt": "A tank starts with 80 liters. Each minute 16 liters drain. How many liters remain after 4 minutes?",
+    "expected": "16"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "reasoning",
+    "prompt": "A bus holds 16 passengers. There are 81 passengers. Minimum number of buses?",
+    "expected": "6"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "quantum_theory",
+    "prompt": "In a two-qubit Bell state (|00>+i|11>)/sqrt(2), probability of measuring 01? Return decimal.",
+    "expected": "0"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "memory",
+    "prompt": "Item 2 has code R5. Item 12 has code S16. Update only item 12 to T9. Return item 2 code.",
+    "expected": "R5"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "A triangle has base 6 and height 15. Find its area.",
+    "expected": "45"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "A cube has side length 3. What is its volume?",
+    "expected": "27"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "Find the greatest common divisor of 45 and 69.",
+    "expected": "3"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "What is the arithmetic mean of 3, 18, 33?",
+    "expected": "18"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "What is the remainder when 68 is divided by 15?",
+    "expected": "8"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "Python: what is 3 ^ 15?",
+    "expected": "12"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "What does Python sorted([3,15,23]) return?",
+    "expected": "[3, 15, 23]"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "Python: what is 3 & 15?",
+    "expected": "3"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A mass of 6 kg moves at 15 m/s. Kinetic energy in joules?",
+    "expected": "675"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A block has mass 45 grams and volume 15 cubic centimeters. Density in g/cm3?",
+    "expected": "3"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A device uses 3 watts for 15 seconds. Energy in joules?",
+    "expected": "45"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "enterprise",
+    "prompt": "Buy 3 units at 15 dollars each and sell each for 38 dollars. Total gross profit?",
+    "expected": "69"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "enterprise",
+    "prompt": "A bill of 300 dollars receives a 15% discount. Final price?",
+    "expected": "255"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "Mwen pataje 45 mango egalman bay 15 moun. Konbyen chak moun jwenn?",
+    "expected": "3"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "On partage 45 euros également entre 3 personnes. Combien par personne?",
+    "expected": "15"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "Hay 3 cajas con 15 libros cada una. Se pierden 23 libros. ¿Cuántos quedan?",
+    "expected": "22"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "reasoning",
+    "prompt": "A tank starts with 45 liters. Each minute 15 liters drain. How many liters remain after 2 minutes?",
+    "expected": "15"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "reasoning",
+    "prompt": "A bus holds 15 passengers. There are 46 passengers. Minimum number of buses?",
+    "expected": "4"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "quantum_theory",
+    "prompt": "In a two-qubit Bell state (|00>+-i|11>)/sqrt(2), probability of measuring 10? Return decimal.",
+    "expected": "0"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "memory",
+    "prompt": "Item 3 has code R3. Item 13 has code S15. Update only item 13 to T23. Return item 3 code.",
+    "expected": "R3"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "A triangle has base 46 and height 8. Find its area.",
+    "expected": "184"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "A cube has side length 23. What is its volume?",
+    "expected": "12167"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "Find the greatest common divisor of 184 and 253.",
+    "expected": "23"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "What is the arithmetic mean of 23, 31, 39?",
+    "expected": "31"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "math",
+    "prompt": "What is the remainder when 195 is divided by 8?",
+    "expected": "3"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "Python: what is 23 ^ 8?",
+    "expected": "31"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "What does Python sorted([23,8,11]) return?",
+    "expected": "[8, 11, 23]"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "coding",
+    "prompt": "Python: what is 23 & 8?",
+    "expected": "0"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A mass of 46 kg moves at 8 m/s. Kinetic energy in joules?",
+    "expected": "1472"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A block has mass 184 grams and volume 8 cubic centimeters. Density in g/cm3?",
+    "expected": "23"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "science",
+    "prompt": "A device uses 23 watts for 8 seconds. Energy in joules?",
+    "expected": "184"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "enterprise",
+    "prompt": "Buy 23 units at 8 dollars each and sell each for 19 dollars. Total gross profit?",
+    "expected": "253"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "enterprise",
+    "prompt": "A bill of 2300 dollars receives a 8% discount. Final price?",
+    "expected": "2116"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "Mwen pataje 184 mango egalman bay 8 moun. Konbyen chak moun jwenn?",
+    "expected": "23"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "On partage 184 euros également entre 23 personnes. Combien par personne?",
+    "expected": "8"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "multilingual",
+    "prompt": "Hay 23 cajas con 8 libros cada una. Se pierden 11 libros. ¿Cuántos quedan?",
+    "expected": "173"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "reasoning",
+    "prompt": "A tank starts with 184 liters. Each minute 8 liters drain. How many liters remain after 22 minutes?",
+    "expected": "8"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "reasoning",
+    "prompt": "A bus holds 8 passengers. There are 185 passengers. Minimum number of buses?",
+    "expected": "24"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "quantum_theory",
+    "prompt": "In a two-qubit Bell state (|00>+1|11>)/sqrt(2), probability of measuring 11? Return decimal.",
+    "expected": "0.5"
+  },
+  {
+    "suite": "generalization-2027",
+    "domain": "memory",
+    "prompt": "Item 4 has code R23. Item 14 has code S8. Update only item 14 to T11. Return item 4 code.",
+    "expected": "R23"
+  }
+]

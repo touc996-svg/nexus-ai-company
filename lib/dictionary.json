@@ -955,10 +955,6 @@
     "Connexion d’entreprise",
     "Acceso corporativo"
   ],
-  "Enable two-step verification before joining the team.": [
-    "Activez la vérification en deux étapes avant de rejoindre l’équipe.",
-    "Activa la verificación en dos pasos antes de unirte al equipo."
-  ],
   "Generate invitation": [
     "Créer une invitation",
     "Crear invitación"
@@ -1015,10 +1011,6 @@
     "Utiliser un code d’invitation",
     "Usar código de invitación"
   ],
-  "Two-step verification enabled": [
-    "Vérification en deux étapes activée",
-    "Verificación en dos pasos activada"
-  ],
   "Check your username and password.": [
     "Vérifiez votre nom d’utilisateur et votre mot de passe.",
     "Verifica tu nombre de usuario y contraseña."
@@ -1030,10 +1022,6 @@
   "Create your account": [
     "Créez votre compte",
     "Crea tu cuenta"
-  ],
-  "Authenticator code": [
-    "Code de l’application d’authentification",
-    "Código del autenticador"
   ],
   "Copy code": [
     "Copier le code",
@@ -1059,14 +1047,6 @@
     "Confirmez votre connexion",
     "Verifica tu inicio de sesión"
   ],
-  "Scan with your authenticator or enter this key. Keep it private.": [
-    "Scannez avec votre application ou entrez cette clé. Gardez-la secrète.",
-    "Escanea con tu autenticador o introduce esta clave. Mantenla en privado."
-  ],
-  "Enter a new code from your authenticator.": [
-    "Entrez un nouveau code depuis votre application.",
-    "Introduce un código nuevo desde el autenticador."
-  ],
   "Test accounts only. Do not enter health information.": [
     "Comptes de test seulement. Ne saisissez aucune donnée médicale.",
     "Solo cuentas de prueba. No introduzcas información médica."
@@ -1075,17 +1055,9 @@
     "Accès",
     "Acceso"
   ],
-  "Team members must enable two-step verification first.": [
-    "Les membres doivent d’abord activer la vérification en deux étapes.",
-    "Los miembros deben activar la verificación en dos pasos primero."
-  ],
   "Too many attempts. Try again later.": [
     "Trop de tentatives. Réessayez plus tard.",
     "Demasiados intentos. Inténtalo más tarde."
-  ],
-  "Enable two-step verification": [
-    "Activer la vérification en deux étapes",
-    "Activar verificación en dos pasos"
   ],
   "Share privately with the recipient. Expires in 24 hours.": [
     "Envoyez ce code en privé. Il expire dans 24 heures.",
@@ -1094,10 +1066,6 @@
   "Create account": [
     "Créer un compte",
     "Crear cuenta"
-  ],
-  "Use the six-digit code from your authenticator.": [
-    "Entrez les six chiffres de votre application d’authentification.",
-    "Usa los seis dígitos de tu autenticador."
   ],
   "Remove access for": [
     "Retirer l’accès de",

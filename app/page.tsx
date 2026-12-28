@@ -140,6 +140,7 @@ function Dialog({
   }, [])
   return (
     <dialog
+      className="omega-dialog"
       ref={ref}
       onCancel={(e) => {
         e.preventDefault()
@@ -1068,7 +1069,7 @@ export default function Home({ access }: { access: Access }) {
           </div>
           <button className="nx-personal-primary" onClick={() => modal('ask')}><Sparkles size={17}/>{t('Ask Nexus','Mande Nexus')}</button>
         </div>
-        <div className="nx-personal-metrics">
+        <div className="omega-personal-body"><div className="nx-personal-metrics">
           {[
             {icon:CalendarCheck,label:t('Upcoming bookings','Randevou k ap vini'),count:up.length,target:'bookings'},
             {icon:Activity,label:t('In progress','An kou'),count:running.length,target:'bookings'},
@@ -1081,7 +1082,7 @@ export default function Home({ access }: { access: Access }) {
           <button onClick={()=>go('connected')}><Boxes size={18}/>{t('Connected services','Sèvis konekte')}</button>
           <button onClick={()=>go('history')}><History size={18}/>{t('Activity log','Istorik')}</button>
           <button onClick={switcher}><ShieldCheck size={18}/>{t('Account & access','Kont ak aksè')}</button>
-        </div>
+        </div></div>
       </section>
       {live ? (
         <section className={'hero ' + (provider(live.pid).sector === 'auto' ? 'automotive' : '')}>
@@ -1576,12 +1577,18 @@ export default function Home({ access }: { access: Access }) {
           </div>
           <button className="nx-personal-primary" onClick={()=>go('bookings')}><ClipboardList size={17}/>{t('Work queue','Dosye travay')}</button>
         </div>
-        <div className="nx-personal-actions">
+        <div className="omega-personal-body"><div className="nx-personal-metrics">
+          {[
+            {icon:ClipboardList,label:t('Open bookings','Dosye ouvè'),count:openJobs.length},
+            {icon:Activity,label:t('In progress','An kou'),count:running.length},
+            {icon:CalendarCheck,label:t('Completed','Fini'),count:orders.filter(x=>x.stage==='closed').length},
+          ].map(({icon:Icon,label,count})=><button key={label} className="nx-personal-metric" onClick={()=>go('bookings')}><Icon size={19}/><strong>{count}</strong><span>{label}</span><ChevronRight size={14}/></button>)}
+        </div><div className="nx-personal-actions">
           <button onClick={()=>modal('ask')}><Sparkles size={18}/>{t('Ask Nexus','Mande Nexus')}</button>
           <button onClick={()=>go('history')}><History size={18}/>{t('Activity log','Istorik')}</button>
           <button onClick={()=>go('connected')}><Boxes size={18}/>{t('Connected services','Sèvis konekte')}</button>
           <button onClick={switcher}><ShieldCheck size={18}/>{t('Account & access','Kont ak aksè')}</button>
-        </div>
+        </div></div>
       </section>}
       {page === 'monitor' && (
         <div className="callout">
@@ -1592,7 +1599,7 @@ export default function Home({ access }: { access: Access }) {
           )}
         </div>
       )}
-      <div className="grid stats">
+      {page!=='home'&&<div className="grid stats">
         {(page === 'monitor'
           ? [
               [t('Events', 'Evènman'), v.log.length],
@@ -1613,7 +1620,7 @@ export default function Home({ access }: { access: Access }) {
             <h2>{n}</h2>
           </div>
         ))}
-      </div>
+      </div>}
       {page !== 'monitor' && (
         <section className="card gap ncc-panel">
           {section(t('Work queue', 'Dosye travay'), 'bookings')}
@@ -2230,7 +2237,7 @@ export default function Home({ access }: { access: Access }) {
   }
   return (
     <div
-      className={'app nx-console ncc ' + (wait ? 'waiting' : '')}
+      className={'app nx-console ncc omega-personal-experience '+(client?'omega-customer':'omega-employee')+' ' + (wait ? 'waiting' : '')}
       style={
         {
           '--ink': 'var(--ncc-text)',

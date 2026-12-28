@@ -24,7 +24,7 @@ const snapshot = <T extends { id: string }>(data: T[]) =>
 
 export async function hub(q: SQL, box: Vault, req: RequestInfo) {
   const { cookie, uid, office, now, body } = req
-  const user = await authenticate(q, cookie, now, !!body)
+  const user = await authenticate(q, cookie, now, true)
   requireAccess(uid === user.id, 'signin', 401)
   const role = office ? await membership(q, uid, office, user.strong) : 'customer'
   await scope(q, uid, office)

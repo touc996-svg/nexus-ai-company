@@ -40,6 +40,7 @@ export type AIConfig = {
   embeddingModel?: string
   voiceModel?: string
   responseTokens?: number
+  workforceProvider?: AIConfig
 }
 export type ProviderUsage = { inputTokens: number | null; outputTokens: number | null; latencyMs: number }
 export function aiConfig(env: NodeJS.ProcessEnv = process.env): AIConfig {
@@ -69,7 +70,11 @@ export function aiConfig(env: NodeJS.ProcessEnv = process.env): AIConfig {
   if (provider === 'none') url = ''
   const embeddingModel = env.NEXUS_EMBEDDING_MODEL?.trim() || undefined
   if (embeddingModel && embeddingModel.length > 120) throw Error('Invalid NEXUS_EMBEDDING_MODEL')
-  if (provider === 'none') return { provider, model, url, embeddingModel }
+  // Dedicated, opt-in text-only route; never a general model fallback.
+  const workforceProvider:AIConfig|undefined=env.NEXUS_GEMINI_WORKFORCE_FREE_ONLY==='1'&&env.GEMINI_API_KEY?{
+    provider:'gemini',model:'gemini-3.1-flash-lite',url:'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key='+encodeURIComponent(env.GEMINI_API_KEY),key:env.GEMINI_API_KEY,inputPricePerMillion:0,outputPricePerMillion:0
+  }:undefined
+  if (provider === 'none') return { provider, model, url, embeddingModel, workforceProvider }
   const price = (name: string) => {
     const value = env[name]
     if (value === undefined || value === '') return undefined
@@ -85,7 +90,7 @@ export function aiConfig(env: NodeJS.ProcessEnv = process.env): AIConfig {
     throw Error('The model endpoint requires HTTPS')
   const voiceModel=env.NEXUS_VOICE_MODEL?.trim()||undefined
   if(voiceModel&&voiceModel.length>120)throw Error('Invalid NEXUS_VOICE_MODEL')
-  const settings: AIConfig = { provider, model, key, url, inputPricePerMillion, outputPricePerMillion, embeddingModel, voiceModel }
+  const settings: AIConfig = { provider, model, key, url, inputPricePerMillion, outputPricePerMillion, embeddingModel, voiceModel, workforceProvider }
   if (env.AI_ROUTING_CANDIDATES) {
     const candidates = z.array(z.object({
       provider: z.enum(['openai','azure','gemini','anthropic','ollama']),
@@ -291,7 +296,7 @@ export async function modelAnswer(
       ? {
           model: settings.model,
           store: false,
-          max_output_tokens: 1200,
+          max_output_tokens: settings.responseTokens || 1200,
           input: [
             { role: 'system', content: system },
             { role: 'user', content },
@@ -301,7 +306,7 @@ export async function modelAnswer(
       : settings.provider === 'azure'
         ? {
             model: settings.model,
-            max_tokens: 1200,
+            max_tokens: settings.responseTokens || 1200,
             messages: [
               { role: 'system', content: system },
               { role: 'user', content },
@@ -312,18 +317,34 @@ export async function modelAnswer(
           ? {
               systemInstruction: { parts: [{ text: system }] },
               contents: [{ role: 'user', parts: [{ text: content }] }],
-              generationConfig: { maxOutputTokens: 1200, responseMimeType: 'application/json' },
+              generationConfig: {
+                maxOutputTokens: settings.responseTokens || 1200,
+                responseMimeType: 'application/json',
+                responseJsonSchema: {
+                  ...schema,
+                  properties: {
+                    answer: { type: 'string', description: 'A nonempty, concise answer in the requested language, at most 6000 characters.' },
+                    citations: {
+                      type: 'array',
+                      maxItems: sources.length ? 8 : 0,
+                      items: sources.length ? { type: 'string', enum: [...new Set(sources.map(source => source.id))] } : { type: 'string' },
+                    },
+                    handoff: { type: 'boolean', description: 'True if a human must review missing or uncertain evidence, otherwise false.' },
+                  },
+                },
+              },
             }
           : settings.provider === 'anthropic'
             ? {
                 model: settings.model,
-                max_tokens: 1200,
+                max_tokens: settings.responseTokens || 1200,
                 system,
                 messages: [{ role: 'user', content }],
               }
             : {
                 model: settings.model,
                 stream: false,
+                ...(settings.responseTokens ? {keep_alive:"15m"} : {}),
                 ...(settings.model.startsWith('qwen3') ? {think:false} : {}),
                 format: schema,
                 messages: [
@@ -384,9 +405,11 @@ export async function modelAnswer(
         : rawUsage?.output_tokens
   const validTokens = (value: unknown): number | null =>
     Number.isSafeInteger(value) && Number(value) >= 0 ? Number(value) : null
+  const outputTokens = validTokens(rawOutput)
+  const thoughtTokens = settings.provider === 'gemini' ? validTokens(rawUsage?.thoughtsTokenCount ?? 0) : 0
   await onUsage?.({
     inputTokens: validTokens(rawInput),
-    outputTokens: validTokens(rawOutput),
+    outputTokens: outputTokens === null || thoughtTokens === null ? null : validTokens(outputTokens + thoughtTokens),
     latencyMs: Math.max(0, Date.now() - startedAt),
   })
   const text =
@@ -399,7 +422,7 @@ export async function modelAnswer(
       : settings.provider === 'azure'
         ? data.choices?.[0]?.message?.content
         : settings.provider === 'gemini'
-          ? data.candidates?.[0]?.content?.parts?.map((p: any) => p.text || '').join('')
+          ? data.candidates?.[0]?.content?.parts?.filter((p: any) => p.thought !== true && typeof p.text === 'string').map((p: any) => p.text).join('')
           : settings.provider === 'anthropic'
             ? data.content?.map((p: any) => p.text || '').join('')
             : data.message?.content
@@ -443,7 +466,7 @@ export function assistant(db: Store, box: Vault, settings: AIConfig, request: ty
         const role = await canUse(q, uid, target, u.strong)
         await scope(q, uid, target)
         docs = await loadKnowledgeSources(q, box, target, role === 'customer' ? 'customer' : 'staff')
-        if(c.useMemory && role !== 'customer') memories=await recallMemory(q,uid,target,c.question,now)
+        if(c.useMemory && role !== 'customer') memories=await recallMemory(q,box,uid,target,c.question,now)
         const [activePrompt] = await q(
           "SELECT instructions FROM nexus_prompt_versions WHERE office=$1 AND status='active' ORDER BY promoted_at DESC NULLS LAST,version DESC LIMIT 1",
           [target],
@@ -451,7 +474,7 @@ export function assistant(db: Store, box: Vault, settings: AIConfig, request: ty
         promptInstructions = activePrompt?.instructions || ''
       }
       await audit(q, uid, 'assistant.query', true, target || undefined)
-      const graphIds=target?await graphRelatedSourceIds(q,target,c.question):[]
+      const graphIds=target?await graphRelatedSourceIds(q,target,c.question,docs.map(d=>d.id)):[]
       return {
         orders: view.data.orders.filter((b) => !target || b.pid === target).slice(0, 30),
         reminders: target ? [] : view.data.reminders,
@@ -495,7 +518,7 @@ export function assistant(db: Store, box: Vault, settings: AIConfig, request: ty
       const inputCharacters = JSON.stringify({
         question: c.question, language: c.language, facts, sources: source, memories:context.memories,
       }).length + 3000
-      const selected:AIConfig=c.voice&&settings.provider==='ollama'&&settings.voiceModel?{...settings,model:settings.voiceModel,responseTokens:384,fallbackProviders:undefined}:settings
+      const selected:AIConfig=c.voice&&settings.provider==='ollama'&&settings.voiceModel?{...settings,model:settings.voiceModel,responseTokens:192,fallbackProviders:undefined}:settings
       const route = await routeModelAndReserve(db, targetOffice, selected, inputCharacters, now)
       let accountingAttempted = false
       try {
@@ -555,6 +578,10 @@ export async function handoff(
 ) {
   await canUse(q, uid, office, strong)
   await scope(q, uid, office)
+  return persistAuthorizedHandoff(q,box,uid,office,message,now)
+}
+// Call only after checking the principal against the tenant and establishing RLS scope.
+export async function persistAuthorizedHandoff(q:SQL,box:Vault,uid:number,office:string,message:string,now:number){
   requireAccess(message.trim().length > 0 && message.length <= 2000, 'invalid', 400)
   const id = randomUUID()
   await q('INSERT INTO handoffs(id,office,uid,payload,created) VALUES($1,$2,$3,$4,$5)', [

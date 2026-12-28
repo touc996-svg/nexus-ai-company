@@ -1,0 +1,6860 @@
+{
+  "scope": "Tool availability maps to bounded functional evidence, not completion of the full capability acceptance gate. No production validation or accredited certification is asserted.",
+  "incrementBaselineTree": "6d0bf653484127269928f05848da81b0862053e6",
+  "program": "NEXUS ΩMEGA SINGULARITY 180",
+  "baselineTree": "5cb6856cce90449061ca4f58696191d5c8620841",
+  "centers": [
+    {
+      "id": "C01",
+      "title": "ΩMEGA Global Command Center",
+      "primaryCapabilities": [
+        17,
+        59,
+        129
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Live Intelligence Center",
+      "primaryCapabilities": [
+        3,
+        57,
+        68,
+        137,
+        140
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "AI Conversation Center",
+      "primaryCapabilities": [
+        53,
+        138,
+        139,
+        141,
+        142
+      ]
+    },
+    {
+      "id": "C04",
+      "title": "Agent Control Center",
+      "primaryCapabilities": [
+        2,
+        22,
+        29,
+        45,
+        55
+      ]
+    },
+    {
+      "id": "C05",
+      "title": "Autonomous Mission Center",
+      "primaryCapabilities": [
+        18,
+        33,
+        69,
+        147,
+        160
+      ]
+    },
+    {
+      "id": "C06",
+      "title": "Business Operations Center",
+      "primaryCapabilities": [
+        19,
+        21,
+        25,
+        26,
+        56,
+        67,
+        113,
+        117,
+        143,
+        145,
+        146,
+        163,
+        164,
+        167,
+        168,
+        169,
+        173
+      ]
+    },
+    {
+      "id": "C07",
+      "title": "Financial Intelligence Center",
+      "primaryCapabilities": [
+        39,
+        47,
+        48,
+        49,
+        50,
+        51,
+        144,
+        170
+      ]
+    },
+    {
+      "id": "C08",
+      "title": "Customer Intelligence Center",
+      "primaryCapabilities": [
+        54,
+        165,
+        166,
+        172,
+        178
+      ]
+    },
+    {
+      "id": "C09",
+      "title": "Knowledge and Memory Center",
+      "primaryCapabilities": [
+        20,
+        43,
+        44,
+        58,
+        74,
+        104,
+        120
+      ]
+    },
+    {
+      "id": "C10",
+      "title": "Research and Discovery Laboratory",
+      "primaryCapabilities": [
+        9,
+        11,
+        14,
+        16,
+        38,
+        127,
+        131,
+        133,
+        135,
+        154,
+        155,
+        159,
+        174
+      ]
+    },
+    {
+      "id": "C11",
+      "title": "Quantum Research Laboratory",
+      "primaryCapabilities": [
+        64
+      ]
+    },
+    {
+      "id": "C12",
+      "title": "Model Training Studio",
+      "primaryCapabilities": [
+        4,
+        8,
+        41,
+        42,
+        71,
+        72,
+        73,
+        76,
+        80,
+        148,
+        157,
+        158,
+        161
+      ]
+    },
+    {
+      "id": "C13",
+      "title": "Developer Engineering Center",
+      "primaryCapabilities": [
+        6,
+        10,
+        37,
+        84,
+        96,
+        97,
+        98,
+        99,
+        118,
+        151,
+        156,
+        179
+      ]
+    },
+    {
+      "id": "C14",
+      "title": "Cloud Infrastructure Center",
+      "primaryCapabilities": [
+        31,
+        35,
+        83,
+        87,
+        107,
+        108,
+        111,
+        152
+      ]
+    },
+    {
+      "id": "C15",
+      "title": "DevOps Control Center",
+      "primaryCapabilities": [
+        70,
+        85,
+        86,
+        90,
+        100,
+        109,
+        110
+      ]
+    },
+    {
+      "id": "C16",
+      "title": "Cybersecurity Command Center",
+      "primaryCapabilities": [
+        7,
+        32,
+        52,
+        89,
+        91,
+        92,
+        93,
+        94,
+        162
+      ]
+    },
+    {
+      "id": "C17",
+      "title": "Data Engineering Center",
+      "primaryCapabilities": [
+        77,
+        78,
+        81,
+        103,
+        119,
+        122,
+        123,
+        124,
+        175,
+        176
+      ]
+    },
+    {
+      "id": "C18",
+      "title": "Analytics and Prediction Center",
+      "primaryCapabilities": [
+        5,
+        12,
+        13,
+        23,
+        24,
+        28,
+        82,
+        116,
+        132,
+        134,
+        136
+      ]
+    },
+    {
+      "id": "C19",
+      "title": "Enterprise Digital Twin Center",
+      "primaryCapabilities": [
+        1,
+        46,
+        60,
+        121,
+        149,
+        171
+      ]
+    },
+    {
+      "id": "C20",
+      "title": "Workflow Automation Studio",
+      "primaryCapabilities": [
+        65,
+        105
+      ]
+    },
+    {
+      "id": "C21",
+      "title": "Integration and Connector Center",
+      "primaryCapabilities": [
+        36,
+        40,
+        66,
+        95,
+        101,
+        102
+      ]
+    },
+    {
+      "id": "C22",
+      "title": "Marketplace and Agent Builder",
+      "primaryCapabilities": [
+        114,
+        115
+      ]
+    },
+    {
+      "id": "C23",
+      "title": "Governance and Compliance Center",
+      "primaryCapabilities": [
+        15,
+        30,
+        34,
+        61,
+        62,
+        63,
+        79,
+        106,
+        125,
+        126,
+        130,
+        150
+      ]
+    },
+    {
+      "id": "C24",
+      "title": "Engineering Evidence Center",
+      "primaryCapabilities": [
+        75,
+        128,
+        180
+      ]
+    },
+    {
+      "id": "C25",
+      "title": "System Health and Performance Center",
+      "primaryCapabilities": [
+        27,
+        88,
+        112,
+        153,
+        177
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": 1,
+      "name": "Enterprise Digital Twin",
+      "division": {
+        "id": "I",
+        "name": "Next-Generation Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security"
+      ],
+      "acceptance": "Capture scoped versioned entity snapshots, diff two versions and validate totals against source records; aggregate-only twin exists today.",
+      "center": "C19",
+      "sourceFiles": [
+        "app/omega-center.tsx",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 2,
+      "name": "Autonomous AI Workforce",
+      "division": {
+        "id": "I",
+        "name": "Next-Generation Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "execution",
+        "security",
+        "model"
+      ],
+      "acceptance": "Assign approved role to a persistent agent, perform authorized mission, cancel and revoke with audit; no unsupervised workforce claim.",
+      "center": "C04",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 3,
+      "name": "Multimodal Intelligence",
+      "division": {
+        "id": "I",
+        "name": "Next-Generation Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "model",
+        "data",
+        "security"
+      ],
+      "acceptance": "Process consented text/audio/image fixture with source metadata and output validation; report actual model and format limitations.",
+      "center": "C02",
+      "sourceFiles": [
+        "app/local-voice.ts",
+        "backend/batch8-voice.ts",
+        "backend/document-extraction.ts",
+        "backend/media.ts",
+        "backend/production-voice.ts",
+        "backend/streaming-asr.ts",
+        "backend/voice-inference.ts",
+        "backend/voice-memory.ts"
+      ],
+      "testFiles": [
+        "tests/media.test.ts",
+        "tests/predictive-voice.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 4,
+      "name": "Continuous Learning Engine",
+      "division": {
+        "id": "I",
+        "name": "Next-Generation Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "model",
+        "data",
+        "security"
+      ],
+      "acceptance": "Version feedback/dataset, compare held-out evaluation, approve promotion and rollback; training is different from feedback collection.",
+      "center": "C12",
+      "sourceFiles": [
+        "backend/learning.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 5,
+      "name": "Predictive Decision Intelligence",
+      "division": {
+        "id": "I",
+        "name": "Next-Generation Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "model",
+        "data",
+        151
+      ],
+      "acceptance": "Produce holdout-tested numerical forecast with baseline, error and uncertainty; approval for business decisions.",
+      "center": "C18",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 6,
+      "name": "Computer Use and Browser Intelligence",
+      "division": {
+        "id": "I",
+        "name": "Next-Generation Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "security",
+        "execution",
+        156
+      ],
+      "acceptance": "Operate isolated test browser against approved fixture, capture evidence and require approval for effects; no production browser autonomy yet.",
+      "center": "C13",
+      "sourceFiles": [
+        "backend/mcp-transport.ts",
+        "backend/mcp.ts",
+        "backend/python-isolation.ts"
+      ],
+      "testFiles": [
+        "tests/mcp.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "gap_or_adjacent_only"
+    },
+    {
+      "id": 7,
+      "name": "Autonomous Cyber Defense",
+      "division": {
+        "id": "I",
+        "name": "Next-Generation Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "security",
+        "execution",
+        162
+      ],
+      "acceptance": "Detect synthetic events, recommend containment and audit human-approved bounded action in test environment; no live offensive tooling.",
+      "center": "C16",
+      "sourceFiles": [
+        "backend/http-metrics.ts",
+        "backend/omega.ts",
+        "backend/otel.ts",
+        "backend/security.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/observability/alerts.yml",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/http-metrics.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "incidentCorrelation"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 8,
+      "name": "Universal Model Intelligence",
+      "division": {
+        "id": "I",
+        "name": "Next-Generation Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "model",
+        "security"
+      ],
+      "acceptance": "Route configured model by capability, cost, privacy and fallback; test provider denial before dispatch.",
+      "center": "C12",
+      "sourceFiles": [
+        "backend/ai.ts",
+        "backend/costs.ts",
+        "backend/production-usage.ts"
+      ],
+      "testFiles": [
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 9,
+      "name": "Deep Research and Discovery Engine",
+      "division": {
+        "id": "I",
+        "name": "Next-Generation Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "model",
+        "security"
+      ],
+      "acceptance": "Retrieve bounded cited evidence from approved sources, compare conflicting findings and flag missing provenance.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/omega.ts",
+        "backend/text-chunks.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "evidenceVerify"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 10,
+      "name": "NEXUS Developer Ecosystem",
+      "division": {
+        "id": "I",
+        "name": "Next-Generation Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "connectivity",
+        179
+      ],
+      "acceptance": "Produce versioned SDK/API example, contract tests and authorized local tool installation; no public marketplace certification.",
+      "center": "C13",
+      "sourceFiles": [
+        "backend/config.ts",
+        "backend/mcp-transport.ts",
+        "backend/mcp.ts",
+        "docs/OMEGA_API_REFERENCE.md",
+        "server.ts"
+      ],
+      "testFiles": [
+        "tests/mcp.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 11,
+      "name": "Artificial Metacognition Engine",
+      "division": {
+        "id": "II",
+        "name": "Advanced Reasoning"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "model",
+        155
+      ],
+      "acceptance": "Check explicit assertions, uncertainty and calibration on held-out fixtures; no claim of introspection or private reasoning access.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/omega-analysis.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "benchmarkComparison"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 12,
+      "name": "Counterfactual Intelligence",
+      "division": {
+        "id": "II",
+        "name": "Advanced Reasoning"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        151
+      ],
+      "acceptance": "Run controlled counterfactual scenario with fixed assumptions and compare outputs; distinguish causal identification from hypothetical.",
+      "center": "C18",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "controlled_queue_counterfactual"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 13,
+      "name": "Causal Intelligence Engine",
+      "division": {
+        "id": "II",
+        "name": "Advanced Reasoning"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        151
+      ],
+      "acceptance": "Recover known effect in randomized synthetic sample; report confidence and assumptions; refuse observational causal claims without design.",
+      "center": "C18",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "matched_pair_randomization"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 14,
+      "name": "Adversarial Intelligence Council",
+      "division": {
+        "id": "II",
+        "name": "Advanced Reasoning"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "model",
+        155,
+        162
+      ],
+      "acceptance": "Run distinct bounded critic evaluations on seeded misleading evidence and aggregate dissent; no automatic decision authority.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/omega.ts",
+        "backend/security.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "collective_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 15,
+      "name": "Evidence and Truth Verification Engine",
+      "division": {
+        "id": "II",
+        "name": "Advanced Reasoning"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        155
+      ],
+      "acceptance": "Validate claims against current source IDs and independent calculations; report conflicting and unsupported claims.",
+      "center": "C23",
+      "sourceFiles": [
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts",
+        "backend/text-chunks.ts"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts",
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "evidenceVerify"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 16,
+      "name": "Autonomous Discovery Laboratory",
+      "division": {
+        "id": "II",
+        "name": "Advanced Reasoning"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "model",
+        "data",
+        157
+      ],
+      "acceptance": "Register hypothesis, protocol, seeded experiment, results and reproducibility artifact; no claim of scientific discovery absent evidence.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/learning.ts",
+        "backend/omega.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "matched_pair_randomization"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 17,
+      "name": "Enterprise Nervous System",
+      "division": {
+        "id": "III",
+        "name": "Autonomous Enterprise Operations"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "execution",
+        78
+      ],
+      "acceptance": "Connect authorized business events to audited workflows with lag/duplicate handling and tenant scope.",
+      "center": "C01",
+      "sourceFiles": [
+        "app/omega-center.tsx",
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 18,
+      "name": "Autonomous Goal Execution Engine",
+      "division": {
+        "id": "III",
+        "name": "Autonomous Enterprise Operations"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "execution",
+        "security",
+        160
+      ],
+      "acceptance": "Execute goal as persisted dependency DAG with deadlines, budgets, checkpoints and approvals; demonstrate restart.",
+      "center": "C05",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts"
+      ],
+      "tools": [
+        "analysis_pipeline"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 19,
+      "name": "Self-Optimizing Business Processes",
+      "division": {
+        "id": "III",
+        "name": "Autonomous Enterprise Operations"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "execution",
+        "data",
+        5
+      ],
+      "acceptance": "Compare seeded workflow baseline and proposed change via measured KPI; stage and approve version before activation.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/automation.ts",
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "analysis_pipeline",
+        "controlled_queue_counterfactual"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 20,
+      "name": "Corporate Institutional Memory",
+      "division": {
+        "id": "III",
+        "name": "Autonomous Enterprise Operations"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security"
+      ],
+      "acceptance": "Store versioned institutional knowledge and scoped retrieval with retention and correction; prove access isolation.",
+      "center": "C09",
+      "sourceFiles": [
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/memory.ts",
+        "backend/text-chunks.ts",
+        "backend/voice-memory.ts",
+        "backend/voice-preview.ts"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts",
+        "tests/predictive-voice.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 21,
+      "name": "Autonomous Negotiation Intelligence",
+      "division": {
+        "id": "III",
+        "name": "Autonomous Enterprise Operations"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "model",
+        "security",
+        159
+      ],
+      "acceptance": "Simulate negotiation with explicit bounds, concessions and human review; no automatic contract agreement.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/crm.ts",
+        "backend/marketing.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/crm.test.ts",
+        "tests/sales-metrics.test.ts"
+      ],
+      "tools": [
+        "negotiation_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 22,
+      "name": "Human-AI Organizational Intelligence",
+      "division": {
+        "id": "III",
+        "name": "Autonomous Enterprise Operations"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "data",
+        2
+      ],
+      "acceptance": "Assign responsibilities across human and AI staff, record review, decision owner and revocation.",
+      "center": "C04",
+      "sourceFiles": [
+        "backend/administration.ts",
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/batch8.ts",
+        "backend/directory.ts",
+        "backend/production-collaboration.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/batch9.test.ts",
+        "tests/departments.test.ts"
+      ],
+      "tools": [
+        "workload_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 23,
+      "name": "Global Event Intelligence",
+      "division": {
+        "id": "IV",
+        "name": "Predictive Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "connectivity",
+        "data",
+        79
+      ],
+      "acceptance": "Ingest authorized event fixture, deduplicate, timestamp, classify and validate source reliability; no global feed fabricated.",
+      "center": "C18",
+      "sourceFiles": [
+        "backend/batch8-connectors.ts",
+        "backend/batch8-http.ts",
+        "backend/connector-oauth.ts",
+        "backend/market.ts",
+        "backend/marketing.ts"
+      ],
+      "testFiles": [
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/market.test.ts",
+        "tests/marketing.test.ts"
+      ],
+      "tools": [
+        "eventIntake"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 24,
+      "name": "Black Swan Early Warning System",
+      "division": {
+        "id": "IV",
+        "name": "Predictive Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        5,
+        23
+      ],
+      "acceptance": "Inject rare anomalies into seeded event stream and score false positives, misses and lead time; no prediction guarantees.",
+      "center": "C18",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "sensor_anomaly",
+        "streamingAnomaly"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 25,
+      "name": "Opportunity Discovery Radar",
+      "division": {
+        "id": "IV",
+        "name": "Predictive Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        9,
+        23
+      ],
+      "acceptance": "Rank evidenced opportunities with source and scored rationale on seeded dataset; compare human labels.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/crm.ts",
+        "backend/market.ts",
+        "backend/marketing.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/crm.test.ts",
+        "tests/market.test.ts",
+        "tests/marketing.test.ts",
+        "tests/sales-metrics.test.ts"
+      ],
+      "tools": [
+        "opportunity_ranking"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 26,
+      "name": "Supply Chain Foresight Engine",
+      "division": {
+        "id": "IV",
+        "name": "Predictive Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        5,
+        163
+      ],
+      "acceptance": "Forecast synthetic inventory demand/lead time and report forecast error and scenarios.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/crm.ts",
+        "backend/marketing.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/crm.test.ts",
+        "tests/omega.test.ts",
+        "tests/sales-metrics.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "inventory_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 27,
+      "name": "Enterprise Health Intelligence",
+      "division": {
+        "id": "IV",
+        "name": "Predictive Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        1,
+        5
+      ],
+      "acceptance": "Calculate scoped health metrics with documented denominators, missing values and alerts from persisted records.",
+      "center": "C25",
+      "sourceFiles": [
+        "app/omega-center.tsx",
+        "backend/http-metrics.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/otel.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/observability/alerts.yml"
+      ],
+      "testFiles": [
+        "tests/http-metrics.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "sla_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 28,
+      "name": "Strategic Future Navigator",
+      "division": {
+        "id": "IV",
+        "name": "Predictive Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        5,
+        12
+      ],
+      "acceptance": "Compare multiple strategies under explicit scenarios, quantify tradeoffs and require human selection.",
+      "center": "C18",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "controlled_queue_counterfactual",
+        "negotiation_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 29,
+      "name": "AI Agent Digital Identity",
+      "division": {
+        "id": "V",
+        "name": "Security and Governance"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "execution"
+      ],
+      "acceptance": "Bind immutable agent principal to tenant/version/grant, reject disabled or revoked identities and replay.",
+      "center": "C04",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/passkey-login.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 30,
+      "name": "Proof-Carrying AI Decisions",
+      "division": {
+        "id": "V",
+        "name": "Security and Governance"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        15,
+        155,
+        "security"
+      ],
+      "acceptance": "Attach source references, policy checks and calculation verification to decision receipt; independently replay bounded assertions.",
+      "center": "C23",
+      "sourceFiles": [
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/precision.ts",
+        "backend/security.ts",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "receipt_chain"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 31,
+      "name": "Sovereign Intelligence Architecture",
+      "division": {
+        "id": "V",
+        "name": "Security and Governance"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "model",
+        "data"
+      ],
+      "acceptance": "Prove local-only mode blocks remote inference and external egress; demonstrate tenant storage and operator-owned keys.",
+      "center": "C14",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/local-config.ts",
+        "backend/maintenance.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts",
+        "scripts/local-start.ts",
+        "scripts/recover-embedded-lock.ts"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/passkey-login.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 32,
+      "name": "AI Immune System",
+      "division": {
+        "id": "V",
+        "name": "Security and Governance"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "security",
+        7,
+        162
+      ],
+      "acceptance": "Detect adversarial prompt/permission anomalies, isolate fixture activity and produce reviewed security action.",
+      "center": "C16",
+      "sourceFiles": [
+        "backend/http-metrics.ts",
+        "backend/omega.ts",
+        "backend/otel.ts",
+        "backend/security.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/observability/alerts.yml",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/http-metrics.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "incidentCorrelation"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 33,
+      "name": "Reversible Intelligence Engine",
+      "division": {
+        "id": "V",
+        "name": "Security and Governance"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "execution",
+        155
+      ],
+      "acceptance": "Roll back reversible config/change in fixture; distinguish irreversible external side effects; refuse uncertain replay.",
+      "center": "C05",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/automation.ts",
+        "backend/omega.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 34,
+      "name": "Autonomous Compliance Intelligence",
+      "division": {
+        "id": "V",
+        "name": "Security and Governance"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        79,
+        180
+      ],
+      "acceptance": "Map approved policy requirements to evidence and findings; audit review and remediation; no regulatory certification.",
+      "center": "C23",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/omega.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/omega.test.ts",
+        "tests/passkey-login.test.ts"
+      ],
+      "tools": [
+        "obligation_calendar"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 35,
+      "name": "Self-Healing Cloud Infrastructure",
+      "division": {
+        "id": "VI",
+        "name": "Next-Generation Infrastructure"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "observability",
+        "security",
+        177
+      ],
+      "acceptance": "Inject service failure in isolated staging, recover using approved runbook, verify recovery/SLO without live infra mutation.",
+      "center": "C14",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "backend/http-metrics.ts",
+        "backend/otel.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "deploy/observability/alerts.yml",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "render.yaml",
+        "scripts/verify-infrastructure.mjs"
+      ],
+      "testFiles": [
+        "tests/http-metrics.test.ts",
+        "tests/infrastructure.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 36,
+      "name": "Distributed Intelligence Mesh",
+      "division": {
+        "id": "VI",
+        "name": "Next-Generation Infrastructure"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "connectivity",
+        "security",
+        160
+      ],
+      "acceptance": "Run authenticated multi-node delegation fixture with retry limits, revocation and partition recovery.",
+      "center": "C21",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/batch8.ts",
+        "backend/production-collaboration.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 37,
+      "name": "Autonomous Software Engineering Factory",
+      "division": {
+        "id": "VI",
+        "name": "Next-Generation Infrastructure"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "security",
+        "execution",
+        96,
+        99
+      ],
+      "acceptance": "Generate a scoped patch on isolated branch, run test gate and human review; no automatic push or untrusted shell.",
+      "center": "C13",
+      "sourceFiles": [
+        "backend/config.ts",
+        "backend/python-isolation.ts",
+        "docs/OMEGA_API_REFERENCE.md",
+        "server.ts"
+      ],
+      "testFiles": [
+        "tests/server.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "source_patch_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 38,
+      "name": "Synthetic Reality Laboratory",
+      "division": {
+        "id": "VI",
+        "name": "Next-Generation Infrastructure"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        151
+      ],
+      "acceptance": "Create deterministic synthetic scenario simulator with seed and validation, separate simulation from production state.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "controlled_queue_counterfactual"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 39,
+      "name": "Autonomous FinOps Intelligence",
+      "division": {
+        "id": "VI",
+        "name": "Next-Generation Infrastructure"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "observability",
+        "security"
+      ],
+      "acceptance": "Compare measured usage and configured cost budget, alert on variance, block first excess provider call.",
+      "center": "C07",
+      "sourceFiles": [
+        "backend/billing.ts",
+        "backend/costs.ts",
+        "backend/http-metrics.ts",
+        "backend/otel.ts",
+        "backend/production-usage.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/observability/alerts.yml"
+      ],
+      "testFiles": [
+        "tests/batch9.test.ts",
+        "tests/http-metrics.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 40,
+      "name": "Federated Enterprise Intelligence",
+      "division": {
+        "id": "VI",
+        "name": "Next-Generation Infrastructure"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        "security",
+        36
+      ],
+      "acceptance": "Exchange only approved summaries between mock organizations; prove no raw data sharing and revocation.",
+      "center": "C21",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/batch8.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/passkeys.ts",
+        "backend/production-collaboration.ts",
+        "backend/security.ts"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/passkey-login.test.ts"
+      ],
+      "tools": [
+        "federatedSummary"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 41,
+      "name": "Adaptive Cognitive Architecture",
+      "division": {
+        "id": "VII",
+        "name": "Cognitive Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "model",
+        "execution",
+        11
+      ],
+      "acceptance": "Adapt selected strategy based on measured task feedback in sandbox; preserve constraints and explicit version selection.",
+      "center": "C12",
+      "sourceFiles": [
+        "app/local-voice.ts",
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/batch8-voice.ts",
+        "backend/production-voice.ts",
+        "backend/streaming-asr.ts",
+        "backend/voice-inference.ts",
+        "backend/voice-memory.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/predictive-voice.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 42,
+      "name": "Cross-Domain Intelligence Transfer",
+      "division": {
+        "id": "VII",
+        "name": "Cognitive Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        "model",
+        75
+      ],
+      "acceptance": "Evaluate source-domain vs transfer-domain performance on disjoint held-out tasks; disclose negative transfer.",
+      "center": "C12",
+      "sourceFiles": [
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/learning.ts",
+        "backend/text-chunks.ts"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "crossDomainTransfer"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 43,
+      "name": "Autonomous Knowledge Acquisition",
+      "division": {
+        "id": "VII",
+        "name": "Cognitive Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security",
+        9
+      ],
+      "acceptance": "Authorized ingestion validates file type/size, provenance and dedup, rejects malicious content and stale access.",
+      "center": "C09",
+      "sourceFiles": [
+        "backend/document-extraction.ts",
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/media.ts",
+        "backend/text-chunks.ts"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts",
+        "tests/media.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 44,
+      "name": "Intelligent Forgetting Engine",
+      "division": {
+        "id": "VII",
+        "name": "Cognitive Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security",
+        79
+      ],
+      "acceptance": "Expire scoped retrieval after retention decision, preserve required audit and verify deletion/key rotation policy; active retention scheduler gap.",
+      "center": "C09",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/memory.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts",
+        "backend/voice-memory.ts",
+        "backend/voice-preview.ts"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/passkey-login.test.ts",
+        "tests/predictive-voice.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [
+        "retention_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 45,
+      "name": "Dynamic Agent Evolution",
+      "division": {
+        "id": "VII",
+        "name": "Cognitive Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "execution",
+        "model",
+        75
+      ],
+      "acceptance": "Propose new agent version, benchmark against baseline and require review/publish/rollback.",
+      "center": "C04",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/learning.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 46,
+      "name": "World Model Intelligence",
+      "division": {
+        "id": "VII",
+        "name": "Cognitive Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        1,
+        12
+      ],
+      "acceptance": "Represent entity state/relations, compare transition predictions versus fixture; no general world simulation claim.",
+      "center": "C19",
+      "sourceFiles": [
+        "app/omega-center.tsx",
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/text-chunks.ts"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "temporalGraph"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 47,
+      "name": "Revenue Leakage Detection",
+      "division": {
+        "id": "VIII",
+        "name": "Financial Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        163,
+        166
+      ],
+      "acceptance": "Reconcile synthetic invoice/usage/payment, flag measurable leakage and require review.",
+      "center": "C07",
+      "sourceFiles": [
+        "backend/billing.ts",
+        "backend/costs.ts",
+        "backend/crm.ts",
+        "backend/marketing.ts",
+        "backend/production-usage.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/batch9.test.ts",
+        "tests/crm.test.ts",
+        "tests/sales-metrics.test.ts"
+      ],
+      "tools": [
+        "revenue_reconciliation"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 48,
+      "name": "Autonomous Capital Allocation",
+      "division": {
+        "id": "VIII",
+        "name": "Financial Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        "security",
+        5
+      ],
+      "acceptance": "Simulate constrained allocation with explicit assumptions and risk; no autonomous financial trades or transfers.",
+      "center": "C07",
+      "sourceFiles": [
+        "backend/billing.ts",
+        "backend/computation-api.ts",
+        "backend/costs.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts",
+        "backend/production-usage.ts"
+      ],
+      "testFiles": [
+        "tests/batch9.test.ts",
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "project_allocation"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 49,
+      "name": "Financial Contagion Intelligence",
+      "division": {
+        "id": "VIII",
+        "name": "Financial Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        5,
+        170
+      ],
+      "acceptance": "Run seeded stress scenario across mock linked counterparties, report sensitivities and uncertainty.",
+      "center": "C07",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "financial_contagion"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 50,
+      "name": "Dynamic Pricing Intelligence",
+      "division": {
+        "id": "VIII",
+        "name": "Financial Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        "security",
+        5,
+        166
+      ],
+      "acceptance": "Compare simulated price policies against baseline and fairness constraints; manager approval and no live pricing mutation.",
+      "center": "C07",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/crm.ts",
+        "backend/marketing.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/crm.test.ts",
+        "tests/omega.test.ts",
+        "tests/sales-metrics.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "pricing_comparison"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 51,
+      "name": "Enterprise Value Creation Engine",
+      "division": {
+        "id": "VIII",
+        "name": "Financial Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        5,
+        27
+      ],
+      "acceptance": "Calculate reproducible scenario value metrics with transparent inputs and disclaimers; no fabricated ROI.",
+      "center": "C07",
+      "sourceFiles": [
+        "app/omega-center.tsx",
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "pricing_comparison"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 52,
+      "name": "AI Fraud Investigation Network",
+      "division": {
+        "id": "VIII",
+        "name": "Financial Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        "security",
+        170
+      ],
+      "acceptance": "Detect synthetic fraud pattern, preserve evidence trail and human investigator review; validate precision/recall.",
+      "center": "C16",
+      "sourceFiles": [
+        "backend/billing.ts",
+        "backend/costs.ts",
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/production-usage.ts"
+      ],
+      "testFiles": [
+        "tests/batch9.test.ts",
+        "tests/graph-expansion.test.ts"
+      ],
+      "tools": [
+        "fraud_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 53,
+      "name": "Personal AI Digital Twin",
+      "division": {
+        "id": "IX",
+        "name": "Human and Customer Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security",
+        44
+      ],
+      "acceptance": "Construct consented personal context snapshot, restrict access and let user delete/export; no unconsented profiling.",
+      "center": "C03",
+      "sourceFiles": [
+        "app/local-voice.ts",
+        "backend/batch8-voice.ts",
+        "backend/memory.ts",
+        "backend/production-voice.ts",
+        "backend/streaming-asr.ts",
+        "backend/voice-inference.ts",
+        "backend/voice-memory.ts",
+        "backend/voice-preview.ts"
+      ],
+      "testFiles": [
+        "tests/predictive-voice.test.ts",
+        "tests/server.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 54,
+      "name": "Customer Journey Prediction",
+      "division": {
+        "id": "IX",
+        "name": "Human and Customer Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        5,
+        165
+      ],
+      "acceptance": "Model synthetic journey events, evaluate held-out prediction and disclose bias/uncertainty.",
+      "center": "C08",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/crm.ts",
+        "backend/marketing.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/crm.test.ts",
+        "tests/omega.test.ts",
+        "tests/sales-metrics.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "cohort_retention"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 55,
+      "name": "Collective Intelligence Engine",
+      "division": {
+        "id": "IX",
+        "name": "Human and Customer Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "execution",
+        "security",
+        2
+      ],
+      "acceptance": "Aggregate inputs from authorized peers and preserve attribution/dissent; no unsupported consensus.",
+      "center": "C04",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/batch8.ts",
+        "backend/production-collaboration.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts"
+      ],
+      "tools": [
+        "collective_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 56,
+      "name": "Organizational Conflict Intelligence",
+      "division": {
+        "id": "IX",
+        "name": "Human and Customer Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        "security",
+        22
+      ],
+      "acceptance": "Simulate conflict case, record opt-in human review; no employee profiling, disciplinary automation or mental-state inference.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/administration.ts",
+        "backend/batch8.ts",
+        "backend/crm.ts",
+        "backend/directory.ts",
+        "backend/marketing.ts",
+        "backend/production-collaboration.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/batch9.test.ts",
+        "tests/crm.test.ts",
+        "tests/departments.test.ts",
+        "tests/sales-metrics.test.ts"
+      ],
+      "tools": [
+        "collective_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 57,
+      "name": "Universal Real-Time Translation",
+      "division": {
+        "id": "IX",
+        "name": "Human and Customer Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "model",
+        "security",
+        3
+      ],
+      "acceptance": "Use configured local translation on bilingual corpus; measure quality/latency and report unsupported languages; no universal claim.",
+      "center": "C02",
+      "sourceFiles": [
+        "app/local-voice.ts",
+        "backend/batch8-voice.ts",
+        "backend/production-voice.ts",
+        "backend/streaming-asr.ts",
+        "backend/voice-inference.ts",
+        "backend/voice-memory.ts"
+      ],
+      "testFiles": [
+        "tests/predictive-voice.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 58,
+      "name": "Intelligent Knowledge Succession",
+      "division": {
+        "id": "IX",
+        "name": "Human and Customer Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security",
+        20
+      ],
+      "acceptance": "Assign approved knowledge ownership and versioned handover; check ACL and orphan content.",
+      "center": "C09",
+      "sourceFiles": [
+        "backend/administration.ts",
+        "backend/batch8.ts",
+        "backend/directory.ts",
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/production-collaboration.ts",
+        "backend/text-chunks.ts"
+      ],
+      "testFiles": [
+        "tests/batch9.test.ts",
+        "tests/departments.test.ts",
+        "tests/graph-expansion.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 59,
+      "name": "Autonomous Crisis Command Center",
+      "division": {
+        "id": "X",
+        "name": "Enterprise Resilience and Automation"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "observability",
+        "security",
+        35,
+        70
+      ],
+      "acceptance": "Run synthetic incident drill with accountable roles, escalation, timeline and measured recovery.",
+      "center": "C01",
+      "sourceFiles": [
+        "app/omega-center.tsx",
+        "backend/http-metrics.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/otel.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/observability/alerts.yml"
+      ],
+      "testFiles": [
+        "tests/http-metrics.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "continuity_tabletop"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 60,
+      "name": "Enterprise Dependency Intelligence",
+      "division": {
+        "id": "X",
+        "name": "Enterprise Resilience and Automation"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        1
+      ],
+      "acceptance": "Create dependency graph from approved sources; detect cycles and trace impact across entities without cross-tenant leak.",
+      "center": "C19",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/graph.ts",
+        "backend/knowledge.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/graph-expansion.test.ts"
+      ],
+      "tools": [
+        "dependencyRisk"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 61,
+      "name": "Cryptographic Decision Ledger",
+      "division": {
+        "id": "X",
+        "name": "Enterprise Resilience and Automation"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        30
+      ],
+      "acceptance": "Verify append-only hash-linked decision receipts and tamper detection; document trust model and no blockchain claim.",
+      "center": "C23",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/omega.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/omega.test.ts",
+        "tests/passkey-login.test.ts"
+      ],
+      "tools": [
+        "receipt_chain"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 62,
+      "name": "AI Constitutional Governance",
+      "division": {
+        "id": "X",
+        "name": "Enterprise Resilience and Automation"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        34,
+        155
+      ],
+      "acceptance": "Version explicit policies, test deny precedence and review/revoke; no model override or weakening V3 authorization.",
+      "center": "C23",
+      "sourceFiles": [
+        "backend/omega.ts",
+        "backend/security.ts",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "policyPreview"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 63,
+      "name": "Zero-Knowledge Business Intelligence",
+      "division": {
+        "id": "X",
+        "name": "Enterprise Resilience and Automation"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "security",
+        155
+      ],
+      "acceptance": "Demonstrate bounded proof of aggregate claim using vetted primitives and verify on synthetic data; no unsupported privacy guarantee.",
+      "center": "C23",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/billing.ts",
+        "backend/contact-auth.ts",
+        "backend/costs.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/passkeys.ts",
+        "backend/production-usage.ts",
+        "backend/security.ts"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/batch9.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/passkey-login.test.ts"
+      ],
+      "tools": [],
+      "status": "gap_or_adjacent_only"
+    },
+    {
+      "id": 64,
+      "name": "Quantum-Ready Security Architecture",
+      "division": {
+        "id": "X",
+        "name": "Enterprise Resilience and Automation"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "security",
+        92
+      ],
+      "acceptance": "Inventory cryptographic dependencies and test approved hybrid migration in isolated fixture; no live key changes or quantum-proof claim.",
+      "center": "C11",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/passkey-login.test.ts"
+      ],
+      "tools": [
+        "quantumInventory"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 65,
+      "name": "Natural Language Business Compiler",
+      "division": {
+        "id": "X",
+        "name": "Enterprise Resilience and Automation"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "execution",
+        155
+      ],
+      "acceptance": "Compile restricted readable workflow into disabled real draft; validate schema and reject executable/unapproved actions.",
+      "center": "C20",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/automation.ts",
+        "backend/omega.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 66,
+      "name": "Universal Legacy System Bridge",
+      "division": {
+        "id": "X",
+        "name": "Enterprise Resilience and Automation"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "connectivity",
+        175
+      ],
+      "acceptance": "Map legacy fixture format to validated internal records, dry-run and reconcile before approved import.",
+      "center": "C21",
+      "sourceFiles": [
+        "backend/admin.ts",
+        "backend/batch8-connectors.ts",
+        "backend/batch8-http.ts",
+        "backend/connector-oauth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/restart.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 67,
+      "name": "Autonomous Product Innovation Engine",
+      "division": {
+        "id": "X",
+        "name": "Enterprise Resilience and Automation"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        5,
+        16
+      ],
+      "acceptance": "Register hypothesis, run synthetic product experiment and record review with measured outcomes.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/market.ts",
+        "backend/marketing.ts",
+        "backend/omega.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/market.test.ts",
+        "tests/marketing.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "matched_pair_randomization"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 68,
+      "name": "Physical World Intelligence",
+      "division": {
+        "id": "X",
+        "name": "Enterprise Resilience and Automation"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        "security",
+        171
+      ],
+      "acceptance": "Ingest authorized simulated sensor/image observations; record provenance and uncertainty; no physical actuation.",
+      "center": "C02",
+      "sourceFiles": [
+        "backend/document-extraction.ts",
+        "backend/http-metrics.ts",
+        "backend/media.ts",
+        "backend/otel.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/observability/alerts.yml"
+      ],
+      "testFiles": [
+        "tests/http-metrics.test.ts",
+        "tests/media.test.ts"
+      ],
+      "tools": [
+        "sensor_anomaly"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 69,
+      "name": "Enterprise AI Operating Kernel",
+      "division": {
+        "id": "X",
+        "name": "Enterprise Resilience and Automation"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "execution",
+        29
+      ],
+      "acceptance": "Coordinate authorized dispatch, state, budgets, tools and audit through existing kernel; tests reject unauthorized execution.",
+      "center": "C05",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/ai.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/costs.ts",
+        "backend/mcp-transport.ts",
+        "backend/mcp.ts",
+        "backend/production-usage.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/mcp.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 70,
+      "name": "Autonomous Business Continuity Engine",
+      "division": {
+        "id": "X",
+        "name": "Enterprise Resilience and Automation"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "observability",
+        175
+      ],
+      "acceptance": "Back up matching synthetic data/key and restore into separate instance, measure RPO/RTO, perform rollback rehearsal.",
+      "center": "C15",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "backend/admin.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "render.yaml",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-infrastructure.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/restart.test.ts"
+      ],
+      "tools": [
+        "continuity_tabletop"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 71,
+      "name": "Model Training and Fine-Tuning Studio",
+      "division": {
+        "id": "XI",
+        "name": "Advanced AI and Machine Learning"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "model",
+        "data",
+        157
+      ],
+      "acceptance": "Train small licensed toy model, persist config/checkpoint/metrics and verify holdout; optional accelerator.",
+      "center": "C12",
+      "sourceFiles": [
+        "backend/learning.ts",
+        "backend/omega.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "syntheticTraining"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 72,
+      "name": "Automated Machine Learning",
+      "division": {
+        "id": "XI",
+        "name": "Advanced AI and Machine Learning"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "model",
+        "data",
+        75,
+        161
+      ],
+      "acceptance": "Run bounded seeded model selection on synthetic features, compare held-out metrics and prevent leakage.",
+      "center": "C12",
+      "sourceFiles": [
+        "backend/learning.ts",
+        "backend/omega.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "datasetSplit",
+        "syntheticTraining"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 73,
+      "name": "Reinforcement Learning Laboratory",
+      "division": {
+        "id": "XI",
+        "name": "Advanced AI and Machine Learning"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "model",
+        "execution",
+        157
+      ],
+      "acceptance": "Train bounded toy policy in simulated environment, record reward and evaluate held-out episodes; no real-world control.",
+      "center": "C12",
+      "sourceFiles": [
+        "backend/omega.ts",
+        "backend/python-isolation.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "reinforcementLab"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 74,
+      "name": "Advanced Retrieval Intelligence",
+      "division": {
+        "id": "XI",
+        "name": "Advanced AI and Machine Learning"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "model",
+        "security"
+      ],
+      "acceptance": "Evaluate scoped lexical/semantic/graph retrieval on labeled queries, report recall and citations, enforce source ACL.",
+      "center": "C09",
+      "sourceFiles": [
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/text-chunks.ts"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts"
+      ],
+      "tools": [
+        "retrievalEvaluation"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 75,
+      "name": "AI Evaluation and Benchmarking Platform",
+      "division": {
+        "id": "XI",
+        "name": "Advanced AI and Machine Learning"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "model",
+        "data",
+        180
+      ],
+      "acceptance": "Dataset-versioned fixture benchmark with reproducibility and calibrated metrics; distinguish local model run vs protocol stub.",
+      "center": "C24",
+      "sourceFiles": [
+        "backend/learning.ts",
+        "backend/omega.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "benchmarkComparison"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 76,
+      "name": "Model Compression and Edge AI",
+      "division": {
+        "id": "XI",
+        "name": "Advanced AI and Machine Learning"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "model",
+        151,
+        157
+      ],
+      "acceptance": "Compare permitted small model quantized vs original using same holdout and timing/memory; optional device.",
+      "center": "C12",
+      "sourceFiles": [
+        "backend/ai.ts",
+        "backend/costs.ts",
+        "backend/omega.ts",
+        "backend/production-usage.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "modelCompression"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 77,
+      "name": "Enterprise Data Lakehouse",
+      "division": {
+        "id": "XII",
+        "name": "Data Engineering and Analytics"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        "security",
+        176
+      ],
+      "acceptance": "Ingest synthetic partitioned open-format datasets, query and version with lineage, deletion and schema evolution.",
+      "center": "C17",
+      "sourceFiles": [
+        "backend/admin.ts",
+        "backend/db.ts",
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/maintenance.ts",
+        "backend/text-chunks.ts",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/restart.test.ts"
+      ],
+      "tools": [
+        "dataPipeline"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 78,
+      "name": "Real-Time Streaming Intelligence",
+      "division": {
+        "id": "XII",
+        "name": "Data Engineering and Analytics"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "connectivity",
+        "security"
+      ],
+      "acceptance": "Process seeded ordered and duplicate event stream with lag and backpressure, verify bounded replay.",
+      "center": "C17",
+      "sourceFiles": [
+        "app/local-voice.ts",
+        "backend/batch8-voice.ts",
+        "backend/http-metrics.ts",
+        "backend/otel.ts",
+        "backend/production-voice.ts",
+        "backend/streaming-asr.ts",
+        "backend/telemetry-stream.ts",
+        "backend/voice-inference.ts",
+        "backend/voice-memory.ts",
+        "deploy/observability/alerts.yml"
+      ],
+      "testFiles": [
+        "tests/http-metrics.test.ts",
+        "tests/predictive-voice.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "streamingAnomaly"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 79,
+      "name": "Intelligent Data Governance",
+      "division": {
+        "id": "XII",
+        "name": "Data Engineering and Analytics"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security",
+        92
+      ],
+      "acceptance": "Classify data, track owners/lineage/access/retention and test scoped deletion/export approval.",
+      "center": "C23",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/maintenance.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts",
+        "backend/text-chunks.ts"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/graph-expansion.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/passkey-login.test.ts"
+      ],
+      "tools": [
+        "retention_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 80,
+      "name": "Feature Store and Model Registry",
+      "division": {
+        "id": "XII",
+        "name": "Data Engineering and Analytics"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "model",
+        79
+      ],
+      "acceptance": "Version feature definitions and models, prevent training/serving skew and test promotion/rollback.",
+      "center": "C12",
+      "sourceFiles": [
+        "backend/learning.ts",
+        "backend/omega.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "featureParity"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 81,
+      "name": "Autonomous Data Pipeline Builder",
+      "division": {
+        "id": "XII",
+        "name": "Data Engineering and Analytics"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        "execution",
+        65,
+        77
+      ],
+      "acceptance": "Compile bounded declarative ETL DAG, validate transforms, idempotent re-run and source/output reconciliation.",
+      "center": "C17",
+      "sourceFiles": [
+        "backend/admin.ts",
+        "backend/automation.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/omega.ts",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/maintenance.test.ts",
+        "tests/omega.test.ts",
+        "tests/restart.test.ts"
+      ],
+      "tools": [
+        "dataPipeline"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 82,
+      "name": "Conversational Business Analytics",
+      "division": {
+        "id": "XII",
+        "name": "Data Engineering and Analytics"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "model",
+        15
+      ],
+      "acceptance": "Answer authorized analytic question using deterministic aggregations and cite inputs; decline unsupported metric.",
+      "center": "C18",
+      "sourceFiles": [
+        "backend/crm.ts",
+        "backend/marketing.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/crm.test.ts",
+        "tests/omega.test.ts",
+        "tests/sales-metrics.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 83,
+      "name": "Multi-Cloud Control Plane",
+      "division": {
+        "id": "XIII",
+        "name": "Cloud, DevOps and Platform Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "observability",
+        86
+      ],
+      "acceptance": "Validate AWS/Azure/GCP plan and policies in no-deploy fixture; actual GCP gap, no cloud charge.",
+      "center": "C14",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "render.yaml",
+        "scripts/verify-infrastructure.mjs"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 84,
+      "name": "Internal Developer Platform",
+      "division": {
+        "id": "XIII",
+        "name": "Cloud, DevOps and Platform Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "execution",
+        10
+      ],
+      "acceptance": "Generate documented local service catalog/scaffold and CI contract; no automatic provisioning.",
+      "center": "C13",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "backend/config.ts",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "docs/OMEGA_API_REFERENCE.md",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "render.yaml",
+        "scripts/verify-infrastructure.mjs",
+        "server.ts"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 85,
+      "name": "Intelligent GitOps Engine",
+      "division": {
+        "id": "XIII",
+        "name": "Cloud, DevOps and Platform Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        100
+      ],
+      "acceptance": "Validate signed reviewed manifest candidate and drift simulation; no automatic push or deployment.",
+      "center": "C15",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "render.yaml",
+        "scripts/verify-infrastructure.mjs"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts"
+      ],
+      "tools": [
+        "signedReleaseReview"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 86,
+      "name": "Infrastructure-as-Code Factory",
+      "division": {
+        "id": "XIII",
+        "name": "Cloud, DevOps and Platform Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        179
+      ],
+      "acceptance": "Generate format/validate plan with secret reference and resource cost estimate; no apply.",
+      "center": "C15",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "render.yaml",
+        "scripts/verify-infrastructure.mjs"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 87,
+      "name": "Distributed Systems Architecture",
+      "division": {
+        "id": "XIII",
+        "name": "Cloud, DevOps and Platform Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "execution",
+        "security",
+        36
+      ],
+      "acceptance": "Exercise two-worker leases and task concurrency with real PostgreSQL fixture, partition and restart; PG unavailable previously.",
+      "center": "C14",
+      "sourceFiles": [
+        "backend/admin.ts",
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/restart.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 88,
+      "name": "Autonomous SRE Platform",
+      "division": {
+        "id": "XIII",
+        "name": "Cloud, DevOps and Platform Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "observability",
+        35,
+        177
+      ],
+      "acceptance": "Measure SLO and error budget, run incident simulation and produce human-approved remediation.",
+      "center": "C25",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "backend/http-metrics.ts",
+        "backend/otel.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "deploy/observability/alerts.yml",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "render.yaml",
+        "scripts/verify-infrastructure.mjs"
+      ],
+      "testFiles": [
+        "tests/http-metrics.test.ts",
+        "tests/infrastructure.test.ts"
+      ],
+      "tools": [
+        "slaAnalysis",
+        "continuity_tabletop"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 89,
+      "name": "Zero Trust Security Platform",
+      "division": {
+        "id": "XIV",
+        "name": "Enterprise Cybersecurity"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        29,
+        92
+      ],
+      "acceptance": "Enforce per-request authorization, tenant RLS, recent step-up and deny revocation across HTTP/tool paths.",
+      "center": "C16",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/omega.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/omega.test.ts",
+        "tests/passkey-login.test.ts"
+      ],
+      "tools": [
+        "policyPreview"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 90,
+      "name": "Software Supply Chain Security",
+      "division": {
+        "id": "XIV",
+        "name": "Enterprise Cybersecurity"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "security",
+        100
+      ],
+      "acceptance": "Generate SBOM, scan dependency/image, record provenance and verify signed artifact in fixture; no unverified certification.",
+      "center": "C15",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "backend/config.ts",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "docs/OMEGA_API_REFERENCE.md",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "render.yaml",
+        "scripts/verify-infrastructure.mjs",
+        "server.ts"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [
+        "dependencyRisk",
+        "signedReleaseReview"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 91,
+      "name": "Intelligent Security Operations Center",
+      "division": {
+        "id": "XIV",
+        "name": "Enterprise Cybersecurity"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "security",
+        7,
+        78
+      ],
+      "acceptance": "Correlate synthetic security events to triage cases, measure detection and preserve audit evidence; no live offensive action.",
+      "center": "C16",
+      "sourceFiles": [
+        "backend/http-metrics.ts",
+        "backend/omega.ts",
+        "backend/otel.ts",
+        "backend/security.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/observability/alerts.yml",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/http-metrics.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "incidentCorrelation"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 92,
+      "name": "Secrets and Cryptographic Management",
+      "division": {
+        "id": "XIV",
+        "name": "Enterprise Cybersecurity"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security"
+      ],
+      "acceptance": "Rotate test key and verify encrypted records unchanged, secret redaction, purpose binding and recovery with original keys.",
+      "center": "C16",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/admin.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/passkey-login.test.ts",
+        "tests/restart.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 93,
+      "name": "Continuous Security Validation",
+      "division": {
+        "id": "XIV",
+        "name": "Enterprise Cybersecurity"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        155,
+        162
+      ],
+      "acceptance": "Run repeatable permission/SSRF/replay/tenant regressions; record failures and remediation; no external penetration.",
+      "center": "C16",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/omega.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/omega.test.ts",
+        "tests/passkey-login.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 94,
+      "name": "Data Loss Prevention Engine",
+      "division": {
+        "id": "XIV",
+        "name": "Enterprise Cybersecurity"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "security",
+        79
+      ],
+      "acceptance": "Classify synthetic sensitive payload, block unauthorized egress and redact audit; evaluate false positives/negatives.",
+      "center": "C16",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/document-extraction.ts",
+        "backend/maintenance.ts",
+        "backend/media.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/media.test.ts",
+        "tests/passkey-login.test.ts"
+      ],
+      "tools": [
+        "dlpReview"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 95,
+      "name": "Intelligent API Gateway",
+      "division": {
+        "id": "XV",
+        "name": "Software Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "connectivity",
+        89
+      ],
+      "acceptance": "Contract-test versioned routes, rate limits, request bounds and errors, auth bypass rejection; no unnecessary new gateway.",
+      "center": "C21",
+      "sourceFiles": [
+        "backend/config.ts",
+        "docs/OMEGA_API_REFERENCE.md",
+        "server.ts"
+      ],
+      "testFiles": [
+        "tests/server.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 96,
+      "name": "Automated Software Quality Platform",
+      "division": {
+        "id": "XV",
+        "name": "Software Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        180
+      ],
+      "acceptance": "Preserve full suite, add property/fixture/browser gates and reproducible artifacts; test failing case must block release.",
+      "center": "C13",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "backend/config.ts",
+        "docs/OMEGA_API_REFERENCE.md",
+        "package.json",
+        "scripts/browser-smoke.mjs",
+        "server.ts"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [
+        "signedReleaseReview"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 97,
+      "name": "Architecture Intelligence Engine",
+      "division": {
+        "id": "XV",
+        "name": "Software Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        179,
+        180
+      ],
+      "acceptance": "Generate component/dependency evidence from source inventory and detect drift/cycles; review architectural decisions.",
+      "center": "C13",
+      "sourceFiles": [
+        "backend/config.ts",
+        "backend/omega.ts",
+        "docs/OMEGA_API_REFERENCE.md",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md",
+        "server.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [
+        "dependencyRisk"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 98,
+      "name": "Cross-Platform Application Framework",
+      "division": {
+        "id": "XV",
+        "name": "Software Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        95
+      ],
+      "acceptance": "Validate responsive browser/PWA interaction and accessible keyboard paths on target devices, offline private data protection.",
+      "center": "C13",
+      "sourceFiles": [
+        "app/command-center.tsx",
+        "app/globals.css",
+        "app/portal.tsx",
+        "app/public-demo.tsx",
+        "backend/config.ts",
+        "docs/OMEGA_API_REFERENCE.md",
+        "server.ts"
+      ],
+      "testFiles": [
+        "tests/server.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 99,
+      "name": "Developer Sandbox Platform",
+      "division": {
+        "id": "XV",
+        "name": "Software Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "execution",
+        156
+      ],
+      "acceptance": "Run isolated bounded code/tool fixture under no-network/no-secrets controls; verify timeout, quotas and escape denial.",
+      "center": "C13",
+      "sourceFiles": [
+        "backend/python-isolation.ts"
+      ],
+      "testFiles": [
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 100,
+      "name": "Intelligent Release Engineering",
+      "division": {
+        "id": "XV",
+        "name": "Software Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        96,
+        180
+      ],
+      "acceptance": "Produce reviewed artifact, gate CI and rehearse rollback in sandbox; do not push/deploy without approval.",
+      "center": "C15",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "package.json",
+        "render.yaml",
+        "scripts/browser-smoke.mjs",
+        "scripts/verify-infrastructure.mjs"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [
+        "signedReleaseReview"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 101,
+      "name": "Universal Enterprise Connector Hub",
+      "division": {
+        "id": "XVI",
+        "name": "Enterprise Integration"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "connectivity",
+        "security",
+        95
+      ],
+      "acceptance": "Register scoped connector, test authorized sample exchange, deny stale grants and SSRF; persist health and revocation.",
+      "center": "C21",
+      "sourceFiles": [
+        "backend/batch8-connectors.ts",
+        "backend/batch8-http.ts",
+        "backend/batch8.ts",
+        "backend/connector-oauth.ts",
+        "backend/mcp-transport.ts",
+        "backend/mcp.ts",
+        "backend/production-collaboration.ts"
+      ],
+      "testFiles": [
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/mcp.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 102,
+      "name": "Intelligent Integration Platform",
+      "division": {
+        "id": "XVI",
+        "name": "Enterprise Integration"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        101,
+        65,
+        "execution"
+      ],
+      "acceptance": "Create versioned mapping workflow, dry-run synthetic payload, reject schema mismatch and duplicate delivery; manager-approved activation.",
+      "center": "C21",
+      "sourceFiles": [
+        "backend/automation.ts",
+        "backend/batch8-connectors.ts",
+        "backend/batch8-http.ts",
+        "backend/connector-oauth.ts",
+        "backend/omega.ts"
+      ],
+      "testFiles": [
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 103,
+      "name": "Enterprise Event Mesh",
+      "division": {
+        "id": "XVI",
+        "name": "Enterprise Integration"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        78,
+        36,
+        101
+      ],
+      "acceptance": "Publish synthetic events with stable IDs; observe retry, backpressure, duplicate suppression, consumer failure and replay under tenant scope.",
+      "center": "C17",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/batch8.ts",
+        "backend/http-metrics.ts",
+        "backend/otel.ts",
+        "backend/production-collaboration.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/observability/alerts.yml"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/http-metrics.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 104,
+      "name": "Intelligent Document Processing",
+      "division": {
+        "id": "XVI",
+        "name": "Enterprise Integration"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        43,
+        79,
+        "security"
+      ],
+      "acceptance": "Extract text and structured fields from safe synthetic PDF/doc/image fixtures; reference pages, flag uncertain fields, reject oversized and unsafe files.",
+      "center": "C09",
+      "sourceFiles": [
+        "backend/document-extraction.ts",
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/media.ts",
+        "backend/text-chunks.ts"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts",
+        "tests/media.test.ts"
+      ],
+      "tools": [
+        "documentActions"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 105,
+      "name": "Electronic Transaction Orchestration",
+      "division": {
+        "id": "XVI",
+        "name": "Enterprise Integration"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        102,
+        33,
+        129
+      ],
+      "acceptance": "Simulate invoice or order transaction with durable idempotency key, approval, verified response and reconciliation; unknown outcome must not retry automatically.",
+      "center": "C20",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/batch8-connectors.ts",
+        "backend/batch8-http.ts",
+        "backend/billing.ts",
+        "backend/connector-oauth.ts",
+        "backend/costs.ts",
+        "backend/production-usage.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 106,
+      "name": "Enterprise Identity Federation",
+      "division": {
+        "id": "XVI",
+        "name": "Enterprise Integration"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        89,
+        92
+      ],
+      "acceptance": "Validate allowed OIDC issuer/audience and expiring state/nonce on fixture; deny replay, wrong tenant, disabled account and invalid membership; test revocation.",
+      "center": "C23",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/config.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/identity.ts",
+        "backend/maintenance.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/passkey-login.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 107,
+      "name": "Global Traffic Intelligence",
+      "division": {
+        "id": "XVII",
+        "name": "Reliability and High-Performance Computing"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        152,
+        177,
+        "observability"
+      ],
+      "acceptance": "Measure synthetic traffic across two local endpoints with bounded probes, timeout/error metrics and safe routing recommendation; no unapproved DNS change.",
+      "center": "C14",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "backend/http-metrics.ts",
+        "backend/otel.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "deploy/observability/alerts.yml",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "render.yaml",
+        "scripts/verify-infrastructure.mjs"
+      ],
+      "testFiles": [
+        "tests/http-metrics.test.ts",
+        "tests/infrastructure.test.ts"
+      ],
+      "tools": [
+        "loopback_traffic_measurement"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 108,
+      "name": "Distributed Cache Intelligence",
+      "division": {
+        "id": "XVII",
+        "name": "Reliability and High-Performance Computing"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        87,
+        89,
+        153
+      ],
+      "acceptance": "Run cache hit/miss and expiry/invalidation fixture; deny cross-tenant key reuse; prove behavior on cache outage; test Redis separately.",
+      "center": "C14",
+      "sourceFiles": [
+        "backend/admin.ts",
+        "backend/config.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/security.ts",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/maintenance.test.ts",
+        "tests/restart.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [
+        "cacheReplay"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 109,
+      "name": "Chaos Engineering Laboratory",
+      "division": {
+        "id": "XVII",
+        "name": "Reliability and High-Performance Computing"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        88,
+        155,
+        180
+      ],
+      "acceptance": "Inject worker/DB/network fixture failure in isolated environment with preapproved abort threshold, measure recovery and prove no data corruption.",
+      "center": "C15",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "package.json",
+        "render.yaml",
+        "scripts/browser-smoke.mjs",
+        "scripts/verify-infrastructure.mjs"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [
+        "cacheReplay"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 110,
+      "name": "Disaster Recovery Orchestrator",
+      "division": {
+        "id": "XVII",
+        "name": "Reliability and High-Performance Computing"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        70,
+        175,
+        "security"
+      ],
+      "acceptance": "Restore backup and matching key into disposable instance, verify scoped checksums and migration sequence, record measured recovery time and data loss; no destructive restore.",
+      "center": "C15",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "backend/admin.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "render.yaml",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-infrastructure.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/restart.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 111,
+      "name": "GPU Resource Orchestration",
+      "division": {
+        "id": "XVII",
+        "name": "Reliability and High-Performance Computing"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        154,
+        39,
+        153
+      ],
+      "acceptance": "Schedule bounded synthetic jobs with declared accelerator requirements; enforce capacity and budget, cancel queued/active work; actual GPU run optional and separately measured.",
+      "center": "C14",
+      "sourceFiles": [
+        "backend/ai.ts",
+        "backend/costs.ts",
+        "backend/http-metrics.ts",
+        "backend/otel.ts",
+        "backend/production-usage.ts",
+        "backend/python-isolation.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/observability/alerts.yml"
+      ],
+      "testFiles": [
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/http-metrics.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "capacityPlanning"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 112,
+      "name": "Intelligent Capacity Planning",
+      "division": {
+        "id": "XVII",
+        "name": "Reliability and High-Performance Computing"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        151,
+        177,
+        "observability"
+      ],
+      "acceptance": "Predict capacity from measured fixture load, compare forecast with holdout, show utilization and error; recommend not provision resources.",
+      "center": "C25",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "backend/billing.ts",
+        "backend/costs.ts",
+        "backend/http-metrics.ts",
+        "backend/otel.ts",
+        "backend/production-usage.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "deploy/observability/alerts.yml",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "render.yaml",
+        "scripts/verify-infrastructure.mjs"
+      ],
+      "testFiles": [
+        "tests/batch9.test.ts",
+        "tests/http-metrics.test.ts",
+        "tests/infrastructure.test.ts"
+      ],
+      "tools": [
+        "capacityPlanning"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 113,
+      "name": "Enterprise SaaS Lifecycle Management",
+      "division": {
+        "id": "XVIII",
+        "name": "Product and SaaS Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        39,
+        89,
+        100
+      ],
+      "acceptance": "Test tenant onboarding, plan entitlement, metered activity, downgrade, suspension and scoped export with Stripe test fixture; no live billing.",
+      "center": "C06",
+      "sourceFiles": [
+        "app/command-center.tsx",
+        "app/globals.css",
+        "app/portal.tsx",
+        "app/public-demo.tsx",
+        "backend/accounts.ts",
+        "backend/billing.ts",
+        "backend/contact-auth.ts",
+        "backend/costs.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/passkeys.ts",
+        "backend/production-usage.ts",
+        "backend/security.ts"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/batch9.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/passkey-login.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 114,
+      "name": "White-Label Intelligence Platform",
+      "division": {
+        "id": "XVIII",
+        "name": "Product and SaaS Engineering"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        113,
+        98,
+        "security"
+      ],
+      "acceptance": "Apply approved tenant branding and locale settings with readable contrast; validate tenant separation and rollback; no cross-tenant secret or CSS injection.",
+      "center": "C22",
+      "sourceFiles": [
+        "app/command-center.tsx",
+        "app/globals.css",
+        "app/portal.tsx",
+        "app/public-demo.tsx",
+        "backend/accounts.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/passkey-login.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [],
+      "status": "bounded_workspace_branding"
+    },
+    {
+      "id": 115,
+      "name": "Industry Solution Marketplace",
+      "division": {
+        "id": "XVIII",
+        "name": "Product and SaaS Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        10,
+        113,
+        29
+      ],
+      "acceptance": "Publish reviewable versioned industry solution manifest, install into test tenant disabled, validate dependencies/permissions and uninstall.",
+      "center": "C22",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/automation.ts",
+        "backend/market.ts",
+        "backend/marketing.ts",
+        "backend/omega.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/market.test.ts",
+        "tests/marketing.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 116,
+      "name": "Product Intelligence and Experimentation",
+      "division": {
+        "id": "XVIII",
+        "name": "Product and SaaS Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        5,
+        75,
+        79
+      ],
+      "acceptance": "Register experiment hypothesis and primary metric, assign seeded synthetic cohorts, compare effect/uncertainty and display limitations.",
+      "center": "C18",
+      "sourceFiles": [
+        "backend/crm.ts",
+        "backend/market.ts",
+        "backend/marketing.ts",
+        "backend/omega.ts",
+        "backend/sales-metrics.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/crm.test.ts",
+        "tests/market.test.ts",
+        "tests/marketing.test.ts",
+        "tests/omega.test.ts",
+        "tests/sales-metrics.test.ts"
+      ],
+      "tools": [
+        "matched_pair_randomization"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 117,
+      "name": "Enterprise Service Management",
+      "division": {
+        "id": "XVIII",
+        "name": "Product and SaaS Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        165,
+        177,
+        22
+      ],
+      "acceptance": "Create scoped service ticket, route, track SLA timestamps, escalate and close with immutable history; failure and permission tests.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/administration.ts",
+        "backend/automation.ts",
+        "backend/batch8.ts",
+        "backend/crm.ts",
+        "backend/directory.ts",
+        "backend/marketing.ts",
+        "backend/omega.ts",
+        "backend/production-collaboration.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/batch9.test.ts",
+        "tests/crm.test.ts",
+        "tests/departments.test.ts",
+        "tests/omega.test.ts",
+        "tests/sales-metrics.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 118,
+      "name": "Accessibility and Global Experience",
+      "division": {
+        "id": "XVIII",
+        "name": "Product and SaaS Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        98,
+        57,
+        "security"
+      ],
+      "acceptance": "Verify keyboard/focus, labels, contrast, reduced motion, locale and RTL layout, mobile reflow and accessible error handling; automated plus manual review.",
+      "center": "C13",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "app/command-center.tsx",
+        "app/globals.css",
+        "app/local-voice.ts",
+        "app/portal.tsx",
+        "app/public-demo.tsx",
+        "backend/batch8-voice.ts",
+        "backend/production-voice.ts",
+        "backend/streaming-asr.ts",
+        "backend/voice-inference.ts",
+        "backend/voice-memory.ts",
+        "package.json",
+        "scripts/browser-smoke.mjs"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts",
+        "tests/predictive-voice.test.ts",
+        "tests/server.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 119,
+      "name": "Intelligent Database Management",
+      "division": {
+        "id": "XIX",
+        "name": "Database and Knowledge Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        92,
+        177
+      ],
+      "acceptance": "Measure bounded query and connection diagnostics on disposable database, review index recommendation and compare plans; no autonomous production DDL.",
+      "center": "C17",
+      "sourceFiles": [
+        "backend/admin.ts",
+        "backend/db.ts",
+        "backend/http-metrics.ts",
+        "backend/maintenance.ts",
+        "backend/otel.ts",
+        "backend/telemetry-stream.ts",
+        "deploy/observability/alerts.yml",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/http-metrics.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/restart.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 120,
+      "name": "Enterprise Vector Intelligence",
+      "division": {
+        "id": "XIX",
+        "name": "Database and Knowledge Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        74,
+        79,
+        151
+      ],
+      "acceptance": "Compare approved semantic retrieval against lexical baseline on labeled queries; record vector/model/dimension, recall and latency; enforce source ACL on retrieval.",
+      "center": "C09",
+      "sourceFiles": [
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/text-chunks.ts"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts"
+      ],
+      "tools": [
+        "retrievalEvaluation"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 121,
+      "name": "Temporal Knowledge Graph",
+      "division": {
+        "id": "XIX",
+        "name": "Database and Knowledge Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        60,
+        79,
+        1
+      ],
+      "acceptance": "Persist synthetic entity/edge temporal versions and query as-of state; test correction, expiry, access and source provenance.",
+      "center": "C19",
+      "sourceFiles": [
+        "app/omega-center.tsx",
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/text-chunks.ts"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "temporalGraph"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 122,
+      "name": "Enterprise Master Data Management",
+      "division": {
+        "id": "XIX",
+        "name": "Database and Knowledge Engineering"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        79,
+        176,
+        155
+      ],
+      "acceptance": "Resolve synthetic duplicated entity records with deterministic rules and reviewable merge, lineage, reversible operation and tenant scope.",
+      "center": "C17",
+      "sourceFiles": [
+        "backend/admin.ts",
+        "backend/crm.ts",
+        "backend/db.ts",
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/maintenance.ts",
+        "backend/marketing.ts",
+        "backend/sales-metrics.ts",
+        "backend/text-chunks.ts",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/crm.test.ts",
+        "tests/graph-expansion.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/restart.test.ts",
+        "tests/sales-metrics.test.ts"
+      ],
+      "tools": [
+        "datasetSplit"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 123,
+      "name": "Distributed Data Consistency Engine",
+      "division": {
+        "id": "XIX",
+        "name": "Database and Knowledge Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        87,
+        103,
+        155
+      ],
+      "acceptance": "Exercise duplicate and reordered operations across workers on isolated PostgreSQL; assert declared consistency/transaction invariants and no revoked action.",
+      "center": "C17",
+      "sourceFiles": [
+        "backend/admin.ts",
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/restart.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 124,
+      "name": "Intelligent Data Migration",
+      "division": {
+        "id": "XIX",
+        "name": "Database and Knowledge Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        175,
+        119,
+        176
+      ],
+      "acceptance": "Dry-run synthetic schema mapping, validate counts/digests and referential integrity, stage migration and prove rollback/restore; no reset.",
+      "center": "C17",
+      "sourceFiles": [
+        ".github/workflows/ci.yml",
+        "Dockerfile",
+        "backend/admin.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "deploy/gitops/application.example.yaml",
+        "deploy/kubernetes/nexus.yaml",
+        "infra/aws/main.tf",
+        "infra/azure/main.tf",
+        "render.yaml",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-infrastructure.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/restart.test.ts"
+      ],
+      "tools": [
+        "migrationDryRun"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 125,
+      "name": "AI Explainability Laboratory",
+      "division": {
+        "id": "XX",
+        "name": "Responsible AI"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        15,
+        30,
+        75
+      ],
+      "acceptance": "Generate inspectable source references and bounded attribution for fixed test cases; compare explanations against recorded inputs, flag uncertainty and never expose private reasoning traces.",
+      "center": "C23",
+      "sourceFiles": [
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/precision.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "scoreAttribution"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 126,
+      "name": "Algorithmic Fairness Evaluation",
+      "division": {
+        "id": "XX",
+        "name": "Responsible AI"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        75,
+        79,
+        161
+      ],
+      "acceptance": "Use consented or synthetic labeled subgroup fixture; compute denominators, error/disparity and confidence limits; review thresholds and report small-sample uncertainty.",
+      "center": "C23",
+      "sourceFiles": [
+        "backend/learning.ts",
+        "backend/omega.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "binaryFairness"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 127,
+      "name": "Privacy-Preserving Machine Learning",
+      "division": {
+        "id": "XX",
+        "name": "Responsible AI"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        79,
+        92,
+        75
+      ],
+      "acceptance": "Implement one bounded privacy-preserving toy method using vetted library, compare leakage and utility with baseline, declare threat model and privacy budget if applicable; no unsupported guarantees.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/omega.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/omega.test.ts",
+        "tests/passkey-login.test.ts"
+      ],
+      "tools": [
+        "privacyExperiment"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 128,
+      "name": "AI Regulatory Evidence Center",
+      "division": {
+        "id": "XX",
+        "name": "Responsible AI"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        34,
+        79,
+        180
+      ],
+      "acceptance": "Map selected control requirements to versioned test receipts, reviewer and unresolved findings; verify evidence integrity; no compliance certification.",
+      "center": "C24",
+      "sourceFiles": [
+        "backend/accounts.ts",
+        "backend/contact-auth.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/omega.ts",
+        "backend/passkeys.ts",
+        "backend/security.ts",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/maintenance.test.ts",
+        "tests/omega.test.ts",
+        "tests/passkey-login.test.ts"
+      ],
+      "tools": [
+        "retention_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 129,
+      "name": "Human Oversight and Intervention",
+      "division": {
+        "id": "XX",
+        "name": "Responsible AI"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        29,
+        62,
+        "security"
+      ],
+      "acceptance": "Show pending action to qualified human, approve/reject/suspend with reason, recheck grant immediately before action and prove revoked agent cannot receive or execute new task.",
+      "center": "C01",
+      "sourceFiles": [
+        "backend/administration.ts",
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/batch8.ts",
+        "backend/directory.ts",
+        "backend/omega.ts",
+        "backend/production-collaboration.ts",
+        "backend/security.ts",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/batch9.test.ts",
+        "tests/departments.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 130,
+      "name": "AI Model Risk Management",
+      "division": {
+        "id": "XX",
+        "name": "Responsible AI"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        75,
+        125,
+        128
+      ],
+      "acceptance": "Register model/version/license, intended use, evaluation results, risk tier and approved limits; reject unapproved version and exercise rollback.",
+      "center": "C23",
+      "sourceFiles": [
+        "backend/ai.ts",
+        "backend/costs.ts",
+        "backend/omega.ts",
+        "backend/production-usage.ts",
+        "backend/security.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "benchmarkComparison"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 131,
+      "name": "Advanced Computational Engine",
+      "division": {
+        "id": "XXI",
+        "name": "Scientific and Computational Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        151,
+        155,
+        "execution"
+      ],
+      "acceptance": "Run reproducible exact arithmetic, bounded numerical and isolated code tests; reject invalid input, timeout and escape; no claim of universal computation.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts",
+        "backend/python-isolation.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 132,
+      "name": "Operations Research Intelligence",
+      "division": {
+        "id": "XXI",
+        "name": "Scientific and Computational Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        131,
+        151
+      ],
+      "acceptance": "Solve seeded constrained scheduling/allocation instance, validate feasibility and objective against enumerated or certified small-instance reference; report limits.",
+      "center": "C18",
+      "sourceFiles": [
+        "backend/automation.ts",
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "project_allocation",
+        "shipment_route",
+        "project_critical_path"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 133,
+      "name": "Probabilistic Reasoning Engine",
+      "division": {
+        "id": "XXI",
+        "name": "Scientific and Computational Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        131,
+        155,
+        161
+      ],
+      "acceptance": "Evaluate calibrated probabilities on synthetic known distributions; record assumptions, scoring rule and reproducible seed; no false certainty.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/precision.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "probability_calibration",
+        "bayesianInference"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 134,
+      "name": "Time-Series Intelligence Laboratory",
+      "division": {
+        "id": "XXI",
+        "name": "Scientific and Computational Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        5,
+        131,
+        75
+      ],
+      "acceptance": "Use chronological train/holdout on synthetic series, compare naive/seasonal baseline and error, prevent future leakage; show uncertainty.",
+      "center": "C18",
+      "sourceFiles": [
+        "backend/computation-api.ts",
+        "backend/crm.ts",
+        "backend/marketing.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/crm.test.ts",
+        "tests/omega.test.ts",
+        "tests/sales-metrics.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "inventory_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 135,
+      "name": "Scientific Experiment Orchestrator",
+      "division": {
+        "id": "XXI",
+        "name": "Scientific and Computational Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        16,
+        75,
+        131
+      ],
+      "acceptance": "Record hypothesis, configuration, seed/data hash, bounded task run, rerun and measured result; preserve failed runs and reproducibility.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/omega.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "syntheticTraining"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 136,
+      "name": "Geospatial Intelligence",
+      "division": {
+        "id": "XXI",
+        "name": "Scientific and Computational Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        131,
+        79,
+        176
+      ],
+      "acceptance": "Process synthetic geospatial points with declared coordinate system, validate distance and region query; no access to private real-world location without consent.",
+      "center": "C18",
+      "sourceFiles": [
+        "backend/admin.ts",
+        "backend/computation-api.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts",
+        "schema.sql",
+        "scripts/backup.mjs",
+        "scripts/verify-restore.sh"
+      ],
+      "testFiles": [
+        "tests/maintenance.test.ts",
+        "tests/omega.test.ts",
+        "tests/restart.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "nearest_facility"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 137,
+      "name": "Real-Time Visual Intelligence",
+      "division": {
+        "id": "XXII",
+        "name": "Human-AI Interaction"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        3,
+        104,
+        "security"
+      ],
+      "acceptance": "Use consented local image/video fixture, time-stamped window analysis and citation, permission and cancellation tests; actual camera throughput separately measured.",
+      "center": "C02",
+      "sourceFiles": [
+        "app/local-voice.ts",
+        "backend/batch8-voice.ts",
+        "backend/document-extraction.ts",
+        "backend/media.ts",
+        "backend/production-voice.ts",
+        "backend/streaming-asr.ts",
+        "backend/voice-inference.ts",
+        "backend/voice-memory.ts"
+      ],
+      "testFiles": [
+        "tests/media.test.ts",
+        "tests/predictive-voice.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 138,
+      "name": "Collaborative AI Workspace",
+      "division": {
+        "id": "XXII",
+        "name": "Human-AI Interaction"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        22,
+        129,
+        98
+      ],
+      "acceptance": "Share authorized workspace with roles, save user-specific preferences and versioned artifacts; test concurrent edits, conflict handling and tenant isolation.",
+      "center": "C03",
+      "sourceFiles": [
+        "app/command-center.tsx",
+        "app/globals.css",
+        "app/portal.tsx",
+        "app/public-demo.tsx",
+        "backend/administration.ts",
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/batch8.ts",
+        "backend/directory.ts",
+        "backend/production-collaboration.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/batch9.test.ts",
+        "tests/departments.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 139,
+      "name": "Proactive Personal Intelligence",
+      "division": {
+        "id": "XXII",
+        "name": "Human-AI Interaction"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        53,
+        44,
+        129
+      ],
+      "acceptance": "Propose context-based reminder from consented fixture, show evidence and opt-out, do not execute side effects; ensure forgotten records not retrieved.",
+      "center": "C03",
+      "sourceFiles": [
+        "app/local-voice.ts",
+        "backend/automation.ts",
+        "backend/batch8-voice.ts",
+        "backend/memory.ts",
+        "backend/omega.ts",
+        "backend/production-voice.ts",
+        "backend/streaming-asr.ts",
+        "backend/voice-inference.ts",
+        "backend/voice-memory.ts",
+        "backend/voice-preview.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/predictive-voice.test.ts",
+        "tests/server.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 140,
+      "name": "Advanced Conversational Voice",
+      "division": {
+        "id": "XXII",
+        "name": "Human-AI Interaction"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        3,
+        57,
+        129
+      ],
+      "acceptance": "Test long-turn conversations, latency, interruption, context, transcript correction, consent and fallback on real local hardware across supported languages; measure WER/CER and avoid unsupported full-duplex claims.",
+      "center": "C02",
+      "sourceFiles": [
+        "app/local-voice.ts",
+        "backend/ai.ts",
+        "backend/batch8-voice.ts",
+        "backend/costs.ts",
+        "backend/memory.ts",
+        "backend/production-usage.ts",
+        "backend/production-voice.ts",
+        "backend/streaming-asr.ts",
+        "backend/voice-inference.ts",
+        "backend/voice-memory.ts",
+        "backend/voice-preview.ts"
+      ],
+      "testFiles": [
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/predictive-voice.test.ts",
+        "tests/server.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 141,
+      "name": "Intelligent Meeting Orchestrator",
+      "division": {
+        "id": "XXII",
+        "name": "Human-AI Interaction"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        104,
+        140,
+        138
+      ],
+      "acceptance": "Process consented synthetic meeting transcript, label speakers only when supported, cite decisions and draft action items; no automatic recording or calendar changes.",
+      "center": "C03",
+      "sourceFiles": [
+        "app/local-voice.ts",
+        "backend/automation.ts",
+        "backend/batch8-voice.ts",
+        "backend/document-extraction.ts",
+        "backend/media.ts",
+        "backend/omega.ts",
+        "backend/production-voice.ts",
+        "backend/streaming-asr.ts",
+        "backend/voice-inference.ts",
+        "backend/voice-memory.ts"
+      ],
+      "testFiles": [
+        "tests/media.test.ts",
+        "tests/omega.test.ts",
+        "tests/predictive-voice.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "documentActions"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 142,
+      "name": "Generative Content Studio",
+      "division": {
+        "id": "XXII",
+        "name": "Human-AI Interaction"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        3,
+        130,
+        "security"
+      ],
+      "acceptance": "Generate original permitted text or supported media from approved prompt, persist provenance and review/export, reject unsupported provider or unauthorized content use.",
+      "center": "C03",
+      "sourceFiles": [
+        "app/command-center.tsx",
+        "app/globals.css",
+        "app/portal.tsx",
+        "app/public-demo.tsx",
+        "backend/ai.ts",
+        "backend/costs.ts",
+        "backend/document-extraction.ts",
+        "backend/media.ts",
+        "backend/production-usage.ts"
+      ],
+      "testFiles": [
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/media.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 143,
+      "name": "Enterprise Contract Intelligence",
+      "division": {
+        "id": "XXIII",
+        "name": "Enterprise Strategy"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        167,
+        104,
+        129
+      ],
+      "acceptance": "Extract clauses from synthetic contract with page references and flag ambiguity, show reviewer and obligation tracking; no unapproved legal commitment.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/automation.ts",
+        "backend/document-extraction.ts",
+        "backend/graph.ts",
+        "backend/knowledge.ts",
+        "backend/media.ts",
+        "backend/omega.ts",
+        "backend/text-chunks.ts"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts",
+        "tests/media.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "obligation_calendar"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 144,
+      "name": "Strategic Portfolio Intelligence",
+      "division": {
+        "id": "XXIII",
+        "name": "Enterprise Strategy"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        28,
+        132,
+        129
+      ],
+      "acceptance": "Compare synthetic portfolio scenarios under explicit constraints and sensitivity assumptions; report risks and route to human review; no live asset allocation.",
+      "center": "C07",
+      "sourceFiles": [
+        "app/omega-center.tsx",
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "project_allocation"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 145,
+      "name": "Enterprise Sustainability Intelligence",
+      "division": {
+        "id": "XXIII",
+        "name": "Enterprise Strategy"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        79,
+        131,
+        180
+      ],
+      "acceptance": "Compute synthetic resource and emissions indicators with declared units, boundary and factor versions; reconcile source and flag missing data, no green claims.",
+      "center": "C06",
+      "sourceFiles": [
+        "app/omega-center.tsx",
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "sustainability_ledger"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 146,
+      "name": "Intelligent Procurement Network",
+      "division": {
+        "id": "XXIII",
+        "name": "Enterprise Strategy"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        26,
+        101,
+        163
+      ],
+      "acceptance": "Run synthetic procurement request, compare quote criteria, explicit approval and idempotent order draft; no automatic purchase.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/automation.ts",
+        "backend/batch8-connectors.ts",
+        "backend/batch8-http.ts",
+        "backend/connector-oauth.ts",
+        "backend/crm.ts",
+        "backend/marketing.ts",
+        "backend/omega.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/crm.test.ts",
+        "tests/omega.test.ts",
+        "tests/sales-metrics.test.ts"
+      ],
+      "tools": [
+        "procurement_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 147,
+      "name": "ΩMEGA Universal Execution Fabric",
+      "division": {
+        "id": "XXIV",
+        "name": "Revolutionary Intelligence Infrastructure"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        69,
+        156,
+        160,
+        101,
+        129
+      ],
+      "acceptance": "Execute approved bounded task across two adapters with grants, budget, cancellation, isolation, result receipts and restart/idempotency; reject new work from disabled agent.",
+      "center": "C05",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/batch8.ts",
+        "backend/mcp-transport.ts",
+        "backend/mcp.ts",
+        "backend/production-collaboration.ts",
+        "backend/python-isolation.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/batch8.test.ts",
+        "tests/batch9.test.ts",
+        "tests/mcp.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "analysis_pipeline"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 148,
+      "name": "ΩMEGA Intelligence Genome",
+      "division": {
+        "id": "XXIV",
+        "name": "Revolutionary Intelligence Infrastructure"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        4,
+        45,
+        75,
+        80,
+        130
+      ],
+      "acceptance": "Version model/agent traits and provenance manifest; compare reproducible approved evaluation across versions; explicit review and rollback, no unsupervised self-modification.",
+      "center": "C12",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/learning.ts",
+        "backend/omega.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md",
+        "docs/OMEGA_RESEARCH_FRAMEWORK.md"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "benchmarkComparison"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 149,
+      "name": "ΩMEGA Parallel Enterprise Reality",
+      "division": {
+        "id": "XXV",
+        "name": "Flagship Innovations"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        1,
+        12,
+        38,
+        132
+      ],
+      "acceptance": "Fork scoped synthetic twin scenario into two isolated alternatives, replay assumptions, compare baseline and outputs, prove no effect on production state.",
+      "center": "C19",
+      "sourceFiles": [
+        "app/omega-center.tsx",
+        "backend/computation-api.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "controlled_queue_counterfactual"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 150,
+      "name": "ΩMEGA Autonomous Intelligence Constitution",
+      "division": {
+        "id": "XXV",
+        "name": "Flagship Innovations"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        62,
+        125,
+        129,
+        130,
+        128,
+        155
+      ],
+      "acceptance": "Version policy constitution with precedence, human approval, enforce deny on every test path including connector/worker, verify tamper evidence, revocation and rollback; no autonomous policy override.",
+      "center": "C23",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/authorized-agent-worker.ts",
+        "backend/omega-analysis.ts",
+        "backend/omega.ts",
+        "backend/precision.ts",
+        "backend/security.ts",
+        "docs/OMEGA_SECURITY_MODEL.md"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/agent-runtime.test.ts",
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "policyPreview"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 151,
+      "name": "Algorithm Optimization Engine",
+      "division": {
+        "id": "XXVI",
+        "name": "Computer Science and Systems Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "execution",
+        "observability"
+      ],
+      "acceptance": "Profile two equivalent algorithms on seeded inputs; assert identical outputs and measure time/memory with repeated trials; report complexity assumptions separately.",
+      "center": "C13",
+      "sourceFiles": [
+        "backend/omega-analysis.ts",
+        "backend/precision.ts",
+        "scripts/capacity.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "algorithmBenchmark"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 152,
+      "name": "Advanced Networking Platform",
+      "division": {
+        "id": "XXVI",
+        "name": "Computer Science and Systems Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "connectivity",
+        "observability"
+      ],
+      "acceptance": "Authorized loopback DNS/TCP/HTTP probes record timeout and latency; deny private/unauthorized targets; validate HTTP/3 only with compatible fixture.",
+      "center": "C14",
+      "sourceFiles": [
+        "backend/batch8-http.ts",
+        "backend/mcp-transport.ts",
+        "deploy/Caddyfile"
+      ],
+      "testFiles": [
+        "tests/batch8.test.ts",
+        "tests/mcp.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 153,
+      "name": "Operating Systems Intelligence",
+      "division": {
+        "id": "XXVI",
+        "name": "Computer Science and Systems Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "execution",
+        "observability"
+      ],
+      "acceptance": "Read-only allowlisted process/CPU/memory/storage report with synthetic load and cancellation; deny filesystem escape and commands.",
+      "center": "C25",
+      "sourceFiles": [
+        "backend/local-config.ts",
+        "backend/python-isolation.ts",
+        "scripts/recover-embedded-lock.ts"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 154,
+      "name": "High-Performance Computing",
+      "division": {
+        "id": "XXVI",
+        "name": "Computer Science and Systems Engineering"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "execution",
+        151,
+        153,
+        180
+      ],
+      "acceptance": "Run identical CPU work in serial and bounded parallel workers; compare checksums, resource bounds and timings; GPU optional, independently metered.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/agent-queue.ts",
+        "backend/python-isolation.ts",
+        "scripts/capacity.ts"
+      ],
+      "testFiles": [],
+      "tools": [
+        "parallel_cpu_checksum"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 155,
+      "name": "Formal Verification Engine",
+      "division": {
+        "id": "XXVI",
+        "name": "Computer Science and Systems Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "execution",
+        151
+      ],
+      "acceptance": "Enumerate bounded state transitions and verify revocation, one-shot grants and budget invariants; produce counterexample for an intentionally broken model.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/agent-queue.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "formalModel"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 156,
+      "name": "WebAssembly Execution Runtime",
+      "division": {
+        "id": "XXVI",
+        "name": "Computer Science and Systems Engineering"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "security",
+        "execution",
+        153,
+        155
+      ],
+      "acceptance": "Run signed/approved pure WASM module; fuel/memory/time limits; deny network, FS and imports unless explicit; trap adversarial module.",
+      "center": "C13",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/mcp.ts",
+        "backend/python-isolation.ts"
+      ],
+      "testFiles": [],
+      "tools": [
+        "approved_wasm_arithmetic"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 157,
+      "name": "Foundation Model Research Laboratory",
+      "division": {
+        "id": "XXVII",
+        "name": "Advanced AI Research and Model Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "execution",
+        "model",
+        "data",
+        151,
+        154,
+        161
+      ],
+      "acceptance": "Train small toy transformer on licensed synthetic corpus; record seed, data hash, config, loss and held-out metrics; reproduce CPU run.",
+      "center": "C12",
+      "sourceFiles": [
+        "backend/learning.ts",
+        "backend/omega.ts",
+        "docs/OMEGA_MODEL_FOUNDRY.md"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 158,
+      "name": "Mixture-of-Experts Architecture",
+      "division": {
+        "id": "XXVII",
+        "name": "Advanced AI Research and Model Engineering"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "model",
+        "execution",
+        155,
+        161
+      ],
+      "acceptance": "Compare deterministic expert router and single expert on held-out task labels; report routing distribution, compute and accuracy; genuine neural MoE only if separately executed.",
+      "center": "C12",
+      "sourceFiles": [
+        "backend/agent-runtime.ts",
+        "backend/ai.ts",
+        "backend/costs.ts"
+      ],
+      "testFiles": [],
+      "tools": [
+        "expertRouting"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 159,
+      "name": "Neuro-Symbolic Intelligence",
+      "division": {
+        "id": "XXVII",
+        "name": "Advanced AI Research and Model Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "model",
+        "data",
+        155
+      ],
+      "acceptance": "Evaluate symbolic constraints against model-proposed facts; reject contradiction; persist source references and deterministic derivation.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/graph.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/graph-expansion.test.ts",
+        "tests/voice-reasoning.test.ts"
+      ],
+      "tools": [
+        "evidenceVerify"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 160,
+      "name": "Long-Horizon Agent Intelligence",
+      "division": {
+        "id": "XXVII",
+        "name": "Advanced AI Research and Model Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "execution",
+        "security",
+        "observability",
+        155
+      ],
+      "acceptance": "Kill/restart a long-running fixture at checkpoint; resume only idempotent step; preserve deadline/grants/cost and cancel after revocation; run 24h soak before production claim.",
+      "center": "C05",
+      "sourceFiles": [
+        "backend/agent-queue.ts",
+        "backend/agent-runtime.ts",
+        "backend/agent-worker.ts",
+        "backend/authorized-agent-worker.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/restart.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 161,
+      "name": "Synthetic Training Data Factory",
+      "division": {
+        "id": "XXVII",
+        "name": "Advanced AI Research and Model Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security",
+        155
+      ],
+      "acceptance": "Generate seeded artificial records; validate schema, filter PII-like values, deduplicate and version dataset; holdout split and reproducibility hash.",
+      "center": "C12",
+      "sourceFiles": [
+        "backend/document-extraction.ts",
+        "backend/learning.ts",
+        "backend/omega.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "datasetSplit",
+        "syntheticTraining"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 162,
+      "name": "Automated AI Red Teaming",
+      "division": {
+        "id": "XXVII",
+        "name": "Advanced AI Research and Model Engineering"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "model",
+        155,
+        156,
+        161
+      ],
+      "acceptance": "Run authorized local prompt-injection and exfiltration fixtures; distinguish blocked/allowed cases; reproduce finding, regression and remediation receipt.",
+      "center": "C16",
+      "sourceFiles": [
+        "backend/agent-authorization.ts",
+        "backend/learning.ts",
+        "backend/mcp.ts"
+      ],
+      "testFiles": [
+        "tests/agent-engine.test.ts",
+        "tests/mcp.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "dlpReview",
+        "incidentCorrelation",
+        "policyPreview"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 163,
+      "name": "Intelligent ERP",
+      "division": {
+        "id": "XXVIII",
+        "name": "Enterprise Business Applications"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security",
+        "execution",
+        176
+      ],
+      "acceptance": "Post balanced journal, approve purchase draft, reserve stock atomically and reconcile invoice in fixture; assert double-entry and duplicate prevention.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/billing.ts",
+        "backend/crm.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/batch9.test.ts",
+        "tests/crm.test.ts"
+      ],
+      "tools": [
+        "revenue_reconciliation",
+        "inventory_review",
+        "procurement_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 164,
+      "name": "Human Capital Management",
+      "division": {
+        "id": "XXVIII",
+        "name": "Enterprise Business Applications"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security",
+        "execution",
+        176
+      ],
+      "acceptance": "Onboard employee, role-scoped schedule, training record and export, approved payroll sandbox adapter; test tenant and employee privacy.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/administration.ts",
+        "backend/directory.ts",
+        "backend/hub.ts",
+        "backend/learning.ts"
+      ],
+      "testFiles": [
+        "tests/departments.test.ts",
+        "tests/server.test.ts"
+      ],
+      "tools": [
+        "workload_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 165,
+      "name": "Enterprise Customer Experience",
+      "division": {
+        "id": "XXVIII",
+        "name": "Enterprise Business Applications"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security",
+        "connectivity",
+        160
+      ],
+      "acceptance": "Phone/text fixture opens ticket, assigns staff, records events and closes with actual SLA calculation; consent, opt-out and PII controls.",
+      "center": "C08",
+      "sourceFiles": [
+        "backend/batch8-voice.ts",
+        "backend/crm.ts",
+        "backend/delivery.ts",
+        "backend/production-voice.ts"
+      ],
+      "testFiles": [
+        "tests/batch9.test.ts",
+        "tests/predictive-voice.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 166,
+      "name": "Intelligent Sales Operations",
+      "division": {
+        "id": "XXVIII",
+        "name": "Enterprise Business Applications"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security",
+        "connectivity",
+        163
+      ],
+      "acceptance": "Qualified synthetic lead advances with recorded stage history; forecast compared with holdout; approvals for messages; no duplicate mutation.",
+      "center": "C08",
+      "sourceFiles": [
+        "backend/crm.ts",
+        "backend/marketing.ts",
+        "backend/omega-analysis.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/crm.test.ts",
+        "tests/sales-metrics.test.ts"
+      ],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 167,
+      "name": "Enterprise Legal Operations",
+      "division": {
+        "id": "XXVIII",
+        "name": "Enterprise Business Applications"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        "security",
+        176,
+        159
+      ],
+      "acceptance": "Extract clauses from synthetic contract with citations, schedule obligations, record review and decline unsupported conclusions.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/document-extraction.ts",
+        "backend/knowledge.ts",
+        "backend/omega.ts"
+      ],
+      "testFiles": [
+        "tests/report-document.test.ts"
+      ],
+      "tools": [
+        "obligation_calendar"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 168,
+      "name": "Enterprise Project Management",
+      "division": {
+        "id": "XXVIII",
+        "name": "Enterprise Business Applications"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "execution",
+        155,
+        160
+      ],
+      "acceptance": "Create backlog and milestone dependencies; detect cycle; simulate sprint capacity; persist risk and manual allocation changes.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/agent-runtime.ts",
+        "backend/agent-scheduler.ts",
+        "backend/omega-analysis.ts"
+      ],
+      "testFiles": [
+        "tests/agent-runtime.test.ts",
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "project_critical_path",
+        "workload_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 169,
+      "name": "Healthcare Intelligence",
+      "division": {
+        "id": "XXIX",
+        "name": "Specialized Industry Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "security",
+        "data",
+        176,
+        165
+      ],
+      "acceptance": "Import synthetic FHIR bundle and HL7 fixture with validation; deny unauthorized patient lookup; audit appointment handoff.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/hub.ts",
+        "backend/production-voice.ts",
+        "backend/security.ts"
+      ],
+      "testFiles": [
+        "tests/server.test.ts"
+      ],
+      "tools": [
+        "clinicalFixture"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 170,
+      "name": "Banking and Insurance Intelligence",
+      "division": {
+        "id": "XXIX",
+        "name": "Specialized Industry Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "security",
+        "data",
+        163,
+        159
+      ],
+      "acceptance": "Synthetic transaction account reconciliation, rule-based fraud alert and claims workflow; test alert false positives/negatives, immutable evidence.",
+      "center": "C07",
+      "sourceFiles": [
+        "backend/billing.ts",
+        "backend/omega-analysis.ts",
+        "backend/precision.ts"
+      ],
+      "testFiles": [
+        "tests/batch9.test.ts"
+      ],
+      "tools": [
+        "revenue_reconciliation",
+        "fraud_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 171,
+      "name": "Manufacturing Intelligence",
+      "division": {
+        "id": "XXIX",
+        "name": "Specialized Industry Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        154,
+        163,
+        177
+      ],
+      "acceptance": "Simulated sensor stream with injected degradation, holdout alert evaluation, downtime and work-order record; reproduce event timestamps.",
+      "center": "C19",
+      "sourceFiles": [
+        "backend/graph.ts",
+        "backend/omega-analysis.ts",
+        "backend/telemetry-stream.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "sensor_anomaly"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 172,
+      "name": "Retail and E-Commerce Intelligence",
+      "division": {
+        "id": "XXIX",
+        "name": "Specialized Industry Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        163,
+        166,
+        176
+      ],
+      "acceptance": "Synthetic order lifecycle with stock constraints, reproducible demand forecast and held-out recommendation metrics; no duplicate shipment.",
+      "center": "C08",
+      "sourceFiles": [
+        "backend/crm.ts",
+        "backend/omega-analysis.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/crm.test.ts",
+        "tests/sales-metrics.test.ts"
+      ],
+      "tools": [
+        "pricing_comparison",
+        "inventory_review"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 173,
+      "name": "Transportation and Logistics Intelligence",
+      "division": {
+        "id": "XXIX",
+        "name": "Specialized Industry Intelligence"
+      },
+      "baselineStatus": "gap_or_adjacent_only",
+      "dependsOn": [
+        "data",
+        152,
+        163,
+        168
+      ],
+      "acceptance": "Solve bounded synthetic route with capacity/time windows; compare baseline and verify feasibility; ingest shipment status fixtures.",
+      "center": "C06",
+      "sourceFiles": [
+        "backend/batch8-connectors.ts",
+        "backend/hub.ts",
+        "backend/omega-analysis.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "shipment_route",
+        "nearest_facility"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 174,
+      "name": "Education and Research Intelligence",
+      "division": {
+        "id": "XXIX",
+        "name": "Specialized Industry Intelligence"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "model",
+        161,
+        159
+      ],
+      "acceptance": "Create synthetic learner lesson, score held-out assessment, adapt next lesson and show citations; support correction and export.",
+      "center": "C10",
+      "sourceFiles": [
+        "backend/knowledge.ts",
+        "backend/learning.ts",
+        "backend/omega.ts"
+      ],
+      "testFiles": [
+        "tests/omega.test.ts"
+      ],
+      "tools": [
+        "learningAssessment"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 175,
+      "name": "Enterprise Migration Factory",
+      "division": {
+        "id": "XXX",
+        "name": "Enterprise Adoption and Commercial Readiness"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "data",
+        155,
+        176
+      ],
+      "acceptance": "Dry-run schema conversion from fixture, compare row/count/digest and key invariants, approved sandbox migration and rollback/restore rehearsal.",
+      "center": "C17",
+      "sourceFiles": [
+        "backend/admin.ts",
+        "backend/db.ts",
+        "backend/maintenance.ts",
+        "scripts/upgrade-local.sh"
+      ],
+      "testFiles": [
+        "tests/auth-demo.test.ts",
+        "tests/restart.test.ts"
+      ],
+      "tools": [
+        "migrationDryRun"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 176,
+      "name": "Universal Data Portability",
+      "division": {
+        "id": "XXX",
+        "name": "Enterprise Adoption and Commercial Readiness"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "data"
+      ],
+      "acceptance": "Export versioned JSON/CSV manifest with scoped metadata, reimport to isolated tenant with collision and checksum validation; no credential export.",
+      "center": "C17",
+      "sourceFiles": [
+        "backend/db.ts",
+        "backend/document-extraction.ts",
+        "backend/report-document.ts",
+        "scripts/backup.mjs"
+      ],
+      "testFiles": [
+        "tests/report-document.test.ts"
+      ],
+      "tools": [
+        "migrationDryRun"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 177,
+      "name": "Enterprise SLA Management",
+      "division": {
+        "id": "XXX",
+        "name": "Enterprise Adoption and Commercial Readiness"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "observability",
+        "security",
+        151,
+        180
+      ],
+      "acceptance": "Replay synthetic request/availability window; compute SLI/error budget; alert threshold and audited escalation; verify no manufactured data.",
+      "center": "C25",
+      "sourceFiles": [
+        "backend/http-metrics.ts",
+        "backend/otel.ts",
+        "deploy/observability/alerts.yml",
+        "scripts/capacity.ts"
+      ],
+      "testFiles": [
+        "tests/http-metrics.test.ts"
+      ],
+      "tools": [
+        "sla_review",
+        "slaAnalysis"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 178,
+      "name": "Customer Success Intelligence",
+      "division": {
+        "id": "XXX",
+        "name": "Enterprise Adoption and Commercial Readiness"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security",
+        165,
+        166,
+        177
+      ],
+      "acceptance": "Calculate adoption/retention from synthetic cohort events, show denominator and missing data; create reviewable outreach draft.",
+      "center": "C08",
+      "sourceFiles": [
+        "backend/crm.ts",
+        "backend/production-usage.ts",
+        "backend/sales-metrics.ts"
+      ],
+      "testFiles": [
+        "tests/batch9.test.ts",
+        "tests/crm.test.ts"
+      ],
+      "tools": [
+        "cohort_retention"
+      ],
+      "status": "bounded_tool_available"
+    },
+    {
+      "id": 179,
+      "name": "Autonomous Technical Documentation",
+      "division": {
+        "id": "XXX",
+        "name": "Enterprise Adoption and Commercial Readiness"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "data",
+        "security",
+        180
+      ],
+      "acceptance": "Extract route/schema/migration inventory and generate docs deterministically; fail CI on invalid references and drift; human review of semantics.",
+      "center": "C13",
+      "sourceFiles": [
+        "docs/OMEGA_API_REFERENCE.md",
+        "docs/OMEGA_ARCHITECTURE.md",
+        "docs/V3_HANDOFF.md",
+        "scripts/verify-infrastructure.mjs",
+        "server.ts"
+      ],
+      "testFiles": [],
+      "tools": [],
+      "status": "existing_partial"
+    },
+    {
+      "id": 180,
+      "name": "Engineering Evidence and Certification Center",
+      "division": {
+        "id": "XXX",
+        "name": "Enterprise Adoption and Commercial Readiness"
+      },
+      "baselineStatus": "existing_partial",
+      "dependsOn": [
+        "security",
+        "observability",
+        "data"
+      ],
+      "acceptance": "Validate schema and referential integrity; capture immutable commit-bound test report; derive dashboard; no verified status without test artifact and review.",
+      "center": "C24",
+      "sourceFiles": [
+        "docs/OMEGA_FEATURE_MATRIX.md",
+        "docs/OMEGA_TEST_REPORT.md",
+        "docs/V3_HANDOFF.md",
+        "scripts/verify-infrastructure.mjs"
+      ],
+      "testFiles": [
+        "tests/infrastructure.test.ts"
+      ],
+      "tools": [
+        "receipt_chain"
+      ],
+      "status": "bounded_tool_available"
+    }
+  ],
+  "tools": [
+    {
+      "id": "revenue_reconciliation",
+      "label": "Revenue reconciliation and leakage review",
+      "capabilityIds": [
+        47,
+        163,
+        170
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "pricing_comparison",
+      "label": "Uniform-price policy comparison",
+      "capabilityIds": [
+        50,
+        51,
+        172
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "project_allocation",
+      "label": "Exact small constrained project allocation",
+      "capabilityIds": [
+        48,
+        132,
+        144
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "inventory_review",
+      "label": "Inventory demand and reorder review",
+      "capabilityIds": [
+        26,
+        134,
+        163,
+        172
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "shipment_route",
+      "label": "Exact small shipment routing with time windows",
+      "capabilityIds": [
+        132,
+        173
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "procurement_review",
+      "label": "Procurement quote review",
+      "capabilityIds": [
+        146,
+        163
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "sensor_anomaly",
+      "label": "Chronological sensor anomaly evaluation",
+      "capabilityIds": [
+        24,
+        68,
+        171
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "sustainability_ledger",
+      "label": "Scope-based emissions ledger with missing-factor review",
+      "capabilityIds": [
+        145
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "sla_review",
+      "label": "Request-based SLI and error budget",
+      "capabilityIds": [
+        27,
+        177
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "cohort_retention",
+      "label": "Cohort adoption and retention review",
+      "capabilityIds": [
+        54,
+        178
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "probability_calibration",
+      "label": "Binary probability calibration and scoring",
+      "capabilityIds": [
+        133
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "project_critical_path",
+      "label": "Project critical path and deadline analysis",
+      "capabilityIds": [
+        168,
+        132
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "financial_contagion",
+      "label": "Synthetic financial contagion stress scenario",
+      "capabilityIds": [
+        49
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "fraud_review",
+      "label": "Synthetic transaction fraud-rule holdout review",
+      "capabilityIds": [
+        52,
+        170
+      ],
+      "sourceFile": "backend/singularity-analytics.ts",
+      "testFile": "tests/singularity-analytics.test.ts"
+    },
+    {
+      "id": "formalModel",
+      "label": "Finite authorization model verification",
+      "capabilityIds": [
+        155
+      ],
+      "sourceFile": "backend/singularity-engineering.ts",
+      "testFile": "tests/singularity-engineering.test.ts"
+    },
+    {
+      "id": "dependencyRisk",
+      "label": "Dependency graph and supplied advisory analysis",
+      "capabilityIds": [
+        60,
+        90,
+        97
+      ],
+      "sourceFile": "backend/singularity-engineering.ts",
+      "testFile": "tests/singularity-engineering.test.ts"
+    },
+    {
+      "id": "migrationDryRun",
+      "label": "Synthetic data schema conversion and integrity check",
+      "capabilityIds": [
+        124,
+        175,
+        176
+      ],
+      "sourceFile": "backend/singularity-engineering.ts",
+      "testFile": "tests/singularity-engineering.test.ts"
+    },
+    {
+      "id": "cacheReplay",
+      "label": "Tenant-keyed cache / outage replay",
+      "capabilityIds": [
+        108,
+        109
+      ],
+      "sourceFile": "backend/singularity-engineering.ts",
+      "testFile": "tests/singularity-engineering.test.ts"
+    },
+    {
+      "id": "slaAnalysis",
+      "label": "Service-level observation analysis",
+      "capabilityIds": [
+        88,
+        177
+      ],
+      "sourceFile": "backend/singularity-engineering.ts",
+      "testFile": "tests/singularity-engineering.test.ts"
+    },
+    {
+      "id": "algorithmBenchmark",
+      "label": "Measured local search algorithm comparison",
+      "capabilityIds": [
+        151
+      ],
+      "sourceFile": "backend/singularity-engineering.ts",
+      "testFile": "tests/singularity-engineering.test.ts"
+    },
+    {
+      "id": "capacityPlanning",
+      "label": "Synthetic accelerator workload capacity planning",
+      "capabilityIds": [
+        111,
+        112
+      ],
+      "sourceFile": "backend/singularity-engineering.ts",
+      "testFile": "tests/singularity-engineering.test.ts"
+    },
+    {
+      "id": "binaryFairness",
+      "label": "Binary classification fairness and uncertainty",
+      "capabilityIds": [
+        126
+      ],
+      "sourceFile": "backend/singularity-research.ts",
+      "testFile": "tests/singularity-research.test.ts"
+    },
+    {
+      "id": "benchmarkComparison",
+      "label": "Paired model benchmark and calibration",
+      "capabilityIds": [
+        75,
+        11,
+        130,
+        148
+      ],
+      "sourceFile": "backend/singularity-research.ts",
+      "testFile": "tests/singularity-research.test.ts"
+    },
+    {
+      "id": "datasetSplit",
+      "label": "Grouped dataset split and duplicate lineage",
+      "capabilityIds": [
+        161,
+        72,
+        122
+      ],
+      "sourceFile": "backend/singularity-research.ts",
+      "testFile": "tests/singularity-research.test.ts"
+    },
+    {
+      "id": "retrievalEvaluation",
+      "label": "Labeled lexical and vector retrieval evaluation",
+      "capabilityIds": [
+        74,
+        120
+      ],
+      "sourceFile": "backend/singularity-research.ts",
+      "testFile": "tests/singularity-research.test.ts"
+    },
+    {
+      "id": "evidenceVerify",
+      "label": "Time-aware structured evidence verification",
+      "capabilityIds": [
+        9,
+        15,
+        159
+      ],
+      "sourceFile": "backend/singularity-research.ts",
+      "testFile": "tests/singularity-research.test.ts"
+    },
+    {
+      "id": "temporalGraph",
+      "label": "Temporal knowledge graph traversal",
+      "capabilityIds": [
+        121,
+        46
+      ],
+      "sourceFile": "backend/singularity-research.ts",
+      "testFile": "tests/singularity-research.test.ts"
+    },
+    {
+      "id": "bayesianInference",
+      "label": "Discrete Bayesian update",
+      "capabilityIds": [
+        133
+      ],
+      "sourceFile": "backend/singularity-research.ts",
+      "testFile": "tests/singularity-research.test.ts"
+    },
+    {
+      "id": "syntheticTraining",
+      "label": "Seeded synthetic dataset and logistic model experiment",
+      "capabilityIds": [
+        161,
+        72,
+        71,
+        135
+      ],
+      "sourceFile": "backend/singularity-research.ts",
+      "testFile": "tests/singularity-research.test.ts"
+    },
+    {
+      "id": "reinforcementLab",
+      "label": "Tabular Q-learning in bounded synthetic grid",
+      "capabilityIds": [
+        73
+      ],
+      "sourceFile": "backend/singularity-research.ts",
+      "testFile": "tests/singularity-research.test.ts"
+    },
+    {
+      "id": "expertRouting",
+      "label": "Offline expert router vs single expert",
+      "capabilityIds": [
+        158
+      ],
+      "sourceFile": "backend/singularity-research.ts",
+      "testFile": "tests/singularity-research.test.ts"
+    },
+    {
+      "id": "streamingAnomaly",
+      "label": "Ordered event replay and rolling anomaly detection",
+      "capabilityIds": [
+        24,
+        78
+      ],
+      "sourceFile": "backend/singularity-research.ts",
+      "testFile": "tests/singularity-research.test.ts"
+    },
+    {
+      "id": "receipt_chain",
+      "label": "Decision receipt chain verification",
+      "capabilityIds": [
+        30,
+        61,
+        180
+      ],
+      "sourceFile": "backend/singularity-governance.ts",
+      "testFile": "tests/singularity-governance.test.ts"
+    },
+    {
+      "id": "obligation_calendar",
+      "label": "Contract obligation calendar",
+      "capabilityIds": [
+        143,
+        167,
+        34
+      ],
+      "sourceFile": "backend/singularity-governance.ts",
+      "testFile": "tests/singularity-governance.test.ts"
+    },
+    {
+      "id": "retention_review",
+      "label": "Retention review queue",
+      "capabilityIds": [
+        44,
+        79,
+        128
+      ],
+      "sourceFile": "backend/singularity-governance.ts",
+      "testFile": "tests/singularity-governance.test.ts"
+    },
+    {
+      "id": "nearest_facility",
+      "label": "Geospatial nearest-facility review",
+      "capabilityIds": [
+        136,
+        173
+      ],
+      "sourceFile": "backend/singularity-governance.ts",
+      "testFile": "tests/singularity-governance.test.ts"
+    },
+    {
+      "id": "workload_review",
+      "label": "Human and AI workload conflict review",
+      "capabilityIds": [
+        22,
+        164,
+        168
+      ],
+      "sourceFile": "backend/singularity-governance.ts",
+      "testFile": "tests/singularity-governance.test.ts"
+    },
+    {
+      "id": "analysis_pipeline",
+      "label": "Bounded multi-step analysis pipeline",
+      "capabilityIds": [
+        18,
+        19,
+        147
+      ],
+      "sourceFile": "backend/singularity-pipeline.ts",
+      "testFile": "tests/singularity-pipeline.test.ts"
+    },
+    {
+      "id": "matched_pair_randomization",
+      "label": "Paired randomized effect and exact randomization test",
+      "capabilityIds": [
+        13,
+        16,
+        67,
+        116
+      ],
+      "sourceFile": "backend/singularity-enterprise-operations.ts",
+      "testFile": "tests/singularity-enterprise-operations.test.ts"
+    },
+    {
+      "id": "controlled_queue_counterfactual",
+      "label": "Controlled process capacity and counterfactual queue comparison",
+      "capabilityIds": [
+        12,
+        19,
+        28,
+        38,
+        149
+      ],
+      "sourceFile": "backend/singularity-enterprise-operations.ts",
+      "testFile": "tests/singularity-enterprise-operations.test.ts"
+    },
+    {
+      "id": "negotiation_review",
+      "label": "Negotiation feasible offers and Pareto concessions",
+      "capabilityIds": [
+        21,
+        28
+      ],
+      "sourceFile": "backend/singularity-enterprise-operations.ts",
+      "testFile": "tests/singularity-enterprise-operations.test.ts"
+    },
+    {
+      "id": "continuity_tabletop",
+      "label": "Accountable incident and continuity tabletop replay",
+      "capabilityIds": [
+        59,
+        70,
+        88
+      ],
+      "sourceFile": "backend/singularity-enterprise-operations.ts",
+      "testFile": "tests/singularity-enterprise-operations.test.ts"
+    },
+    {
+      "id": "collective_review",
+      "label": "Attributed collective review and dissent preservation",
+      "capabilityIds": [
+        14,
+        55,
+        56
+      ],
+      "sourceFile": "backend/singularity-enterprise-operations.ts",
+      "testFile": "tests/singularity-enterprise-operations.test.ts"
+    },
+    {
+      "id": "opportunity_ranking",
+      "label": "Evidenced opportunity ranking with held-out review labels",
+      "capabilityIds": [
+        25
+      ],
+      "sourceFile": "backend/singularity-enterprise-operations.ts",
+      "testFile": "tests/singularity-enterprise-operations.test.ts"
+    },
+    {
+      "id": "dataPipeline",
+      "label": "Typed ETL DAG, joins, reconciliation and lineage",
+      "capabilityIds": [
+        77,
+        81
+      ],
+      "sourceFile": "backend/singularity-data-platform.ts",
+      "testFile": "tests/singularity-data-platform.test.ts"
+    },
+    {
+      "id": "featureParity",
+      "label": "Training-only feature manifest and serving parity",
+      "capabilityIds": [
+        80
+      ],
+      "sourceFile": "backend/singularity-data-platform.ts",
+      "testFile": "tests/singularity-data-platform.test.ts"
+    },
+    {
+      "id": "modelCompression",
+      "label": "Linear weight int8 compression and same-holdout comparison",
+      "capabilityIds": [
+        76
+      ],
+      "sourceFile": "backend/singularity-data-platform.ts",
+      "testFile": "tests/singularity-data-platform.test.ts"
+    },
+    {
+      "id": "scoreAttribution",
+      "label": "Source-linked additive score attribution and reconstruction",
+      "capabilityIds": [
+        125
+      ],
+      "sourceFile": "backend/singularity-data-platform.ts",
+      "testFile": "tests/singularity-data-platform.test.ts"
+    },
+    {
+      "id": "privacyExperiment",
+      "label": "Synthetic randomized-response privacy/utility experiment",
+      "capabilityIds": [
+        127
+      ],
+      "sourceFile": "backend/singularity-data-platform.ts",
+      "testFile": "tests/singularity-data-platform.test.ts"
+    },
+    {
+      "id": "documentActions",
+      "label": "Evidence-linked explicit decision and action extraction",
+      "capabilityIds": [
+        104,
+        141
+      ],
+      "sourceFile": "backend/singularity-data-platform.ts",
+      "testFile": "tests/singularity-data-platform.test.ts"
+    },
+    {
+      "id": "learningAssessment",
+      "label": "Synthetic learning rubric and next-topic review",
+      "capabilityIds": [
+        174
+      ],
+      "sourceFile": "backend/singularity-data-platform.ts",
+      "testFile": "tests/singularity-data-platform.test.ts"
+    },
+    {
+      "id": "signedReleaseReview",
+      "label": "Signed release manifest and artifact byte verification",
+      "capabilityIds": [
+        85,
+        90,
+        96,
+        100
+      ],
+      "sourceFile": "backend/singularity-security-platform.ts",
+      "testFile": "tests/singularity-security-platform.test.ts"
+    },
+    {
+      "id": "dlpReview",
+      "label": "Sensitive pattern redaction and fixture egress review",
+      "capabilityIds": [
+        94,
+        162
+      ],
+      "sourceFile": "backend/singularity-security-platform.ts",
+      "testFile": "tests/singularity-security-platform.test.ts"
+    },
+    {
+      "id": "incidentCorrelation",
+      "label": "Synthetic security event correlation and evidence triage",
+      "capabilityIds": [
+        7,
+        32,
+        91,
+        162
+      ],
+      "sourceFile": "backend/singularity-security-platform.ts",
+      "testFile": "tests/singularity-security-platform.test.ts"
+    },
+    {
+      "id": "policyPreview",
+      "label": "Authorization policy deny-precedence fixture evaluator",
+      "capabilityIds": [
+        62,
+        89,
+        150,
+        162
+      ],
+      "sourceFile": "backend/singularity-security-platform.ts",
+      "testFile": "tests/singularity-security-platform.test.ts"
+    },
+    {
+      "id": "parallel_cpu_checksum",
+      "label": "Bounded parallel CPU checksum benchmark",
+      "capabilityIds": [
+        154
+      ],
+      "sourceFile": "backend/singularity-execution-gaps.ts",
+      "testFile": "tests/singularity-execution-gaps.test.ts"
+    },
+    {
+      "id": "approved_wasm_arithmetic",
+      "label": "Approved fixed WebAssembly arithmetic execution",
+      "capabilityIds": [
+        156
+      ],
+      "sourceFile": "backend/singularity-execution-gaps.ts",
+      "testFile": "tests/singularity-execution-gaps.test.ts"
+    },
+    {
+      "id": "source_patch_review",
+      "label": "Scoped source patch review and in-memory application",
+      "capabilityIds": [
+        37
+      ],
+      "sourceFile": "backend/singularity-execution-gaps.ts",
+      "testFile": "tests/singularity-execution-gaps.test.ts"
+    },
+    {
+      "id": "loopback_traffic_measurement",
+      "label": "Measured two-endpoint loopback traffic comparison",
+      "capabilityIds": [
+        107
+      ],
+      "sourceFile": "backend/singularity-execution-gaps.ts",
+      "testFile": "tests/singularity-execution-gaps.test.ts"
+    },
+    {
+      "id": "eventIntake",
+      "label": "Event intake and freshness triage",
+      "capabilityIds": [
+        23
+      ],
+      "sourceFile": "backend/singularity-research-gaps.ts",
+      "testFile": "tests/singularity-research-gaps.test.ts"
+    },
+    {
+      "id": "federatedSummary",
+      "label": "Consent-scoped summary aggregation",
+      "capabilityIds": [
+        40
+      ],
+      "sourceFile": "backend/singularity-research-gaps.ts",
+      "testFile": "tests/singularity-research-gaps.test.ts"
+    },
+    {
+      "id": "crossDomainTransfer",
+      "label": "Cross-domain classifier transfer evaluation",
+      "capabilityIds": [
+        42
+      ],
+      "sourceFile": "backend/singularity-research-gaps.ts",
+      "testFile": "tests/singularity-research-gaps.test.ts"
+    },
+    {
+      "id": "quantumInventory",
+      "label": "Cryptographic migration inventory and ML-KEM self-test",
+      "capabilityIds": [
+        64
+      ],
+      "sourceFile": "backend/singularity-research-gaps.ts",
+      "testFile": "tests/singularity-research-gaps.test.ts"
+    },
+    {
+      "id": "clinicalFixture",
+      "label": "Synthetic healthcare scheduling interoperability checks",
+      "capabilityIds": [
+        169
+      ],
+      "sourceFile": "backend/singularity-research-gaps.ts",
+      "testFile": "tests/singularity-research-gaps.test.ts"
+    }
+  ],
+  "runtimeEvidence": [
+    {
+      "capability": 1,
+      "scope": "Scoped versioned state-only snapshots for bookings, employees and agents; actual source totals reconciled when complete; truncated/legacy differences explicitly unavailable.",
+      "source": "backend/omega.ts",
+      "tests": "tests/singularity-pipeline.test.ts"
+    },
+    {
+      "capabilityIds": [
+        114
+      ],
+      "implementation": "Reviewed, encrypted tenant OMEGA workspace branding; limited to manager OMEGA appearance",
+      "sourceFiles": [
+        "backend/omega.ts",
+        "app/omega-center.tsx",
+        "migrations/031_workspace_brand.sql"
+      ],
+      "testFiles": [
+        "tests/singularity-brand.test.ts"
+      ]
+    }
+  ]
+}

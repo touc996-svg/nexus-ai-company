@@ -13,6 +13,7 @@ export type DeliveryConfig = {
   voiceLanguage?: 'en-US' | 'fr-FR' | 'es-US'
   transfer?: string
   live: boolean
+  emailAuthEnabled?: boolean
   origin: string
   twilioSid?: string
   twilioToken?: string
@@ -37,16 +38,20 @@ export const deliveryConfig = (
     .optional()
     .parse(env.VOICE_TRANSFER),
   live: env.NEXUS_DELIVERY === 'live',
+  emailAuthEnabled: env.NEXUS_DELIVERY !== 'off' && env.NEXUS_DELIVERY !== 'disabled' && !!env.RESEND_API_KEY?.trim(),
   origin,
   twilioSid: env.TWILIO_ACCOUNT_SID,
   twilioToken: env.TWILIO_AUTH_TOKEN,
   phone: env.TWILIO_PHONE,
-  emailKey: env.RESEND_API_KEY,
-  emailFrom: env.EMAIL_FROM,
+  emailKey: env.RESEND_API_KEY?.trim(),
+  emailFrom: env.EMAIL_FROM?.trim() || (env.RESEND_API_KEY?.trim() ? 'onboarding@resend.dev' : undefined),
   pushPublic: env.VAPID_PUBLIC_KEY,
   pushPrivate: env.VAPID_PRIVATE_KEY,
   pushSubject: env.VAPID_SUBJECT,
 })
+export function authDeliveryEnabled(c: DeliveryConfig,channel:string){
+ return channel==='email'?(c.live||c.emailAuthEnabled===true)&&!!(c.emailKey&&c.emailFrom):enabled(c,channel)
+}
 export function enabled(c: DeliveryConfig, channel: string) {
   return (
     c.live &&
@@ -278,11 +283,11 @@ export type Sender = (
   text: string,
   id: string,
 ) => Promise<string>
-export function sender(c: DeliveryConfig): Sender {
+export function sender(c: DeliveryConfig, request:typeof fetch=fetch,authOnly=false): Sender {
   return async (channel, address, text, id) => {
-    requireAccess(enabled(c, channel), 'delivery_unconfigured', 503)
+    requireAccess(authOnly?authDeliveryEnabled(c,channel):enabled(c, channel), 'delivery_unconfigured', 503)
     if (channel === 'email') {
-      const r = await fetch('https://api.resend.com/emails', {
+      const r = await request('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           Authorization: 'Bearer ' + c.emailKey,

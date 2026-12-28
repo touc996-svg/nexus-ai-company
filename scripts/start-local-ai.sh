@@ -14,7 +14,7 @@ fi
 export AI_PROVIDER=ollama
 export AI_MODEL="${AI_MODEL:-qwen3:4b}"
 export NEXUS_EMBEDDING_MODEL="${NEXUS_EMBEDDING_MODEL:-nomic-embed-text:latest}"
-export NEXUS_VOICE_MODEL="${NEXUS_VOICE_MODEL:-qwen3:1.7b}"
+export NEXUS_VOICE_MODEL="${NEXUS_VOICE_MODEL:-qwen2.5:3b}"
 export AI_INPUT_PRICE_PER_MILLION=0
 export AI_OUTPUT_PRICE_PER_MILLION=0
 echo "Nexus local model: $AI_MODEL; embeddings: $NEXUS_EMBEDDING_MODEL"

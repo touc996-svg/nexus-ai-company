@@ -1,0 +1,12 @@
+groups:
+  - name: nexus
+    rules:
+      - alert: NexusScrapeUnavailable
+        expr: up{job="nexus-local"} == 0
+        for: 2m
+      - alert: NexusHighErrorRate
+        expr: sum(rate(nexus_http_requests_total{status_class="5xx"}[5m])) / clamp_min(sum(rate(nexus_http_requests_total[5m])), 0.001) > 0.05
+        for: 5m
+      - alert: NexusHighRequestLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(nexus_http_duration_seconds_bucket[5m]))) > 2.5
+        for: 10m

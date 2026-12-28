@@ -31,6 +31,7 @@ jobs:
           --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
+      NEXUS_PG_TEST: '1'
       TEST_POSTGRES: postgresql://nexus_test:disposable-test-password@127.0.0.1:5432/nexus_test
       TEST_REDIS: redis://127.0.0.1:6379
     steps:

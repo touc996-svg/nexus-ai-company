@@ -6,7 +6,7 @@ import { randomBytes, createHmac, randomUUID } from 'node:crypto'
 import twilio from 'twilio'
 import { config } from '../backend/config.ts'
 import { openStore, scope } from '../backend/db.ts'
-import { authenticator, vault, digest } from '../backend/security.ts'
+import { vault, digest } from '../backend/security.ts'
 import { deliverBatch, runReminders, safePush } from '../backend/delivery.ts'
 import { retrieve, hybridRetrieve, semanticChunks, modelAnswer, aiConfig, assistant } from '../backend/ai.ts'
 import { readIntegration, calendar } from '../backend/integrations.ts'
@@ -81,17 +81,7 @@ class Client {
     return this
   }
   async mfa() {
-    const r = await this.call('/api/account', { op: 'setup' })
-    assert.equal(r.status, 200)
-    assert.equal(
-      (
-        await this.call('/api/account', {
-          op: 'verify',
-          code: authenticator(this.login, r.secret).generate(),
-        })
-      ).status,
-      200,
-    )
+    assert.equal((await this.call('/api/account',{op:'stepUp',password:this.password})).status,200)
   }
   async change(command: object) {
     const v = await this.call('/api/hub')
@@ -1016,7 +1006,7 @@ test('recovery replaces credentials, clears old sessions and cannot reuse a code
   })
   assert.equal(recovered.status, 200)
   const session = await manager.call('/api/session')
-  assert.equal(session.user.mfa, false)
+  assert.equal(session.user.strong, false)
   assert.deepEqual(session.user.memberships, [])
   assert.equal(
     (await manager.call('/api/account', { op: 'recover', login: manager.login, code, password })).status,
@@ -1059,4 +1049,1120 @@ test('optional local embedding retrieval adds semantic candidates and falls back
   const fallback=await retrieveWithEmbeddings('telephone',docs,[],settings,async()=>new Response('',{status:503}))
   assert.equal(fallback.denseAvailable,false)
   assert.equal(fallback.documents[0].id,'b')
+})
+
+test('V3 persistent agent queue enforces dependencies, leases, recovery and tenant isolation', async () => {
+  const {
+    claimAgentTask,
+    renewAgentLease,
+    recoverExpiredTasks,
+    completeAgentTask,
+    failAgentTask,
+    cancelMissionTasks,
+  } = await import('../backend/agent-queue.ts')
+
+  const missionId = randomUUID()
+  const parentId = randomUUID()
+  const childId = randomUUID()
+  const now = Date.now()
+
+  const tx = <T>(work: (q: import('../backend/db.ts').SQL) => Promise<T>) =>
+    app.db.tx(async q => {
+      await scope(q, manager.uid, org)
+      return work(q)
+    })
+
+  await tx(async q => {
+    await q(
+      `INSERT INTO nexus_missions
+       (id,office,created_by,objective,status,payload,created_at,updated_at)
+       VALUES($1,$2,$3,$4,'queued',$5,$6,$6)`,
+      [
+        missionId, org, manager.uid,
+        'V3 runtime integration test',
+        box.seal('mission:' + missionId, '{}'),
+        now,
+      ],
+    )
+
+    for (const [id, agent] of [
+      [parentId, 'research_analyst'],
+      [childId, 'marketing_assistant'],
+    ]) {
+      await q(
+        `INSERT INTO nexus_agent_tasks
+         (id,mission_id,office,agent_id,task_type,
+          idempotency_key,payload,available_at,
+          created_at,updated_at)
+         VALUES($1,$2,$3,$4,'research',$1,$5,$6,$6,$6)`,
+        [
+          id, missionId, org, agent,
+          box.seal('agent-task:' + id, '{}'),
+          now,
+        ],
+      )
+    }
+
+    await q(
+      `INSERT INTO nexus_agent_dependencies
+       (task_id,depends_on,mission_id,office)
+       VALUES($1,$2,$3,$4)`,
+      [childId, parentId, missionId, org],
+    )
+  })
+
+  // Concurrent claims must not return the same task.
+  const claims = await Promise.all([
+    tx(q => claimAgentTask(q, org, 'worker-a', now, 1000)),
+    tx(q => claimAgentTask(q, org, 'worker-b', now, 1000)),
+  ])
+
+  const claimed = claims.filter(Boolean)
+  assert.equal(claimed.length, 1)
+
+  const first = claimed[0]!
+  assert.equal(first.id, parentId)
+
+  // Child remains blocked by its dependency.
+  assert.equal(
+    await tx(q => claimAgentTask(q, org, 'worker-c', now)),
+    null,
+  )
+
+  // Renew the current lease.
+  assert.equal(
+    await tx(q => renewAgentLease(
+      q, org, parentId, first.lease_owner, now + 100, 1000
+    )),
+    true,
+  )
+
+  // Recover the task after lease expiration.
+  assert.equal(
+    await tx(q => recoverExpiredTasks(q, org, now + 1200)),
+    1,
+  )
+
+  const second = await tx(q =>
+    claimAgentTask(q, org, 'worker-recovery', now + 2200)
+  )
+
+  assert.ok(second)
+  assert.equal(second.id, parentId)
+  assert.equal(Number(second.attempts), 2)
+  assert.notEqual(second.lease_owner, first.lease_owner)
+
+  const result = box.seal(
+    'agent-result:' + parentId,
+    JSON.stringify({ answer: 'Verified research' }),
+  )
+
+  // Expired worker cannot overwrite results.
+  assert.equal(
+    await tx(q => completeAgentTask(
+      q, org, parentId, first.lease_owner,
+      result, now + 2300
+    )),
+    false,
+  )
+
+  // Current worker can complete the task.
+  assert.equal(
+    await tx(q => completeAgentTask(
+      q, org, parentId, second.lease_owner,
+      result, now + 2300
+    )),
+    true,
+  )
+
+  // Completed dependency unlocks the child.
+  const child = await tx(q =>
+    claimAgentTask(q, org, 'marketing-worker', now + 2400)
+  )
+
+  assert.ok(child)
+  assert.equal(child.id, childId)
+
+  // Retryable failure returns task to the queue.
+  const failed = await tx(q => failAgentTask(
+    q, org, childId, child.lease_owner,
+    'provider_timeout', now + 2500, true
+  ))
+
+  assert.equal(failed?.status, 'retrying')
+
+  // Retry cannot execute before its backoff.
+  assert.equal(
+    await tx(q =>
+      claimAgentTask(q, org, 'early-worker', now + 2600)
+    ),
+    null,
+  )
+
+  // Non-managers cannot read private agent tasks.
+  for (const user of [customer, outsider]) {
+    await app.db.tx(async q => {
+      await scope(q, user.uid, org)
+      const rows = await q(
+        'SELECT id FROM nexus_agent_tasks WHERE mission_id=$1',
+        [missionId],
+      )
+      assert.equal(rows.length, 0)
+    })
+  }
+
+  // Manager cancellation removes remaining work.
+  await tx(async q => {
+    await q(
+      "UPDATE nexus_missions SET status='cancelled' WHERE id=$1 AND office=$2",
+      [missionId, org],
+    )
+    assert.equal(
+      await cancelMissionTasks(q, org, missionId, now + 3000),
+      1,
+    )
+  })
+
+  assert.equal(
+    await tx(q =>
+      claimAgentTask(q, org, 'cancelled-worker', now + 10000)
+    ),
+    null,
+  )
+
+  // Verify encrypted result persistence.
+  await tx(async q => {
+    const [saved] = await q(
+      'SELECT result,status FROM nexus_agent_tasks WHERE id=$1',
+      [parentId],
+    )
+
+    assert.equal(saved.status, 'completed')
+    assert.equal(
+      JSON.parse(box.open(
+        'agent-result:' + parentId, saved.result
+      )).answer,
+      'Verified research',
+    )
+  })
+})
+
+test('V3 agent worker executes persistent tasks and encrypts results', async () => {
+  const { runAgentWorker } = await import('../backend/agent-worker.ts')
+
+  const missionId = randomUUID()
+  const taskId = randomUUID()
+  const now = Date.now()
+
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+
+    await q(
+      `INSERT INTO nexus_missions
+       (id,office,created_by,objective,status,payload,
+        created_at,updated_at)
+       VALUES($1,$2,$3,$4,'queued',$5,$6,$6)`,
+      [
+        missionId, org, manager.uid,
+        'Autonomous worker validation',
+        box.seal('mission:' + missionId, '{}'),
+        now,
+      ],
+    )
+
+    await q(
+      `INSERT INTO nexus_agent_tasks
+       (id,mission_id,office,agent_id,task_type,
+        idempotency_key,payload,available_at,
+        created_at,updated_at)
+       VALUES($1,$2,$3,'research_analyst',
+        'research',$1,$4,$5,$5,$5)`,
+      [
+        taskId, missionId, org,
+        box.seal(
+          'agent-task:' + taskId,
+          JSON.stringify({
+            objective: 'Analyze market opportunities',
+          }),
+        ),
+        now,
+      ],
+    )
+  })
+
+  const context = {
+    office: org,
+    workerId: 'enterprise-worker-test',
+    authorize: async (q: import('../backend/db.ts').SQL) => {
+      await scope(q, manager.uid, org)
+    },
+  }
+
+  let executions = 0
+
+  const result = await runAgentWorker(
+    app.db,
+    box,
+    context,
+    async (task, signal) => {
+      executions++
+
+      assert.equal(task.id, taskId)
+      assert.equal(task.agentId, 'research_analyst')
+      assert.equal(signal.aborted, false)
+
+      assert.deepEqual(task.payload, {
+        objective: 'Analyze market opportunities',
+      })
+
+      return {
+        findings: ['Market opportunity identified'],
+        confidence: 0.95,
+        source: 'simulated-test-executor',
+      }
+    },
+  )
+
+  assert.equal(result.status, 'completed')
+  assert.equal(executions, 1)
+
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+
+    const [saved] = await q(
+      `SELECT status,result,lease_owner,attempts
+       FROM nexus_agent_tasks WHERE id=$1`,
+      [taskId],
+    )
+
+    assert.equal(saved.status, 'completed')
+    assert.equal(saved.lease_owner, null)
+    assert.equal(Number(saved.attempts), 1)
+
+    const output = JSON.parse(
+      box.open('agent-result:' + taskId, saved.result)
+    )
+
+    assert.equal(output.confidence, 0.95)
+    assert.equal(output.source, 'simulated-test-executor')
+  })
+
+  const idle = await runAgentWorker(
+    app.db,
+    box,
+    context,
+    async () => {
+      assert.fail('Completed task must not execute again')
+    },
+  )
+
+  assert.equal(idle.status, 'idle')
+})
+
+test('V3 mission grants enforce ownership, expiration and revocation', async () => {
+  const {
+    grantMissionExecution,
+    authorizeMissionExecution,
+    revokeMissionExecution,
+  } = await import('../backend/agent-authorization.ts')
+
+  const missionId = randomUUID()
+  const now = Date.now()
+
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+
+    await q(
+      `INSERT INTO nexus_missions
+       (id,office,created_by,objective,status,payload,
+        created_at,updated_at)
+       VALUES($1,$2,$3,$4,'queued',$5,$6,$6)`,
+      [
+        missionId, org, manager.uid,
+        'Secure delegation validation',
+        box.seal('mission:' + missionId, '{}'),
+        now,
+      ],
+    )
+  })
+
+  await assert.rejects(
+    app.db.tx(async q => {
+      await scope(q, manager.uid, org)
+      await q(
+        `INSERT INTO nexus_agent_grants
+         (mission_id,office,granted_by,granted_at,expires_at)
+         VALUES($1,$2,$3,$4,$5)`,
+        [missionId, org, customer.uid, now, now + 60000],
+      )
+    }),
+  )
+
+  const grant = await app.db.tx(q =>
+    grantMissionExecution(
+      q, manager.uid, org, missionId, now, 60000
+    )
+  )
+
+  assert.equal(grant.expiresAt, now + 60000)
+
+  await app.db.tx(q =>
+    authorizeMissionExecution(
+      q, manager.uid, org, missionId, now + 1000
+    )
+  )
+
+  await assert.rejects(
+    app.db.tx(q =>
+      authorizeMissionExecution(
+        q, customer.uid, org, missionId, now + 1000
+      )
+    ),
+  )
+
+  await assert.rejects(
+    app.db.tx(q =>
+      authorizeMissionExecution(
+        q, manager.uid, org, missionId, now + 60000
+      )
+    ),
+  )
+
+  const revoked = await app.db.tx(q =>
+    revokeMissionExecution(
+      q, manager.uid, org, missionId, now + 2000
+    )
+  )
+
+  assert.equal(revoked, true)
+
+  await assert.rejects(
+    app.db.tx(q =>
+      authorizeMissionExecution(
+        q, manager.uid, org, missionId, now + 3000
+      )
+    ),
+  )
+})
+
+test('V3 scheduler persists an authorized encrypted agent graph', async () => {
+  const { scheduleMissionGraph } =
+    await import('../backend/agent-scheduler.ts')
+
+  const { grantMissionExecution } =
+    await import('../backend/agent-authorization.ts')
+
+  const missionId = randomUUID()
+  const now = Date.now()
+
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+
+    await q(
+      `INSERT INTO nexus_missions
+       (id,office,created_by,objective,status,payload,
+        created_at,updated_at)
+       VALUES($1,$2,$3,$4,'queued',$5,$6,$6)`,
+      [
+        missionId, org, manager.uid,
+        'Enterprise market intelligence',
+        box.seal('mission:' + missionId, '{}'),
+        now,
+      ],
+    )
+
+    await grantMissionExecution(
+      q, manager.uid, org, missionId, now
+    )
+  })
+
+  const tasks = [
+    {
+      id: 'planner',
+      agentId: 'project_management',
+      taskType: 'planning',
+      priority: 10,
+      dependsOn: [],
+      payload: { objective: 'Build market strategy' },
+    },
+    {
+      id: 'research',
+      agentId: 'research_analyst',
+      taskType: 'research',
+      priority: 8,
+      dependsOn: ['planner'],
+      payload: { objective: 'Research market trends' },
+    },
+    {
+      id: 'analysis',
+      agentId: 'business_analyst',
+      taskType: 'analysis',
+      priority: 8,
+      dependsOn: ['planner'],
+      payload: { objective: 'Analyze business performance' },
+    },
+    {
+      id: 'critic',
+      agentId: 'quality_assurance',
+      taskType: 'evaluation',
+      priority: 7,
+      dependsOn: ['research', 'analysis'],
+      payload: { objective: 'Validate findings' },
+    },
+    {
+      id: 'writer',
+      agentId: 'business_analyst',
+      taskType: 'report',
+      priority: 5,
+      dependsOn: ['critic'],
+      payload: { objective: 'Produce executive report' },
+    },
+  ]
+
+  const result = await app.db.tx(q =>
+    scheduleMissionGraph(
+      q, box, manager.uid, org,
+      missionId, tasks, now
+    )
+  )
+
+  assert.equal(result.scheduled, 5)
+
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+
+    const rows = await q(
+      `SELECT id,status,payload
+       FROM nexus_agent_tasks
+       WHERE mission_id=$1 AND office=$2`,
+      [missionId, org],
+    )
+
+    assert.equal(rows.length, 5)
+
+    for (const row of rows) {
+      assert.equal(row.status, 'pending')
+      assert.ok(
+        JSON.parse(
+          box.open('agent-task:' + row.id, row.payload)
+        ).objective
+      )
+      assert.equal(row.payload.includes('objective'), false)
+    }
+
+    const dependencies = await q(
+      `SELECT task_id,depends_on
+       FROM nexus_agent_dependencies
+       WHERE mission_id=$1 AND office=$2`,
+      [missionId, org],
+    )
+
+    assert.equal(dependencies.length, 5)
+  })
+
+  await assert.rejects(
+    app.db.tx(q =>
+      scheduleMissionGraph(
+        q, box, manager.uid, org,
+        missionId, tasks, now
+      )
+    ),
+    /mission_already_scheduled/,
+  )
+
+  await assert.rejects(
+    app.db.tx(q =>
+      scheduleMissionGraph(
+        q, box, customer.uid, org,
+        missionId, tasks, now
+      )
+    ),
+  )
+})
+
+test('V3 scoped recovery never modifies another mission', async () => {
+  const { recoverExpiredTasks, claimAgentTask } =
+    await import('../backend/agent-queue.ts')
+
+  const missionA = randomUUID()
+  const missionB = randomUUID()
+  const taskA = randomUUID()
+  const taskB = randomUUID()
+  const now = Date.now()
+
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+
+    for (const [missionId, taskId] of [
+      [missionA, taskA],
+      [missionB, taskB],
+    ]) {
+      await q(
+        `INSERT INTO nexus_missions
+         (id,office,created_by,objective,status,payload,
+          created_at,updated_at)
+         VALUES($1,$2,$3,$4,'queued',$5,$6,$6)`,
+        [
+          missionId, org, manager.uid,
+          'Mission recovery isolation',
+          box.seal('mission:' + missionId, '{}'),
+          now,
+        ],
+      )
+
+      await q(
+        `INSERT INTO nexus_agent_tasks
+         (id,mission_id,office,agent_id,task_type,
+          idempotency_key,status,attempts,max_attempts,
+          payload,lease_owner,lease_expires_at,
+          available_at,created_at,updated_at)
+         VALUES($1,$2,$3,'research_analyst','research',
+          $4,'running',1,3,$5,$6,$7,$8,$8,$8)`,
+        [
+          taskId, missionId, org,
+          missionId + ':recovery',
+          box.seal('agent-task:' + taskId, '{}'),
+          'expired-worker:' + taskId,
+          now - 1000,
+          now,
+        ],
+      )
+    }
+
+    const recovered = await recoverExpiredTasks(
+      q, org, now, missionA
+    )
+
+    assert.equal(recovered, 1)
+
+    const [a] = await q(
+      `SELECT status,lease_owner
+       FROM nexus_agent_tasks WHERE id=$1`,
+      [taskA],
+    )
+
+    const [b] = await q(
+      `SELECT status,lease_owner
+       FROM nexus_agent_tasks WHERE id=$1`,
+      [taskB],
+    )
+
+    assert.equal(a.status, 'retrying')
+    assert.equal(a.lease_owner, null)
+
+    assert.equal(b.status, 'running')
+    assert.equal(b.lease_owner, 'expired-worker:' + taskB)
+
+    const claimed = await claimAgentTask(
+      q, org, 'scoped-worker',
+      now + 2000, 60000, missionA
+    )
+
+    assert.equal(claimed?.id, taskA)
+    assert.equal(claimed?.mission_id, missionA)
+  })
+})
+
+test('V3 authorized agents collaborate through encrypted dependencies', async () => {
+  const { grantMissionExecution, revokeMissionExecution } =
+    await import('../backend/agent-authorization.ts')
+
+  const { scheduleMissionGraph } =
+    await import('../backend/agent-scheduler.ts')
+
+  const { runAuthorizedAgentWorker } =
+    await import('../backend/authorized-agent-worker.ts')
+
+  const missionId = randomUUID()
+  const now = Date.now()
+
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+
+    await q(
+      `INSERT INTO nexus_missions
+       (id,office,created_by,objective,status,payload,
+        created_at,updated_at)
+       VALUES($1,$2,$3,$4,'queued',$5,$6,$6)`,
+      [
+        missionId, org, manager.uid,
+        'Analyze market opportunities',
+        box.seal('mission:' + missionId, '{}'),
+        now,
+      ],
+    )
+
+    await grantMissionExecution(
+      q, manager.uid, org, missionId, now
+    )
+
+    await scheduleMissionGraph(
+      q, box, manager.uid, org, missionId,
+      [
+        {
+          id: 'research',
+          agentId: 'research_analyst',
+          taskType: 'research',
+          priority: 5,
+          dependsOn: [],
+          payload: { objective: 'Market research' },
+        },
+        {
+          id: 'analysis',
+          agentId: 'business_analyst',
+          taskType: 'analysis',
+          priority: 5,
+          dependsOn: ['research'],
+          payload: { objective: 'Analyze findings' },
+        },
+        {
+          id: 'review',
+          agentId: 'quality_assurance',
+          taskType: 'review',
+          priority: 5,
+          dependsOn: ['analysis'],
+          payload: { objective: 'Validate analysis' },
+        },
+      ],
+      now,
+    )
+  })
+
+  const context = {
+    uid: manager.uid,
+    office: org,
+    missionId,
+    workerId: 'authorized-test-worker',
+  }
+
+  const executed: string[] = []
+
+  const executor: import(
+    '../backend/authorized-agent-worker.ts'
+  ).AuthorizedTaskExecutor = async task => {
+    executed.push(task.taskType)
+
+    if (task.taskType === 'research') {
+      assert.equal(task.dependencies.length, 0)
+
+      return {
+        finding: 'Test market opportunity',
+        source: 'simulated-test-executor',
+      }
+    }
+
+    if (task.taskType === 'analysis') {
+      assert.equal(task.dependencies.length, 1)
+
+      assert.deepEqual(
+        task.dependencies[0].result,
+        {
+          finding: 'Test market opportunity',
+          source: 'simulated-test-executor',
+        },
+      )
+
+      return {
+        recommendation: 'Evaluate market expansion',
+        confidence: 0.9,
+      }
+    }
+
+    if (task.taskType === 'review') {
+      assert.equal(task.dependencies.length, 1)
+
+      assert.deepEqual(
+        task.dependencies[0].result,
+        {
+          recommendation: 'Evaluate market expansion',
+          confidence: 0.9,
+        },
+      )
+
+      return {
+        approved: true,
+        source: 'simulated-test-executor',
+      }
+    }
+
+    throw new Error('unexpected_task')
+  }
+
+  await assert.rejects(
+    runAuthorizedAgentWorker(
+      app.db, box,
+      { ...context, uid: customer.uid },
+      executor,
+    ),
+  )
+
+  assert.equal(executed.length, 0)
+
+  for (let i = 0; i < 3; i++) {
+    const result = await runAuthorizedAgentWorker(
+      app.db, box, context, executor
+    )
+
+    assert.equal(result.status, 'completed')
+  }
+
+  assert.deepEqual(executed, [
+    'research', 'analysis', 'review',
+  ])
+
+  await assert.rejects(runAuthorizedAgentWorker(app.db, box, context, executor), /mission_authorization_invalid/)
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+    const [mission] = await q('SELECT status FROM nexus_missions WHERE id=$1', [missionId])
+    assert.equal(mission.status, 'completed')
+  })
+
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+
+    const rows = await q(
+      `SELECT id,status,result
+       FROM nexus_agent_tasks
+       WHERE mission_id=$1 AND office=$2`,
+      [missionId, org],
+    )
+
+    assert.equal(rows.length, 3)
+
+    for (const row of rows) {
+      assert.equal(row.status, 'completed')
+      assert.ok(row.result)
+
+      assert.doesNotThrow(() =>
+        JSON.parse(
+          box.open('agent-result:' + row.id, row.result)
+        )
+      )
+    }
+
+    await revokeMissionExecution(
+      q, manager.uid, org, missionId, Date.now()
+    )
+  })
+
+  await assert.rejects(
+    runAuthorizedAgentWorker(
+      app.db, box, context, executor
+    ),
+  )
+
+  assert.equal(executed.length, 3)
+})
+
+test('V3 parallel workers execute independent agents without duplicate claims', async () => {
+  const { grantMissionExecution } =
+    await import('../backend/agent-authorization.ts')
+
+  const { scheduleMissionGraph } =
+    await import('../backend/agent-scheduler.ts')
+
+  const { runAuthorizedAgentWorker } =
+    await import('../backend/authorized-agent-worker.ts')
+
+  const missionId = randomUUID()
+  const now = Date.now()
+
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+
+    await q(
+      `INSERT INTO nexus_missions
+       (id,office,created_by,objective,status,payload,
+        created_at,updated_at)
+       VALUES($1,$2,$3,$4,'queued',$5,$6,$6)`,
+      [
+        missionId, org, manager.uid,
+        'Parallel business intelligence',
+        box.seal('mission:' + missionId, '{}'),
+        now,
+      ],
+    )
+
+    await grantMissionExecution(
+      q, manager.uid, org, missionId, now
+    )
+
+    await scheduleMissionGraph(
+      q, box, manager.uid, org, missionId,
+      [
+        {
+          id: 'research',
+          agentId: 'research_analyst',
+          taskType: 'research',
+          priority: 5,
+          dependsOn: [],
+          payload: {},
+        },
+        {
+          id: 'marketing',
+          agentId: 'marketing_assistant',
+          taskType: 'marketing',
+          priority: 5,
+          dependsOn: [],
+          payload: {},
+        },
+        {
+          id: 'analysis',
+          agentId: 'business_analyst',
+          taskType: 'analysis',
+          priority: 5,
+          dependsOn: [],
+          payload: {},
+        },
+        {
+          id: 'review',
+          agentId: 'quality_assurance',
+          taskType: 'review',
+          priority: 5,
+          dependsOn: [
+            'research', 'marketing', 'analysis',
+          ],
+          payload: {},
+        },
+      ],
+      now,
+    )
+  })
+
+  const executed: string[] = []
+  const taskIds = new Set<string>()
+
+  let active = 0
+  let peakConcurrency = 0
+
+  let release!: () => void
+
+  const barrier = new Promise<void>(resolve => {
+    release = resolve
+  })
+
+  const executor: import(
+    '../backend/authorized-agent-worker.ts'
+  ).AuthorizedTaskExecutor = async task => {
+    assert.equal(taskIds.has(task.id), false)
+
+    taskIds.add(task.id)
+    executed.push(task.taskType)
+
+    if (task.taskType === 'review') {
+      assert.equal(task.dependencies.length, 3)
+
+      assert.deepEqual(
+        task.dependencies.map(d => d.taskType).sort(),
+        ['analysis', 'marketing', 'research'],
+      )
+
+      return {
+        validated: true,
+        sources: 3,
+      }
+    }
+
+    assert.equal(task.dependencies.length, 0)
+
+    active++
+    peakConcurrency = Math.max(
+      peakConcurrency, active
+    )
+
+    if (active === 3) release()
+
+    let timer: ReturnType<typeof setTimeout> | undefined
+
+    try {
+      await Promise.race([
+        barrier,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(new Error('parallel_timeout')),
+            5000,
+          )
+        }),
+      ])
+
+      return {
+        agent: task.agentId,
+        finding: task.taskType,
+        simulated: true,
+      }
+    } finally {
+      clearTimeout(timer)
+      active--
+    }
+  }
+
+  const run = (workerId: string) =>
+    runAuthorizedAgentWorker(
+      app.db,
+      box,
+      {
+        uid: manager.uid,
+        office: org,
+        missionId,
+        workerId,
+      },
+      executor,
+    )
+
+  const results = await Promise.all([
+    run('parallel-worker-1'),
+    run('parallel-worker-2'),
+    run('parallel-worker-3'),
+    run('parallel-worker-4'),
+  ])
+
+  assert.equal(
+    results.filter(r => r.status === 'completed').length,
+    3,
+  )
+
+  assert.equal(
+    results.filter(r => r.status === 'idle').length,
+    1,
+  )
+
+  assert.equal(peakConcurrency, 3)
+  assert.equal(taskIds.size, 3)
+  assert.equal(executed.includes('review'), false)
+
+  const review = await run('review-worker')
+
+  assert.equal(review.status, 'completed')
+  assert.equal(taskIds.size, 4)
+  assert.equal(executed.at(-1), 'review')
+
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+
+    const rows = await q(
+      `SELECT status,attempts
+       FROM nexus_agent_tasks
+       WHERE mission_id=$1 AND office=$2`,
+      [missionId, org],
+    )
+
+    assert.equal(rows.length, 4)
+
+    for (const row of rows) {
+      assert.equal(row.status, 'completed')
+      assert.equal(Number(row.attempts), 1)
+    }
+  })
+})
+
+test('V3 revocation during execution prevents agent result persistence', async () => {
+  const {
+    grantMissionExecution,
+    revokeMissionExecution,
+  } = await import('../backend/agent-authorization.ts')
+
+  const { scheduleMissionGraph } =
+    await import('../backend/agent-scheduler.ts')
+
+  const { runAuthorizedAgentWorker } =
+    await import('../backend/authorized-agent-worker.ts')
+
+  const missionId = randomUUID()
+  const now = Date.now()
+
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+
+    await q(
+      `INSERT INTO nexus_missions
+       (id,office,created_by,objective,status,payload,
+        created_at,updated_at)
+       VALUES($1,$2,$3,$4,'queued',$5,$6,$6)`,
+      [
+        missionId, org, manager.uid,
+        'Runtime authorization revocation',
+        box.seal('mission:' + missionId, '{}'),
+        now,
+      ],
+    )
+
+    await grantMissionExecution(
+      q, manager.uid, org, missionId, now
+    )
+
+    await scheduleMissionGraph(
+      q, box, manager.uid, org, missionId,
+      [{
+        id: 'research',
+        agentId: 'research_analyst',
+        taskType: 'research',
+        priority: 5,
+        dependsOn: [],
+        payload: {},
+      }],
+      now,
+    )
+  })
+
+  let executed = false
+  let revoked = false
+
+  const context = {
+    uid: manager.uid,
+    office: org,
+    missionId,
+    workerId: 'revocation-test-worker',
+  }
+
+  const result = await runAuthorizedAgentWorker(
+    app.db, box, context,
+    async () => {
+      executed = true
+
+      await app.db.tx(async q => {
+        await scope(q, manager.uid, org)
+
+        revoked = await revokeMissionExecution(
+          q, manager.uid, org,
+          missionId, Date.now()
+        )
+      })
+
+      return {
+        finding: 'Result must not be persisted',
+      }
+    },
+  )
+
+  assert.equal(executed, true)
+  assert.equal(revoked, true)
+
+  assert.equal(
+    result.status,
+    'authorization_or_execution_lost',
+  )
+
+  await app.db.tx(async q => {
+    await scope(q, manager.uid, org)
+
+    const [task] = await q(
+      `SELECT status,result
+       FROM nexus_agent_tasks
+       WHERE mission_id=$1 AND office=$2`,
+      [missionId, org],
+    )
+
+    assert.ok(task)
+    assert.notEqual(task.status, 'completed')
+    assert.equal(task.result, null)
+  })
+
+  await assert.rejects(
+    runAuthorizedAgentWorker(
+      app.db, box, context,
+      async () => {
+        throw new Error('must_not_execute')
+      },
+    ),
+  )
 })

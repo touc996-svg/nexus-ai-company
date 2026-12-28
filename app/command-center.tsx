@@ -1,15 +1,38 @@
+import {MemoryLifecycle} from './memory-lifecycle'
+import {CreativeStudio} from './creative-studio'
+import {SynapseCenter} from './synapse-center'
+import {IndustryCenter} from './industry-center'
+import {CompanySwitcher} from './company-switcher'
+import {GeminiLive} from './gemini-live'
+import {LiveOperations,type LiveSnapshot,type LiveWorkspace} from './live-operations'
+import {ExperienceNavigation,NexusMark,WorkspaceShortcut,moduleIcon} from './omega-experience'
+import {RefreshCw,Settings,Menu,Mic,LayoutGrid,Network,Workflow,LogOut} from 'lucide-react'
+import type {VoiceInference} from '../backend/voice-inference'
+import {semantics,SemanticEndpoint,SpeculativePreparation,type SemanticState} from '../lib/voice-semantics'
+import {VoiceCaptureRecovery,captureAllowed,resemblesPlayback,InterruptionGate,joinVoiceDraft,selectVoiceRecognition,type VoiceRecognitionMode} from './voice-lifecycle'
+import {OmegaCenter} from './omega-center'
+import {BillingCenter,CollaborationCenter,productionRequest} from './production-center'
+import { Batch8Center } from './batch8-center'
+import { proposedTiers, summarizeUsage } from '../lib/saas-overview'
+import { departments, enterpriseConnectors, departmentObjective } from '../lib/departments'
+import { marketBriefObjective, marketBriefModes, type MarketBriefMode } from '../lib/market-brief'
+import { McpCenter } from './mcp-center'
+import { MarketingCenter } from './marketing-center'
+import { CrmCenter } from './crm-center'
+import { localRecognition } from './local-voice'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { account, type Access } from './access'
 import { partners } from '../lib/hub'
 
 const modules = [
-  ['mission','Mission Control'],['reports','Intelligence Reports'],['swarm','Agent Swarm'],['graph','Knowledge Graph'],
-  ['feed','Intelligence Feed'],['war','Competitive War Room'],['voice','Live Voice Center'],['receptionist','AI Receptionist'],
+  ['mission','Mission Control'],['omega','OMEGA Intelligence'],['saas','SaaS & Billing'],['departments','Enterprise Departments'],['advanced','Advanced Intelligence'],['crm','CRM & Sales'],['marketing','AI Marketing'],['reports','Intelligence Reports'],['swarm','Agent Swarm'],['graph','Knowledge Graph'],
+  ['feed','Intelligence Feed'],['war','Competitive War Room'],['voice','NEXUS Ω LIVE'],['receptionist','AI Receptionist'],
   ['business','Business Operations'],['customer','Customer Center'],['workforce','Workforce Center'],
   ['solutions','Business Solutions'],['marketplace','Agent Marketplace'],['memory','Memory Center'],['evaluation','Evaluation Lab'],['security','Security Center'],
   ['cost','Cost & Performance'],['time','Time Machine'],['workflows','Workflow Automation'],['settings','Settings'],
-] as const
-
+ ] as const
+export type ModuleKey=(typeof modules)[number][0]
+const centerModules:Record<string,ModuleKey>={C01:'mission',C02:'voice',C03:'voice',C04:'swarm',C05:'mission',C06:'business',C07:'cost',C08:'customer',C09:'memory',C10:'evaluation',C12:'evaluation',C13:'advanced',C16:'security',C18:'reports',C19:'time',C20:'workflows',C21:'advanced',C22:'marketplace',C23:'security',C24:'reports',C25:'cost'}
 async function nexus(access: Access, path: string, body?: object) {
   const response = await fetch(path,{
     method: body?'POST':'GET',
@@ -24,11 +47,18 @@ async function nexus(access: Access, path: string, body?: object) {
   return value
 }
 
-export default function CommandCenter({access,data,company}:{access:Access;data:any;company:any}) {
-  const [active,setActive]=useState<(typeof modules)[number][0]>('mission')
+export default function CommandCenter({access,data,company,initialModule='mission',onCompanySwitch}:{access:Access;data:any;company:any;initialModule?:ModuleKey;onCompanySwitch?:(office:string,module:ModuleKey)=>void}) {
+  const [active,setActive]=useState<ModuleKey>(initialModule)
+  const switchCompany=(office:string)=>{if(access.user.memberships.some(m=>m.office===office&&m.role==='manager')&&office!==access.office){if(onCompanySwitch)onCompanySwitch(office,active);else access.select(office)}}
+  const [liveWorkspace,setLiveWorkspace]=useState<LiveWorkspace>('conversation')
+  useEffect(()=>{if(active==='voice')setLiveWorkspace('conversation')},[active,access.office,access.user.id])
+  const [liveSnapshot,setLiveSnapshot]=useState<{owner:string;data:LiveSnapshot}|null>(null)
+  const [liveRefresh,setLiveRefresh]=useState(0)
   const [collapsed,setCollapsed]=useState(false)
+  const [moduleQuery,setModuleQuery]=useState('')
   const [objective,setObjective]=useState('')
   const [marketQuery,setMarketQuery]=useState('')
+  const [marketBriefMode,setMarketBriefMode]=useState<MarketBriefMode>('competitive')
   const [manualMarket,setManualMarket]=useState({title:'',url:'',excerpt:''})
   const [marketProvider,setMarketProvider]=useState('')
   async function saveManualMarket(){
@@ -73,7 +103,7 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
   const [reportFilter,setReportFilter]=useState('all')
   const [exporting,setExporting]=useState('')
   const [reportMessage,setReportMessage]=useState('')
-  async function exportReport(id:string,format:'docx'|'html'|'txt'){
+  async function exportReport(id:string,format:'docx'|'html'|'txt'|'pdf'|'xlsx'|'pptx'){
     setExporting(id);setReportMessage('')
     try{
       const result=await nexus(access,'/api/intelligence',{op:'exportReport',missionId:id,format})
@@ -117,15 +147,61 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
     return()=>{current=false;clearInterval(timer)}
   },[active,access.office,access.user.id])
   const [voice,setVoice]=useState(false)
+  const [predictionEnabled,setPredictionEnabled]=useState(false)
+  const [predictionStatus,setPredictionStatus]=useState('idle')
+  const [semanticState,setSemanticState]=useState<SemanticState|null>(null)
+  const [recognitionConfidence,setRecognitionConfidence]=useState<number|null>(null)
+  const [sensitivity,setSensitivity]=useState(1)
+  const [responseLength,setResponseLength]=useState<'brief'|'normal'|'detailed'>('brief')
+  const [speechSpeed,setSpeechSpeed]=useState(1)
+  const [reviewRequired,setReviewRequired]=useState(false)
+  const reviewRef=useRef(false)
+  const [inference,setInference]=useState<VoiceInference|null>(null)
+  const [hierarchicalMemory,setHierarchicalMemory]=useState(false)
+  const [recognitionMode,setRecognitionMode]=useState<VoiceRecognitionMode>('accuracy')
+  const [voiceAttachment,setVoiceAttachmentState]=useState<{id:string;name:string}|null>(null)
+  const voiceAttachmentRef=useRef<{id:string;name:string}|null>(null)
+  const setVoiceAttachment=(value:{id:string;name:string}|null)=>{voiceAttachmentRef.current=value;setVoiceAttachmentState(value)}
+  const [voiceAttachmentMessage,setVoiceAttachmentMessage]=useState('')
+  const [recognitionNotice,setRecognitionNotice]=useState<string|null>(null)
+  const [workspaceKnowledge,setWorkspaceKnowledge]=useState(false)
+  const [alternateTranscript,setAlternateTranscript]=useState('')
+  const gateRef=useRef(new InterruptionGate()),captureDuringPlayback=useRef(false),interruptionAccepted=useRef(false)
+  const speculativeRef=useRef<SpeculativePreparation<{ticket:string;inference:VoiceInference|null}>|null>(null)
+  const [voicePaused,setVoicePaused]=useState(false)
+  const voicePausedRef=useRef(false),voiceStartingRef=useRef(false)
+  const recoveryRef=useRef(new VoiceCaptureRecovery())
+  const recognitionFailureRef=useRef(false)
+  const [headset,setHeadset]=useState(false)
+  const headsetRef=useRef(false)
+  const playbackTextRef=useRef('')
+  const [memoryTurns,setMemoryTurns]=useState(8)
+  const [memoryMinutes,setMemoryMinutes]=useState(60)
   const [voiceLang,setVoiceLang]=useState('en-US')
   const [voiceInput,setVoiceInput]=useState('')
   const [voicePending,setVoicePending]=useState(false)
   const [voicePhase,setVoicePhase]=useState('Ready')
+  const [voiceLatency,setVoiceLatency]=useState<number|null>(null)
+  const [voiceVerification,setVoiceVerification]=useState<string|null>(null)
+  const [voiceFirstToken,setVoiceFirstToken]=useState<number|null>(null)
+  const [voiceFirstAudio,setVoiceFirstAudio]=useState<number|null>(null)
+  const voiceAbortRef=useRef<AbortController|null>(null)
+  const kokoroRef=useRef(false)
+  const [voiceLevel,setVoiceLevel]=useState(0)
+  const [voiceAsrLatency,setVoiceAsrLatency]=useState<number|null>(null)
+  const speechStartRef=useRef<number|null>(null)
+  const [voiceDraft,setVoiceDraft]=useState<any>(null)
+  const pendingVoiceActionRef=useRef(false)
+  const [voiceActionResult,setVoiceActionResult]=useState('')
+  const [voiceAppointments,setVoiceAppointments]=useState<any[]>([])
+  const [voiceEngine,setVoiceEngine]=useState('Not connected')
   const [voiceAuto,setVoiceAuto]=useState(true)
   const voiceAutoRef=useRef(true)
   const voiceInFlightRef=useRef(false)
   const micRunningRef=useRef(false)
   const speechBufferRef=useRef('')
+  const voiceContinuationRef=useRef('')
+  const [voicePatience,setVoicePatience]=useState<'balanced'|'patient'>('patient')
   const micAllowedRef=useRef(false)
   const voiceHistoryRef=useRef<string|undefined>(undefined)
   const [uploadedImage,setUploadedImage]=useState<{id:string;name:string;mime:string}|null>(null)
@@ -180,7 +256,7 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
   useEffect(()=>{
     if(learningData.budget&&budgetDraft==='')setBudgetDraft(Number(learningData.budget.monthlyLimitUsd).toFixed(2))
   },[learningData.budget,budgetDraft])
-  useEffect(()=>()=>{if(voiceActiveRef.current)void stopVoice()},[active])
+  useEffect(()=>()=>{if(voiceActiveRef.current||voiceStartingRef.current)void stopVoice()},[active,access.office,access.user.id])
 
   const agents=useMemo(()=>{
     const names=[...new Set(events.map((event)=>event.agent).filter(Boolean))]
@@ -197,20 +273,21 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
   const graphRelations=(enterprise.relationships||[]).filter((relation:any)=>graphNodeIndex.has(relation.source_id)&&graphNodeIndex.has(relation.target_id))
 
   async function launch(){
-    if(objective.trim().length<3)return
+    if(objective.trim().length<3||objective.trim().length>500)return
     setBusy(true);setError('')
     try{
       const result=await nexus(access,'/api/intelligence',{op:'create',objective:objective.trim()})
       setObjective('')
       await refresh()
       if(result.reason==='provider_unconfigured')setError('Mission queued. Configure an AI provider before execution.')
-      else if(result.reason==='no_matching_authorized_knowledge')setError('Mission queued. Add authorized knowledge that matches this objective, then launch it again.')
+      else if(result.reason==='no_matching_authorized_knowledge')setError('Mission queued. Add authorized knowledge that matches this objective, then retry the existing queued mission.')
     }
     catch(err){await refresh();setError((err as Error).message)}finally{setBusy(false)}
   }
-  async function missionAction(op:'approve'|'cancel',id:string){
-    setBusy(true)
-    try{await nexus(access,'/api/intelligence',{op,id});await refresh()}catch(err){setError((err as Error).message)}finally{setBusy(false)}
+  async function missionAction(op:'approve'|'cancel'|'retryQueued',id:string){
+    if(op==='cancel'&&!window.confirm('Cancel this mission and revoke its execution?'))return
+    setBusy(true);setError('')
+    try{const r=await nexus(access,'/api/intelligence',{op,id});await refresh();if(r.reason==='no_matching_authorized_knowledge')setError('Still missing matching knowledge. Upload a relevant document and retry this same mission.');else if(r.reason==='provider_unconfigured')setError('Configure a provider before retrying.')} catch(err){setError((err as Error).message)}finally{setBusy(false)}
   }
   async function learningAction(body:object){
     setBusy(true);setLearningMessage('')
@@ -264,21 +341,23 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
   }
   function resumeMic(){
     const recognition=recognitionRef.current
-    if(!recognition||!voiceActiveRef.current||!micAllowedRef.current||micRunningRef.current||voiceInFlightRef.current||speakingRef.current)return
-    try{micRunningRef.current=true;recognition.start();setVoicePhase('Listening')}catch{micRunningRef.current=false;setVoicePhase('Microphone unavailable — type instead')}
+    if(!recognition||!captureAllowed({active:voiceActiveRef.current,paused:voicePausedRef.current,enabled:micAllowedRef.current,running:micRunningRef.current,pendingAction:pendingVoiceActionRef.current,working:voiceInFlightRef.current,speaking:speakingRef.current,headset:headsetRef.current&&recognition.localBargeIn}))return
+    try{gateRef.current.reset();interruptionAccepted.current=false;captureDuringPlayback.current=speakingRef.current||voiceInFlightRef.current;micRunningRef.current=true;recognition.start();setVoicePhase(speakingRef.current?'Speaking — headset listening':'Listening')}catch{micRunningRef.current=false;if(!recoveryRef.current.schedule(resumeMic,true))setVoicePhase('Microphone unavailable — use Resume or type instead')}
   }
   function stopMic(){
-    speechBufferRef.current=''
+    recoveryRef.current.cancel();speechBufferRef.current='';speculativeRef.current?.cancel()
     if(micRunningRef.current)try{recognitionRef.current?.abort()}catch{}
   }
   async function stopVoice(){
     const interrupted=speakingRef.current
     voiceActiveRef.current=false
+    voicePausedRef.current=false;setVoicePaused(false);recoveryRef.current.reset()
     micAllowedRef.current=false
     voiceInFlightRef.current=false
-    setVoice(false);setVoicePending(false);setVoicePhase('Ready')
-    voiceHistoryRef.current=undefined
+    setVoice(false);setVoicePending(false);setVoiceAttachment(null);setVoiceAttachmentMessage('');setVoicePhase('Ready');setInference(null);setAlternateTranscript('')
+    voiceContinuationRef.current='';voiceHistoryRef.current=undefined;setSemanticState(null);setPredictionStatus('idle');setReviewRequired(false);reviewRef.current=false
     voiceTurnRef.current++
+    voiceAbortRef.current?.abort();voiceAbortRef.current=null;pendingVoiceActionRef.current=false;setVoiceDraft(null);setVoiceLevel(0);setVoiceAppointments([])
     stopMic();micRunningRef.current=false;recognitionRef.current=null
     window.speechSynthesis?.cancel()
     speakingRef.current=false
@@ -286,27 +365,131 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
     voiceSessionRef.current=null
     if(session)try{await nexus(access,'/api/enterprise',{op:'voiceEnd',id:session,interrupted})}catch(err){setError((err as Error).message)}
   }
+  async function attachVoiceFile(file:File){
+    if(!voiceActiveRef.current||voiceInFlightRef.current||file.size>1024*1024){setVoiceAttachmentMessage('Start a session and choose a file no larger than 1 MB.');return}
+    if(!window.confirm('Store this file encrypted in your workspace and include its extracted text or unverified analysis in future requests for this session?'))return
+    const ticket=voiceTurnRef.current,session=voiceSessionRef.current
+    setVoiceAttachmentMessage('Processing attachment…')
+    try{
+      const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192))
+      const mime=file.type||({'pdf':'application/pdf','docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','txt':'text/plain','csv':'text/csv','json':'application/json'} as Record<string,string>)[file.name.split('.').pop()?.toLowerCase()||'']
+      if(!mime)throw Error('Unsupported file type')
+      const uploaded=await nexus(access,'/api/enterprise',{op:'upload',name:file.name,mime,data:btoa(binary)})
+      if(!uploaded.extractedText){if(!/^(image|audio|video)\//.test(mime))throw Error('No extractable text; file stored encrypted');await nexus(access,'/api/enterprise',{op:mime.startsWith('image/')?'imageAnalyze':'mediaAnalyze',id:uploaded.id})}
+      if(ticket!==voiceTurnRef.current||session!==voiceSessionRef.current){if(session===voiceSessionRef.current)setVoiceAttachmentMessage('Stored encrypted, but not attached because the conversation advanced.');return}
+      setVoiceAttachment({id:uploaded.id,name:file.name});setVoiceAttachmentMessage('Attached content is untrusted evidence; ask a question about it.')
+    }catch(e){if(session===voiceSessionRef.current)setVoiceAttachmentMessage((e as Error).message)}
+  }
   async function voiceAsk(text:string){
     text=text.trim()
-    if(!text||!voiceActiveRef.current||voiceInFlightRef.current)return
+    if(!text||!voiceActiveRef.current||voicePausedRef.current||voiceInFlightRef.current||pendingVoiceActionRef.current)return
+    if(text.length>2000){setVoicePhase('Transcript is too long — edit to 2,000 characters before sending');return}
+    voiceContinuationRef.current=''
+    const previewId=speculativeRef.current?.confirm(text)?.ticket
+    reviewRef.current=false;setReviewRequired(false);setSemanticState(null);setInference(null);setAlternateTranscript('')
     voiceInFlightRef.current=true
+    playbackTextRef.current=''
     stopMic()
     window.speechSynthesis?.cancel()
     speakingRef.current=false
     const turn=++voiceTurnRef.current
+    const started=performance.now()
+    setVoiceLatency(null);setVoiceVerification(null);setVoiceFirstToken(null);setVoiceFirstAudio(null)
+    voiceAbortRef.current?.abort();const abort=new AbortController();voiceAbortRef.current=abort
     setVoicePending(true);setVoicePhase('Processing question');setVoiceInput('')
     setTranscript(items=>[...items,{speaker:'you',text}].slice(-40))
     try{
-      const result=await nexus(access,'/api/assistant',{question:text,voice:true,language:voiceLang.split('-')[0],provider:access.office,history:voiceHistoryRef.current})
+      const action=await productionRequest(access,'/api/voice/actions',{op:'prepare',sessionId:voiceSessionRef.current,text},abort.signal)
+      if(abort.signal.aborted||turn!==voiceTurnRef.current)return
+      if(action.matched){pendingVoiceActionRef.current=true;setVoiceDraft(action);setVoicePhase('Review and confirm operation');stopMic();return}
+      const requestVoice=()=>fetch('/api/voice/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Nexus':'hub','X-Nexus-Account':String(access.user.id),'X-Nexus-Office':access.office},body:JSON.stringify({id:voiceSessionRef.current,text,memoryTurns,memoryMinutes,hierarchicalMemory,responseLength,workspaceKnowledge,...(voiceAttachmentRef.current?{attachmentId:voiceAttachmentRef.current.id}:{}),...(previewId?{previewId}:{})}),signal:abort.signal})
+      let response=await requestVoice()
+      for(let attempt=0;attempt<2&&response.status===409&&!abort.signal.aborted;attempt++){
+        const conflict=await response.clone().json().catch(()=>null)
+        if(conflict?.error!=='voice_turn_active')break
+        await response.body?.cancel();await new Promise(resolve=>setTimeout(resolve,300*(attempt+1)))
+        if(abort.signal.aborted)return
+        response=await requestVoice()
+      }
+      if(response.ok&&response.body){
+        let answer='',buffer='',speech='',first=true,firstAudio=true,done=false
+        const reader=response.body.getReader(),decoder=new TextDecoder()
+        let playback=Promise.resolve()
+        const speak=(value:string)=>{
+          if(!value.trim()||abort.signal.aborted||turn!==voiceTurnRef.current)return
+          playbackTextRef.current=(playbackTextRef.current+' '+value).slice(-12000)
+          if(!headsetRef.current)stopMic()
+          if(kokoroRef.current&&['en-US','fr-FR','es-ES','es-US'].includes(voiceLang)){
+            const chunks=value.match(/[\s\S]{1,450}/g)||[]
+            speakingRef.current=true;setVoicePhase('Speaking (local Kokoro)')
+            for(const chunk of chunks)playback=playback.then(async()=>{
+              if(abort.signal.aborted||turn!==voiceTurnRef.current)return
+              const r=await fetch('/api/voice/tts',{method:'POST',headers:{'Content-Type':'application/json','X-Nexus':'hub','X-Nexus-Account':String(access.user.id),'X-Nexus-Office':access.office},body:JSON.stringify({sessionId:voiceSessionRef.current,text:chunk}),signal:abort.signal})
+              if(!r.ok)throw Error('Local Kokoro unavailable')
+              const url=URL.createObjectURL(await r.blob())
+              if(abort.signal.aborted){URL.revokeObjectURL(url);return}
+              await new Promise<void>((resolve,reject)=>{
+                const player=new Audio(url);player.playbackRate=speechSpeed
+                let ended=false;const timer=setTimeout(()=>finish(Error('Audio playback timeout')),45000)
+                const finish=(error?:Error)=>{if(ended)return;ended=true;clearTimeout(timer);abort.signal.removeEventListener('abort',cancel);player.pause();player.removeAttribute('src');URL.revokeObjectURL(url);error?reject(error):resolve()}
+                const cancel=()=>finish()
+                abort.signal.addEventListener('abort',cancel,{once:true})
+                player.onplaying=()=>{if(turn===voiceTurnRef.current&&firstAudio){firstAudio=false;setVoiceFirstAudio(Math.round(performance.now()-started))}}
+                player.onended=()=>finish();player.onerror=()=>finish(Error('Audio playback failed'));void player.play().catch(()=>finish(Error('Audio playback unavailable')))
+              })
+            }).catch(()=>{if(!abort.signal.aborted&&turn===voiceTurnRef.current)setVoicePhase('Local TTS unavailable — text displayed')})
+            return
+          }
+          if(!('speechSynthesis' in window))return
+          const voices=window.speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith(voiceLang.split('-')[0].toLowerCase()))
+          const preferred=voices.find(v=>/premium|enhanced|natural/i.test(v.name))||voices[0]
+          if(!preferred)return
+          const utterance=new SpeechSynthesisUtterance(value);utterance.lang=voiceLang;utterance.voice=preferred;utterance.rate=speechSpeed
+          utterance.onstart=()=>{if(turn===voiceTurnRef.current&&firstAudio){firstAudio=false;setVoiceFirstAudio(Math.round(performance.now()-started))}}
+          speakingRef.current=true;setVoicePhase('Speaking')
+          playback=playback.then(()=>new Promise<void>(resolve=>{
+            if(abort.signal.aborted||turn!==voiceTurnRef.current){resolve();return}
+            let ended=false;const timer=setTimeout(()=>{finish();window.speechSynthesis.cancel()},45000)
+            const finish=()=>{if(ended)return;ended=true;clearTimeout(timer);abort.signal.removeEventListener('abort',finish);resolve()}
+            abort.signal.addEventListener('abort',finish,{once:true});utterance.onend=finish;utterance.onerror=finish;window.speechSynthesis.speak(utterance)
+          }))
+        }
+        setTranscript(items=>[...items,{speaker:'nexus',text:''}].slice(-40))
+        resumeMic()
+        try{
+          while(true){const part=await reader.read();if(part.done)break;if(abort.signal.aborted||turn!==voiceTurnRef.current)return
+            buffer+=decoder.decode(part.value,{stream:true});let i:number
+            while((i=buffer.indexOf('\n'))>=0){
+              const event=JSON.parse(buffer.slice(0,i));buffer=buffer.slice(i+1)
+              if(event.type==='delta'){if(first){first=false;setVoiceFirstToken(Math.round(performance.now()-started))}answer+=event.text;speech+=event.text
+                setTranscript(items=>[...items.slice(0,-1),{speaker:'nexus',text:answer}])
+                const m=/[.!?](?:\s|$)/.exec(speech);if(m){const end=m.index+m[0].length;speak(speech.slice(0,end));speech=speech.slice(end)}
+              }else if(event.type==='done'){done=true;setVoiceVerification(event.deterministic?String(event.verification?.status||'computed_from_supplied_inputs'):null);speak(speech);speech='';setVoiceLatency(Math.round(performance.now()-started))}
+              else if(event.type==='error')throw Error(event.error)
+            }
+          }
+          if(!done)throw Error('Voice stream ended before completion')
+          await playback;if(turn===voiceTurnRef.current){speakingRef.current=false;resumeMic()}
+        }finally{await reader.cancel().catch(()=>{})}
+        return
+      }
+      if(response.status!==503||voiceAttachmentRef.current)throw Error((await response.json()).error||'voice_stream_unavailable')
+      const result=await productionRequest(access,'/api/assistant',{question:text,voice:true,language:voiceLang.split('-')[0],provider:access.office,history:memoryTurns?voiceHistoryRef.current:undefined},abort.signal)
       if(turn!==voiceTurnRef.current||!voiceActiveRef.current)return
+      setVoiceLatency(Math.round(performance.now()-started))
       voiceHistoryRef.current=result.history
       setTranscript(items=>[...items,{speaker:'nexus',text:result.answer+(result.mode==='records'||result.mode==='fallback'?' [Record lookup; model unavailable]':'')}].slice(-40))
       if('speechSynthesis' in window){
         const utterance=new SpeechSynthesisUtterance(result.answer)
-        utterance.lang=voiceLang
+        utterance.lang=voiceLang;utterance.rate=speechSpeed
+        const voices=window.speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith(voiceLang.split('-')[0].toLowerCase()))
+        const preferred=voices.find(v=>/premium|enhanced|natural/i.test(v.name))||voices.find(v=>v.lang===voiceLang)||voices[0]
+        if(!preferred)return
+        utterance.voice=preferred
         speakingRef.current=true;setVoicePhase('Speaking')
-        const done=()=>{if(turn===voiceTurnRef.current){speakingRef.current=false;resumeMic()}}
-        utterance.onend=done;utterance.onerror=done
+        const timer=setTimeout(()=>{done();window.speechSynthesis.cancel()},45000)
+        const done=()=>{clearTimeout(timer);abort.signal.removeEventListener('abort',done);if(turn===voiceTurnRef.current){speakingRef.current=false;resumeMic()}}
+        abort.signal.addEventListener('abort',done,{once:true});utterance.onend=done;utterance.onerror=done
         window.speechSynthesis.speak(utterance)
       }
     }catch(err){
@@ -315,54 +498,91 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
         setVoicePhase('Request failed — retry')
       }
     }finally{
-      if(turn===voiceTurnRef.current){voiceInFlightRef.current=false;setVoicePending(false);if(!speakingRef.current){setVoicePhase('Ready');resumeMic()}}
+      if(turn===voiceTurnRef.current){voiceInFlightRef.current=false;setVoicePending(false);if(!pendingVoiceActionRef.current){if(!speakingRef.current)setVoicePhase('Ready');recoveryRef.current.schedule(resumeMic)}}
     }
   }
   async function startVoice(){
     const Recognition=(window as any).SpeechRecognition||(window as any).webkitSpeechRecognition
-    if(voiceActiveRef.current)return
+    if(voiceActiveRef.current||voiceStartingRef.current)return
+    voiceStartingRef.current=true
+    const startTicket=++voiceTurnRef.current
     try{
       const session=await nexus(access,'/api/enterprise',{op:'voiceStart',language:voiceLang})
-      voiceSessionRef.current=session.id
+      if(startTicket!==voiceTurnRef.current){await nexus(access,'/api/enterprise',{op:'voiceEnd',id:session.id,interrupted:true});return}
+      voiceSessionRef.current=session.id;kokoroRef.current=!!session.kokoro;setVoiceDraft(null);setVoiceLevel(0);setVoiceAsrLatency(null);setVoiceActionResult('')
+      setVoiceLatency(null)
+      const selectedRecognition=selectVoiceRecognition(recognitionMode,session)
+      setVoiceEngine(selectedRecognition.engine);setRecognitionNotice(selectedRecognition.notice)
       voiceHistoryRef.current=undefined;voiceInFlightRef.current=false
-      setTranscript([]);setVoiceInput('');setVoicePhase('Ready')
-      voiceActiveRef.current=true;setVoice(true)
-      if(!Recognition){setVoicePhase('Microphone unavailable — type instead');return}
-      const recognition=new Recognition()
-      recognition.continuous=false
-      recognition.interimResults=true
-      recognition.lang=voiceLang
+      voiceContinuationRef.current='';setTranscript([]);setVoiceInput('');setVoicePhase('Ready');setSemanticState(null);setRecognitionConfidence(null);setReviewRequired(false);reviewRef.current=false
+      speculativeRef.current=predictionEnabled?new SpeculativePreparation(async (text,signal)=>{const r=await productionRequest(access,'/api/voice/preview',{id:session.id,text,memoryTurns,memoryMinutes,hierarchicalMemory},signal);return {ticket:String(r.ticket),inference:r.inference as VoiceInference|null}},status=>{setPredictionStatus(status);if(status!=='ready')setInference(null)},650,(text,value)=>{setInference(value.inference||null);if(value.inference)recognitionRef.current?.applyInference?.(text,value.inference.completion)}):null
+      voiceActiveRef.current=true;voicePausedRef.current=false;setVoicePaused(false);recoveryRef.current.reset();setVoice(true)
+      if(!session.localTranscription && !session.streamingTranscription && !Recognition){setVoicePhase('Microphone unavailable — type instead');return}
+      if(!window.confirm((session.localTranscription||session.streamingTranscription)?'Send microphone audio to this workspace server for local transcription?':'Your browser speech service may process audio remotely. Continue?')){setVoicePhase('Microphone not enabled — type instead');return}
+      const recognition=(session.localTranscription||session.streamingTranscription)?localRecognition(async (data,signal)=>{
+        const result=await productionRequest(access,'/api/enterprise',{op:'voiceTranscribe',id:session.id,data},signal)
+        return String(result.text||'')
+      },()=>{
+        speechStartRef.current=performance.now();setVoiceLevel(0.15)
+        // Do not cancel on an energy spike: wait for a non-echo final transcript.
+      },selectedRecognition.streaming?{id:session.id,office:access.office,uid:access.user.id}:undefined,level=>setVoiceLevel(level),session.localTranscription?()=>{setVoiceEngine('Local Whisper — streaming unavailable');speculativeRef.current?.cancel()}:undefined,sensitivity,selectedRecognition.verify,voicePatience):new Recognition()
+      recognition.localBargeIn=Boolean(session.localTranscription||session.streamingTranscription)
+      if(!session.localTranscription&&!session.streamingTranscription){recognition.continuous=false;recognition.interimResults=true;recognition.lang=voiceLang}
+      let previousPartial='',revision=0
       recognition.onresult=(event:any)=>{
-        if(speakingRef.current||voiceInFlightRef.current)return
-        let final='',interim=''
+        if((speakingRef.current||voiceInFlightRef.current)&&!headsetRef.current)return
+        let final='',interim='',confidence:number|undefined
         for(let i=0;i<event.results.length;i++){
           const result=event.results[i]
-          if(result.isFinal)final+=result[0].transcript+' '
+          if(result.isFinal){final+=result[0].transcript+' ';if(Number.isFinite(result[0].confidence)&&result[0].confidence>0)confidence=result[0].confidence}
           else interim+=result[0].transcript+' '
         }
-        speechBufferRef.current=final.trim()
-        setVoiceInput((final+interim).trim().slice(0,2000))
+        const joined=joinVoiceDraft(voiceContinuationRef.current,final+interim)
+        const partial=joined.text.slice(0,2000)
+        if(partial!==previousPartial)setInference(null);const semantic=semantics(partial,previousPartial,++revision);previousPartial=partial;setSemanticState(semantic);setRecognitionConfidence(confidence??null)
+        if(interim.trim()&&!voiceContinuationRef.current&&!speakingRef.current&&!voiceInFlightRef.current)speculativeRef.current?.update(partial)
+        if(final.trim()){reviewRef.current=Boolean(event.needsReview)||Boolean(voiceContinuationRef.current)||joined.overflow||new SemanticEndpoint().review(final,final.length>=2000,confidence);setReviewRequired(reviewRef.current)}
+        if(headsetRef.current&&(captureDuringPlayback.current||speakingRef.current||voiceInFlightRef.current)){
+          if(final.trim()&&resemblesPlayback(final,playbackTextRef.current)){speechBufferRef.current='';return}
+          if(!interruptionAccepted.current){
+            if(!gateRef.current.observe(partial,playbackTextRef.current,!!final.trim())){speechBufferRef.current='';return}
+            interruptionAccepted.current=true
+            if(speakingRef.current||voiceInFlightRef.current)interruptVoice(false)
+          }
+        }
+        setAlternateTranscript(typeof event.alternative==='string'?event.alternative.slice(0,2000):'')
+        speechBufferRef.current=final.trim()?joined.text:'';if(final.trim()&&speechStartRef.current!==null){setVoiceAsrLatency(Math.round(performance.now()-speechStartRef.current));speechStartRef.current=null}
+        if(joined.overflow){reviewRef.current=true;setReviewRequired(true)}
+        setVoiceInput(joined.text)
       }
       recognition.onerror=(event:any)=>{
-        if(event.error==='aborted'||event.error==='no-speech')return
-        micAllowedRef.current=false
-        setVoicePhase('Microphone unavailable — type instead')
+        speculativeRef.current?.cancel();if(event.error==='aborted'||event.error==='no-speech')return
+        if(['not-allowed','service-not-allowed','audio-capture'].includes(event.error)){micAllowedRef.current=false;setVoicePhase('Microphone unavailable — use Resume or type instead');return}
+        recognitionFailureRef.current=true;setVoicePhase('Recognition interrupted — reconnecting')
       }
       recognition.onend=()=>{
-        micRunningRef.current=false
-        if(!voiceActiveRef.current||voiceInFlightRef.current||speakingRef.current||!micAllowedRef.current)return
-        const text=speechBufferRef.current.trim().slice(0,2000)
+        micRunningRef.current=false;previousPartial=''
+        if(!voiceActiveRef.current||voicePausedRef.current||!micAllowedRef.current)return
+        if(recognitionFailureRef.current){recognitionFailureRef.current=false;if(!recoveryRef.current.schedule(resumeMic,true))setVoicePhase('Recognition unavailable — use Resume');return}
+        if(voiceInFlightRef.current&&!headsetRef.current)return
+        if(speakingRef.current){if(headsetRef.current&&recognition.localBargeIn)recoveryRef.current.schedule(resumeMic);return}
+        const text=speechBufferRef.current.trim()
+        if(text)voiceContinuationRef.current=''
         speechBufferRef.current=''
         if(text){
-          if(voiceAutoRef.current)void voiceAsk(text)
-          else setVoicePhase('Review transcript, then Send')
-        }else setVoicePhase('Ready — select Listen again')
+          recoveryRef.current.reset();if(voiceAutoRef.current&&!reviewRef.current)void voiceAsk(text)
+          else {speculativeRef.current?.cancel();setVoicePhase(text.length>2000?'Transcript too long — edit before sending':reviewRef.current?'Uncertain or unfinished speech — continue speaking or review, then Send':'Review transcript, then Send')}
+        }else if(voiceAutoRef.current)recoveryRef.current.schedule(resumeMic)
+        else setVoicePhase('Ready — select Listen again')
       }
       recognitionRef.current=recognition
       micAllowedRef.current=true
       resumeMic()
-    }catch(err){if(voiceSessionRef.current)await stopVoice();setError((err as Error).message)}
+    }catch(err){if(voiceSessionRef.current)await stopVoice();setError((err as Error).message)}finally{voiceStartingRef.current=false}
   }
+  function interruptVoice(restart=true){speculativeRef.current?.cancel();voiceTurnRef.current++;voiceAbortRef.current?.abort();voiceInFlightRef.current=false;setVoicePending(false);window.speechSynthesis?.cancel();speakingRef.current=false;if(restart){stopMic();recoveryRef.current.schedule(resumeMic)}setVoicePhase('Interrupted')}
+  function pauseVoice(){voicePausedRef.current=true;setVoicePaused(true);interruptVoice(false);stopMic();setVoicePhase('Paused')}
+  function resumeVoice(){voicePausedRef.current=false;setVoicePaused(false);micAllowedRef.current=true;recoveryRef.current.reset();resumeMic()}
   useEffect(()=>{
     if(!replayPlaying||!replay?.events?.length)return
     const timer=setTimeout(()=>{
@@ -378,9 +598,12 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
   },[active,missions,replay])
   useEffect(()=>{
     if(!access.office||typeof EventSource==='undefined')return
-    const stream=new EventSource(`/api/telemetry/stream?office=${encodeURIComponent(access.office)}`)
+    const stream=new EventSource(`/api/telemetry/stream?office=${encodeURIComponent(access.office)}${active==='voice'?'&operations=1':''}`)
+    setTelemetryStatus('connecting')
+    stream.addEventListener('operations',event=>{try{const snapshot=JSON.parse((event as MessageEvent).data);if(snapshot&&Number.isFinite(snapshot.at))setLiveSnapshot({owner:access.office+':'+access.user.id,data:snapshot})}catch{setError('Live operations snapshot could not be decoded.')}})
     stream.onopen=()=>setTelemetryStatus('live')
     stream.onerror=()=>setTelemetryStatus('reconnecting')
+    stream.addEventListener('stream_error',()=>setTelemetryStatus('reconnecting'))
     stream.addEventListener('telemetry',(event)=>{
       try{
         const row=JSON.parse((event as MessageEvent).data)
@@ -391,9 +614,67 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
       }catch{setError('Live telemetry event could not be decoded.')}
     })
     return()=>stream.close()
-  },[access.office])
+  },[access.office,access.user.id,active==='voice',liveRefresh])
+  useEffect(()=>{setLiveSnapshot(null)},[access.office,access.user.id])
 
+  const [advancedQuery,setAdvancedQuery]=useState('')
+  const [advancedAgents,setAdvancedAgents]=useState<string[]>([])
+  const [advancedResult,setAdvancedResult]=useState('')
+  const [customName,setCustomName]=useState('')
+  const [customInstructions,setCustomInstructions]=useState('')
+  const [customId,setCustomId]=useState('')
+  const [delegationId,setDelegationId]=useState('')
+  const [approvedTools,setApprovedTools]=useState<{id:string;name:string;version:string}[]>([])
+  useEffect(()=>{setApprovedTools([]);setAdvancedResult('')},[access.office,access.user.id])
+  async function advancedAction(body:object){
+    setBusy(true);setError('');setAdvancedResult('')
+    try{const result=await nexus(access,'/api/enterprise',body);setAdvancedResult(JSON.stringify(result,null,2));if(Array.isArray(result.tools))setApprovedTools(result.tools);if('op' in body && body.op==='toolRevoke')setApprovedTools([])}
+    catch(err){setError((err as Error).message)}finally{setBusy(false)}
+  }
+  const [departmentId,setDepartmentId]=useState<string>('executive')
+  const [departmentDetail,setDepartmentDetail]=useState('')
   function render(){
+    if(active==='saas')return <BillingCenter key={access.office+':'+access.user.id} access={access}/>
+
+    if(active==='departments'){
+      const d=departments.find(item=>item[0]===departmentId)||departments[0]
+      const profile=marketplace.find(a=>a.id===d[2])
+      const enabled=departments.filter(item=>marketplace.some(a=>a.id===item[2]&&a.configuration?.enabled)).length
+      return <section className="ncc-panel"><h2>Enterprise Department Command Center</h2>
+        <p>Manager workspace · department navigation and review preparation. Existing server permissions apply; department selection does not grant access.</p>
+        <div className="ncc-cost-grid"><article><span>Department templates</span><b>{departments.length}</b></article><article><span>Enabled mapped profiles</span><b>{enabled}</b></article><article><span>Workspace missions loaded</span><b>{missions.length}</b></article></div>
+        <div className="ncc-marketplace-cards">{departments.map(item=><button key={item[0]} className={'ncc-marketplace-card '+(d[0]===item[0]?'selected':'')} onClick={()=>{setDepartmentId(item[0]);setDepartmentDetail('')}}><strong>{item[1]}</strong><small>{item[4]}</small></button>)}</div>
+        <h3>{d[1]}</h3><p>{profile?.name||d[2]} · {profile?.configuration?.enabled?'Enabled profile': 'Profile not enabled or unavailable'}</p>
+        <p>{profile?.safety||'Manager review required.'}</p>
+        <button onClick={()=>setActive(d[3])}>Open existing workspace module</button>
+        <button onClick={()=>setActive('marketplace')}>Configure agent profiles</button>
+        <label>Review objective<textarea maxLength={300} value={departmentDetail} onChange={e=>setDepartmentDetail(e.target.value)}/></label>
+        <button disabled={!departmentDetail.trim()} onClick={()=>{setObjective(departmentObjective(d[0],departmentDetail));setDepartmentDetail('');setActive('mission')}}>Prepare mission draft</button>
+        <button onClick={()=>setActive('workflows')}>Open workflow automation</button><button onClick={()=>setActive('feed')}>Open workspace activity</button>
+        <Batch8Center key={access.office+':'+access.user.id+':departments'} access={access} mode="departments"/>
+        <CollaborationCenter key={access.office+':'+access.user.id+':collaboration'} access={access}/>
+      </section>
+    }
+
+    if(active==='advanced')return <section className="ncc-panel"><h2>Advanced Intelligence</h2>
+      <label>Search query<input value={advancedQuery} maxLength={500} onChange={e=>setAdvancedQuery(e.target.value)}/></label>
+      <button disabled={busy||!advancedQuery.trim()} onClick={()=>void advancedAction({op:'intelligenceSearch',query:advancedQuery})}>Graph-assisted knowledge search</button>
+      <button disabled={busy||!advancedQuery.trim()} onClick={()=>void advancedAction({op:'memorySearch',query:advancedQuery})}>Search my memories</button>
+      <button disabled={busy} onClick={()=>void advancedAction({op:'mcpCatalog'})}>Approved internal tools</button>
+      <p>Internal workspace tools remain separate from external MCP servers.</p>
+      <McpCenter key={access.office+':'+access.user.id} access={access}/>
+      {approvedTools.map(tool=><article key={tool.id}><strong>{tool.name} v{tool.version}</strong><button disabled={busy||!advancedQuery.trim()} onClick={()=>void advancedAction({op:'toolRun',id:tool.id,input:{query:advancedQuery}})}>Run approved search</button><button disabled={busy} onClick={()=>void advancedAction({op:'toolRevoke',id:tool.id})}>Revoke tool (recent MFA required)</button></article>)}
+      <h3>Agent collaboration plan (preview only)</h3>
+      {marketplace.filter(a=>a.configuration?.enabled).map(a=><label key={a.id}><input type="checkbox" checked={advancedAgents.includes(a.id)} onChange={e=>setAdvancedAgents(old=>e.target.checked?[...old,a.id]:old.filter(id=>id!==a.id))}/>{a.name}</label>)}
+      <button disabled={busy||!advancedAgents.length||advancedAgents.length>10} onClick={()=>void advancedAction({op:'agentPlanPreview',agents:advancedAgents})}>Preview sequential plan</button>
+      <button onClick={()=>setActive('marketplace')}>Configure agent profiles</button>
+      <Batch8Center key={access.office+':'+access.user.id+':agents'} access={access} mode="agents"/>
+      <button disabled={busy} onClick={()=>void advancedAction({op:'mcpRequest',request:{jsonrpc:'2.0',id:1,method:'tools/list'}})}>MCP-format tool discovery</button>
+      <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{advancedResult}</pre>
+    </section>
+
+    if(active==='marketing')return <><MarketingCenter key={access.office+':'+access.user.id} access={access}/><CreativeStudio key={access.office+':'+access.user.id} access={access}/></>
+    if(active==='crm')return <CrmCenter key={access.office+':'+access.user.id} access={access}/>
     if(active==='marketplace'){
       const selected=marketplace.find((agent)=>agent.id===selectedAgentId)
       return <div className="ncc-marketplace-layout">
@@ -431,18 +712,18 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
         {!filtered.length&&<p>No matching reports. Launch a mission with authorized knowledge to generate one.</p>}
         {filtered.map(m=><article key={m.id} className="ncc-learning-form"><h3>{m.objective}</h3><span className="ncc-status">{m.status==='completed'?'MANAGER APPROVED':'DRAFT — APPROVAL REQUIRED'}</span><small>{new Date(Number(m.updatedAt)).toLocaleString()} · {m.artifact.citations?.length||0} cited sources</small>
           <details><summary>Read report</summary><p style={{whiteSpace:'pre-wrap'}}>{m.artifact.keyFindings.join('\n')}</p><p>{m.artifact.uncertainty}</p><ul>{(m.artifact.citations||[]).map((id:string)=><li key={id}>{m.artifact.sourceReferences?.find((r:any)=>r.id===id)?.title||knowledgeSources.find(k=>k.id===id)?.title||id}</li>)}</ul></details>
-          <button className="ncc-primary" disabled={!!exporting} onClick={()=>void exportReport(m.id,'docx')}>Download Word (.docx)</button><button className="ncc-ghost" disabled={!!exporting} onClick={()=>void exportReport(m.id,'html')}>Download print-ready HTML / PDF</button><button className="ncc-ghost" disabled={!!exporting} onClick={()=>void exportReport(m.id,'txt')}>Download plain text</button>
+          <div className="ncc-actions" aria-label="Executive report export">{(['pdf','docx','xlsx','pptx','html','txt'] as const).map(format=><button key={format} className={format==='pdf'?'ncc-primary':'ncc-ghost'} disabled={!!exporting} onClick={()=>void exportReport(m.id,format)}>{exporting?'Exporting…':'Download '+format.toUpperCase()}</button>)}</div>
           {m.status==='awaiting_approval'&&<button disabled={busy} onClick={()=>void missionAction('approve',m.id)}>Approve report</button>}
         </article>)}
       </section>
     }
     if(active==='mission')return <div className="ncc-grid mission-grid">
       <section className="ncc-panel ncc-create"><div className="ncc-panel-head"><div><span>BOUNDS & AUTHORIZATION</span><h2>New mission</h2></div><span className="ncc-status">HUMAN APPROVAL</span></div>
-        <textarea value={objective} onChange={(e)=>setObjective(e.target.value)} maxLength={500} rows={4} placeholder="Define an authorized enterprise objective…"/>
-        <button className="ncc-primary" disabled={busy||objective.trim().length<3} onClick={()=>void launch()}>{busy?'Executing…':'Launch mission'} <b>→</b></button>
+        <label className="omega-field">Mission objective<textarea value={objective} onChange={(e)=>setObjective(e.target.value)} aria-describedby="mission-count" aria-invalid={objective.trim().length>500} rows={5} placeholder="Define an authorized enterprise objective…"/></label><small id="mission-count" role="status">{objective.trim().length}/500 characters{objective.trim().length>500?" · Shorten your objective before launching.":""}</small><button className="ncc-ghost" onClick={()=>setActive('graph')}>Add authorized knowledge</button>
+        <button className="ncc-primary" disabled={busy||objective.trim().length<3||objective.trim().length>500} onClick={()=>void launch()}>{busy?'Executing…':'Launch mission'} <b>→</b></button>
       </section>
       <section className="ncc-panel ncc-missions"><div className="ncc-panel-head"><div><span>MISSION QUEUE</span><h2>Active missions</h2></div><strong>{missions.filter((m)=>!['completed','cancelled','failed'].includes(m.status)).length}</strong></div>
-        {missions.slice(0,8).map((mission)=><article key={mission.id}><div className="ncc-orbit"><i/></div><div className="ncc-mission-copy"><strong>{mission.objective}</strong><small>{mission.status.replaceAll('_',' ').toUpperCase()} · {mission.iteration}/{mission.maxIterations}</small></div>{mission.status==='awaiting_approval'?<button onClick={()=>void missionAction('approve',mission.id)}>Approve</button>:!['completed','cancelled','failed'].includes(mission.status)&&<button className="ncc-ghost" onClick={()=>void missionAction('cancel',mission.id)}>Cancel</button>}</article>)}
+        {missions.slice(0,8).map((mission)=><article key={mission.id}><div className="ncc-orbit"><i/></div><div className="ncc-mission-copy"><strong>{mission.objective}</strong><small>{mission.status.replaceAll('_',' ').toUpperCase()} · {mission.iteration}/{mission.maxIterations}</small>{mission.status==='queued'&&<div className="ncc-actions"><button disabled={busy} onClick={()=>void missionAction('retryQueued',mission.id)}>Retry existing mission</button><button onClick={()=>setActive('graph')}>Add knowledge</button></div>}</div>{mission.status==='awaiting_approval'?<button onClick={()=>void missionAction('approve',mission.id)}>Approve</button>:!['completed','cancelled','failed'].includes(mission.status)&&<button className="ncc-ghost" onClick={()=>void missionAction('cancel',mission.id)}>Cancel</button>}</article>)}
         {missions.filter(m=>m.artifact?.keyFindings?.length).slice(0,5).map(m=><details key={m.id} className="ncc-learning-form"><summary>Review report · {m.status.replaceAll('_',' ')}</summary><button className="ncc-ghost" onClick={()=>setActive('reports')}>Open Intelligence Reports</button><p style={{whiteSpace:'pre-wrap'}}>{m.artifact.keyFindings.join('\n')}</p><strong>Evidence & uncertainty</strong><p>{m.artifact.uncertainty}</p><ul>{(m.artifact.citations||[]).map((id:string)=><li key={id}>{knowledgeSources.find(k=>k.id===id)?.title||id}</li>)}</ul><small>{(m.artifact.limitations||[]).join(' ')}</small></details>)}
         {missions.filter(m=>m.status==='failed').slice(0,3).map(m=><p key={m.id} role="status">Failed: {events.find(e=>e.missionId===m.id&&e.status==='failed')?.metadata?.error||'See execution trace'}</p>)}
         {!missions.length&&<div className="ncc-empty">No missions have been created in this workspace.</div>}
@@ -453,8 +734,8 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
       </section>
     </div>
     if(active==='swarm')return <section className="ncc-panel ncc-swarm-panel"><div className="ncc-panel-head"><div><span>MEASURED EXECUTION</span><h2>Agent swarm</h2></div><strong>{agents.length} agents</strong></div><div className="ncc-swarm">{agents.map((agent)=><div className="ncc-agent" key={agent.name}><i/><strong>{agent.name}</strong><small>{agent.count} events · {agent.status}</small></div>)}{!agents.length&&<div className="ncc-empty">No agent execution events exist. Launch a mission to populate the swarm.</div>}</div></section>
-    if(active==='graph')return <section className="ncc-panel"><div className="ncc-panel-head"><div><span>AUTHORIZED DOCUMENTS</span><h2>Knowledge graph explorer</h2></div><button className="ncc-ghost" onClick={async()=>{try{const result=await nexus(access,'/api/enterprise',{op:'graph'});setEnterprise({...enterprise,...result})}catch(err){setError((err as Error).message)}}}>Refresh graph</button></div><div className="ncc-learning-form"><h3>Ingest a document</h3><p>PDF, DOCX, text, CSV, and JSON are extracted locally and added to staff knowledge. Analyze images, short audio and sampled video frames with configured local runtimes. Files up to 1 MB, media analysis covers at most the first 30 seconds.</p><label>Choose file<input type="file" accept=".pdf,.docx,.txt,.csv,.json,image/png,image/jpeg,audio/mpeg,audio/wav,video/mp4" disabled={busy} onChange={event=>{const file=event.target.files?.[0];if(file)void ingestFile(file);event.currentTarget.value=''}}/></label>{documentMessage&&<p role="status">{documentMessage}</p>}{uploadedImage&&<button className="ncc-primary" disabled={busy} onClick={async()=>{setBusy(true);try{const result=await nexus(access,'/api/enterprise',{op:uploadedImage.mime.startsWith('image/')?'imageAnalyze':'mediaAnalyze',id:uploadedImage.id});setImageDescription(result.description)}catch(err){setDocumentMessage((err as Error).message)}finally{setBusy(false)}}}>Analyze {uploadedImage.name} locally</button>}{imageDescription&&<article><strong>Unverified media-model analysis</strong><p style={{whiteSpace:'pre-wrap'}}>{imageDescription}</p><small>Review before relying on this output. Not automatically added to knowledge.</small></article>}</div><div className="ncc-graph">{graphRelations.length>0&&<svg className="ncc-graph-edges" aria-label="Knowledge graph connections">{graphRelations.map((relation:any)=><line key={relation.id} x1={`${graphNodePosition(graphNodeIndex.get(relation.source_id)!).x+5}%`} y1={`${graphNodePosition(graphNodeIndex.get(relation.source_id)!).y+8}%`} x2={`${graphNodePosition(graphNodeIndex.get(relation.target_id)!).x+5}%`} y2={`${graphNodePosition(graphNodeIndex.get(relation.target_id)!).y+8}%`}><title>{relation.kind} · source {relation.source_document}</title></line>)}</svg>}{graphNodes.map((entity:any,index:number)=>{const position=graphNodePosition(index);return <button aria-label={`${entity.name}, ${entity.kind}`} className="ncc-node" style={{'--x':`${position.x}%`,'--y':`${position.y}%`} as React.CSSProperties} key={entity.id} onClick={()=>setSelectedGraphEntity(entity.id)}><i/><strong>{entity.name}</strong><small>{entity.kind}</small></button>})}{!graphNodes.length&&<div className="ncc-empty">No entities loaded. Refresh from authorized knowledge documents.</div>}</div>{graphNodes.filter((entity:any)=>entity.id===selectedGraphEntity).map((entity:any)=><article className="ncc-records" key={entity.id}><h3>{entity.name}</h3><p>{entity.kind} · Source document {entity.source_id||'not recorded'}</p><button className="ncc-ghost" onClick={()=>setSelectedGraphEntity('')}>Close details</button></article>)}</section>
-    if(active==='memory')return <section className="ncc-panel"><div className="ncc-panel-head"><div><span>USER-CONTROLLED RETENTION</span><h2>Memory center</h2></div></div><form className="ncc-learning-form" onSubmit={async e=>{e.preventDefault();setBusy(true);try{await nexus(access,'/api/enterprise',{op:'memoryCreate',...memoryDraft,...(memoryDraft.kind==='short'?{expiresAt:Date.now()+86400000}:{})});setMemoryDraft({...memoryDraft,content:''});await refresh()}catch(err){setError((err as Error).message)}finally{setBusy(false)}}}><p>Save non-sensitive preferences explicitly. They are recalled only when you enable memory in the assistant. They are not verified evidence.</p><label>Preference<textarea required maxLength={4000} value={memoryDraft.content} onChange={e=>setMemoryDraft({...memoryDraft,content:e.target.value})}/></label><label>Retention<select value={memoryDraft.kind} onChange={e=>setMemoryDraft({...memoryDraft,kind:e.target.value as typeof memoryDraft.kind})}><option value="long">Long term</option><option value="episodic">Episodic</option><option value="short">24 hours</option></select></label><label>Importance<input type="number" min={0} max={100} value={memoryDraft.importance} onChange={e=>setMemoryDraft({...memoryDraft,importance:Number(e.target.value)})}/></label><button className="ncc-primary" disabled={busy||!memoryDraft.content.trim()}>Save memory</button></form><div className="ncc-records">{enterprise.memories?.map((memory:any)=><article key={memory.id}><span>{memory.kind}</span><strong>{memory.content}</strong><small>Importance {memory.importance} · {memory.provenance}</small><button className="ncc-ghost" onClick={async()=>{await nexus(access,'/api/enterprise',{op:'memoryDelete',id:memory.id});await refresh()}}>Delete</button></article>)}{!enterprise.memories?.length&&<div className="ncc-empty">No retained memories. Sensitive conversations are not stored automatically.</div>}</div></section>
+    if(active==='graph')return <><SynapseCenter key={access.office+':'+access.user.id} access={access}/><section className="ncc-panel"><div className="ncc-panel-head"><div><span>AUTHORIZED DOCUMENTS</span><h2>Knowledge graph explorer</h2></div><button className="ncc-ghost" onClick={async()=>{try{const result=await nexus(access,'/api/enterprise',{op:'graph'});setEnterprise({...enterprise,...result})}catch(err){setError((err as Error).message)}}}>Refresh graph</button></div><div className="ncc-learning-form"><h3>Ingest a document</h3><p>PDF, DOCX, text, CSV, and JSON are extracted locally and added to staff knowledge. Analyze images, short audio and sampled video frames with configured local runtimes. Files up to 1 MB, media analysis covers at most the first 30 seconds.</p><label className="omega-dropzone" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!busy){const file=e.dataTransfer.files[0];if(file)void ingestFile(file)}}}>Drop one document here or choose a file<input type="file" accept=".pdf,.docx,.txt,.csv,.json,image/png,image/jpeg,audio/mpeg,audio/wav,video/mp4" disabled={busy} onChange={event=>{const file=event.target.files?.[0];if(file)void ingestFile(file);event.currentTarget.value=''}}/></label>{busy&&<p role="status">Processing request…</p>}{documentMessage&&<p role="status">{documentMessage}</p>}{knowledgeSources.length>0&&<details><summary>Authorized document library ({knowledgeSources.length})</summary><ul>{knowledgeSources.map(source=><li key={source.id}>{source.title} <small>{source.id}</small></li>)}</ul></details>}{uploadedImage&&<button className="ncc-primary" disabled={busy} onClick={async()=>{setBusy(true);try{const result=await nexus(access,'/api/enterprise',{op:uploadedImage.mime.startsWith('image/')?'imageAnalyze':'mediaAnalyze',id:uploadedImage.id});setImageDescription(result.description)}catch(err){setDocumentMessage((err as Error).message)}finally{setBusy(false)}}}>Analyze {uploadedImage.name} locally</button>}{imageDescription&&<article><strong>Unverified media-model analysis</strong><p style={{whiteSpace:'pre-wrap'}}>{imageDescription}</p><small>Review before relying on this output. Not automatically added to knowledge.</small></article>}</div><div className="ncc-graph">{graphRelations.length>0&&<svg className="ncc-graph-edges" aria-label="Knowledge graph connections">{graphRelations.map((relation:any)=><line key={relation.id} x1={`${graphNodePosition(graphNodeIndex.get(relation.source_id)!).x+5}%`} y1={`${graphNodePosition(graphNodeIndex.get(relation.source_id)!).y+8}%`} x2={`${graphNodePosition(graphNodeIndex.get(relation.target_id)!).x+5}%`} y2={`${graphNodePosition(graphNodeIndex.get(relation.target_id)!).y+8}%`}><title>{relation.kind} · source {relation.source_document}</title></line>)}</svg>}{graphNodes.map((entity:any,index:number)=>{const position=graphNodePosition(index);return <button aria-label={`${entity.name}, ${entity.kind}`} className="ncc-node" style={{'--x':`${position.x}%`,'--y':`${position.y}%`} as React.CSSProperties} key={entity.id} onClick={()=>setSelectedGraphEntity(entity.id)}><i/><strong>{entity.name}</strong><small>{entity.kind}</small></button>})}{!graphNodes.length&&<div className="ncc-empty">No entities loaded. Refresh from authorized knowledge documents.</div>}</div>{graphNodes.filter((entity:any)=>entity.id===selectedGraphEntity).map((entity:any)=><article className="ncc-records" key={entity.id}><h3>{entity.name}</h3><p>{entity.kind} · Source document {entity.source_id||'not recorded'}</p><button className="ncc-ghost" onClick={()=>setSelectedGraphEntity('')}>Close details</button></article>)}</section></>
+    if(active==='memory')return <><MemoryLifecycle key={access.office+':'+access.user.id} access={access} onChange={()=>void refresh()}/><section className="ncc-panel"><div className="ncc-panel-head"><div><span>USER-CONTROLLED RETENTION</span><h2>Memory center</h2></div></div><form className="ncc-learning-form" onSubmit={async e=>{e.preventDefault();setBusy(true);try{await nexus(access,'/api/enterprise',{op:'memoryCreate',...memoryDraft,...(memoryDraft.kind==='short'?{expiresAt:Date.now()+86400000}:{})});setMemoryDraft({...memoryDraft,content:''});await refresh()}catch(err){setError((err as Error).message)}finally{setBusy(false)}}}><p>Save non-sensitive preferences explicitly. They are recalled only when you enable memory in the assistant. They are not verified evidence.</p><label>Preference<textarea required maxLength={4000} value={memoryDraft.content} onChange={e=>setMemoryDraft({...memoryDraft,content:e.target.value})}/></label><label>Retention<select value={memoryDraft.kind} onChange={e=>setMemoryDraft({...memoryDraft,kind:e.target.value as typeof memoryDraft.kind})}><option value="long">Long term</option><option value="episodic">Episodic</option><option value="short">24 hours</option></select></label><label>Importance<input type="number" min={0} max={100} value={memoryDraft.importance} onChange={e=>setMemoryDraft({...memoryDraft,importance:Number(e.target.value)})}/></label><button className="ncc-primary" disabled={busy||!memoryDraft.content.trim()}>Save memory</button></form><div className="ncc-records">{enterprise.memories?.map((memory:any)=><article key={memory.id}><span>{memory.kind}</span><strong>{memory.content}</strong><small>Importance {memory.importance} · {memory.provenance}</small><button className="ncc-ghost" onClick={async()=>{await nexus(access,'/api/enterprise',{op:'memoryDelete',id:memory.id});await refresh()}}>Delete</button></article>)}{!enterprise.memories?.length&&<div className="ncc-empty">No retained memories. Sensitive conversations are not stored automatically.</div>}</div></section></>
     if(active==='receptionist')return <section className="ncc-panel"><div className="ncc-panel-head"><div><span>TELEPHONY</span><h2>AI Receptionist</h2></div><span className={'ncc-status '+(receptionist?.configured?'live':'')}>{receptionist?.configured?'Configured':'Not connected'}</span></div>
       {receptionistError?<p role="alert">{receptionistError}</p>:!receptionist?<p>Loading receptionist status…</p>:<>
       <div className="ncc-panel"><h3>{receptionist.publicReceptionist?'Public receptionist enabled':'Private portal-code access only'}</h3><p>{receptionist.configured?'Telephone webhook configured; live connectivity has not been verified.':'A configured Twilio number and workspace assignment are required for telephone calls.'}</p><p>Language: {receptionist.language} · Human transfer: {receptionist.transfer?'Configured':'Not configured'}</p><p>Public callers can request services and location without signing in when enabled. Private information requires a valid portal code.</p></div>
@@ -462,7 +743,8 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
       {receptionist.events.length?receptionist.events.map((item:any,i:number)=><div className="ncc-panel" key={item.call+item.stamp+i}><strong>{item.event.replaceAll('_',' ')}</strong><p>Call {item.call} · {new Date(Number(item.stamp)).toLocaleString()}</p></div>):<p>No inbound calls recorded.</p>}
       </>}
     </section>
-    if(active==='voice')return <section className="ncc-panel ncc-voice"><div className="ncc-panel-head"><div><span>REAL-TIME SPEECH</span><h2>Live voice center</h2></div><span className={'ncc-status '+(voice?'live':'')}>{voice?'CONNECTED':'STANDBY'}</span></div><label>Conversation language<select disabled={voice} value={voiceLang} onChange={e=>setVoiceLang(e.target.value)}><option value="en-US">English</option><option value="fr-FR">French</option><option value="es-US">Spanish</option><option value="ht-HT">Haitian Creole (browser support varies)</option></select></label><div className="ncc-orb-wrap"><button className={'ncc-orb '+(voice?'active':'')} aria-label={voice?'Stop voice conversation':'Start voice conversation'} onClick={()=>voice?void stopVoice():void startVoice()}><i/><span>{voice?'Stop':'Start'}</span></button></div><div className="ncc-wave" aria-hidden="true">{Array.from({length:32},(_,i)=><i key={i} style={{height:`${8+(i*13)%38}px`,animationDelay:`${i*.03}s`}}/> )}</div>{voice&&<><p role="status">{voicePhase}</p><label className="ncc-toggle"><input type="checkbox" checked={voiceAuto} onChange={e=>{setVoiceAuto(e.target.checked);voiceAutoRef.current=e.target.checked}}/>Automatically send completed speech</label><button className="ncc-ghost" disabled={voicePending} onClick={()=>{setVoiceInput('');resumeMic()}}>Listen again</button><form className="ncc-learning-form" onSubmit={e=>{e.preventDefault();void voiceAsk(voiceInput)}}><label>Transcript / type instead<input value={voiceInput} onChange={e=>setVoiceInput(e.target.value)} maxLength={2000}/></label><button className="ncc-primary" disabled={!voiceInput.trim()||voicePending}>{voicePending?'Processing…':'Send'}</button></form><button className="ncc-ghost" disabled={voicePending} onClick={()=>{window.speechSynthesis?.cancel();speakingRef.current=false;setVoicePhase('Ready');resumeMic()}}>Interrupt speech</button></>}<div className="ncc-transcript" aria-live="polite">{transcript.map((turn,i)=><div className={turn.speaker} key={i}><strong>{turn.speaker==='you'?'You':'Nexus'}</strong><p>{turn.text}</p></div>)}{!transcript.length&&<p className="ncc-empty">Start the browser voice session. External real-time providers require credentials.</p>}</div></section>
+    if(active==='voice')return <>{liveWorkspace==='conversation'&&<GeminiLive key={access.office+':'+access.user.id} access={access}/>}<LiveOperations snapshot={liveSnapshot?.owner===access.office+':'+access.user.id?liveSnapshot.data:null} connection={telemetryStatus} workspace={liveWorkspace} setWorkspace={setLiveWorkspace} events={events} open={module=>{if(modules.some(m=>m[0]===module))setActive(module as ModuleKey)}} refresh={()=>setLiveRefresh(v=>v+1)} voiceActive={voice} stopVoice={()=>void stopVoice()} createMission={async objective=>{await nexus(access,'/api/intelligence',{op:'create',objective});await refresh()}}/></>
+    if(active==='omega')return <OmegaCenter key={access.office+':'+access.user.id} access={access} relatedModules={Object.fromEntries(Object.entries(centerModules).map(([id,key])=>[id,{label:modules.find(m=>m[0]===key)![1],open:()=>setActive(key)}]))}/>
     if(active==='evaluation')return <div className="ncc-learning">
       <section className="ncc-panel"><div className="ncc-panel-head"><div><span>CONTROLLED PROMPT IMPROVEMENT</span><h2>Evaluation & Learning Lab</h2></div><span className="ncc-status">HUMAN GATED</span></div>
         <p className="ncc-marketplace-note">Feedback and regression cases stay in this organization. Offline evaluation calls the configured model, checks required/forbidden phrases and citation IDs, and cannot promote a prompt. Promotion and rollback require recent step-up verification. No prompt is changed automatically.</p>
@@ -578,9 +860,11 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
       </details>
       <h3>Saved market evidence</h3>
       {knowledgeSources.filter(k=>k.title?.startsWith('Public news: ')).map(k=><div className="ncc-learning-form" key={k.id}><strong>{k.title}</strong><small>Source ID: {k.id}</small></div>)}
-      <button className="ncc-primary" disabled={!knowledgeSources.some(k=>k.title?.startsWith('Public news: '))} onClick={()=>{setObjective('Analyze the saved public news evidence about '+(marketQuery.trim()||'our market')+'. Identify opportunities, risks and evidence gaps. Do not infer facts beyond the cited sources.');setActive('mission')}}>Create competitive analysis mission</button>
+      <div className="ncc-learning-form"><h3>Competitive intelligence briefs</h3><p>Use reviewed evidence to prepare an approval-gated research mission. News coverage is not market share or verified pricing.</p>
+      <label>Analysis type<select value={marketBriefMode} onChange={e=>setMarketBriefMode(e.target.value as MarketBriefMode)}>{marketBriefModes.map(mode=><option key={mode} value={mode}>{({competitive:'Competitor comparison',swot:'SWOT analysis',pricing:'Documented pricing comparison',opportunity:'Market opportunities'})[mode]}</option>)}</select></label>
+      <button className="ncc-primary" disabled={!knowledgeSources.some(k=>k.title?.startsWith('Public news: '))} onClick={()=>{setObjective(marketBriefObjective(marketQuery,marketBriefMode));setActive('mission')}}>Prepare analysis mission</button></div>
       </section>
-    if(active==='business')return <section className="ncc-panel"><div className="ncc-panel-head"><div><span>LIVE WORKSPACE</span><h2>Business operations</h2></div></div><div className="ncc-cost-grid"><article><span>Active requests</span><b>{activeOrders.length}</b></article><article><span>Assigned</span><b>{assigned.length}</b></article><article><span>Completed</span><b>{completed.length}</b></article></div></section>
+    if(active==='business')return <><section className="ncc-panel"><div className="ncc-panel-head"><div><span>LIVE WORKSPACE</span><h2>Business operations</h2></div></div><div className="ncc-cost-grid"><article><span>Active requests</span><b>{activeOrders.length}</b></article><article><span>Assigned</span><b>{assigned.length}</b></article><article><span>Completed</span><b>{completed.length}</b></article></div></section><IndustryCenter key={access.office+':'+access.user.id} access={access}/></>
     if(active==='solutions')return <div className="ncc-grid">
       <section className="ncc-panel ncc-solutions-intro"><div className="ncc-panel-head"><div><span>BUSINESS SOLUTIONS CENTER</span><h2>Connect. Automate. Understand. Evolve.</h2></div></div><p>One Platform. Infinite Intelligence.</p><p>Industry profile: <strong>{company?.industryProfile?company?.industry:'Not configured'}</strong> · {company?.companySize||'Size not set'} · {company?.preferredLanguage||'Language not set'} · objectives: {company?.objectives?.join(', ')||'none recorded'}. Suggested workflows, receptionist knowledge, analytics, integrations, and compliance review are configuration guidance, not certifications or live third-party connections.</p><div className="ncc-cost-grid">{[
         ['Operational requests',activeOrders.length],['Completed requests',completed.length],['Assigned work',assigned.length],
@@ -615,8 +899,36 @@ export default function CommandCenter({access,data,company}:{access:Access;data:
     return <section className="ncc-panel"><div className="ncc-panel-head"><div><span>WORKSPACE CONTROLS</span><h2>Settings</h2></div></div><div className="ncc-settings"><button onClick={()=>{if(!document.fullscreenElement)void document.documentElement.requestFullscreen();else void document.exitFullscreen()}}><span>Full-screen command center</span><small>Toggle full screen</small></button><button><span>Whisper mode</span><small>Disabled · sensitive alerts are not announced</small></button></div></section>
   }
 
-  return <div className={'ncc '+(collapsed?'collapsed':'')}>
-    <aside className="ncc-rail"><button className="ncc-brand" onClick={()=>setActive('mission')}><span>N</span><div>NEXUS<small>AI COMPANY</small></div></button><nav aria-label="Workspace modules">{modules.map(([key,label])=><button key={key} aria-label={label} aria-current={active===key?'page':undefined} className={active===key?'active':''} onClick={()=>setActive(key)}><i aria-hidden="true">{label.slice(0,1)}</i><span>{label}</span></button>)}</nav><div className="ncc-rail-foot"><span className="ncc-avatar">{(access.user.name||'M').slice(0,1)}</span><div><strong>{access.user.name}</strong><small>Manager</small></div><button onClick={async()=>{try{await account({op:'logout'},access.user.id);access.refresh()}catch(err){setError((err as Error).message)}}}>Sign out</button></div></aside>
-    <main className="ncc-main"><header className="ncc-topbar"><button className="ncc-collapse" onClick={()=>setCollapsed((v)=>!v)}>‹</button><div className="ncc-health"><i/><span>SYSTEM HEALTH</span><strong>Ready</strong></div><div className="ncc-health"><span>AGENTS</span><strong>{agents.length}</strong></div><div className="ncc-health"><span>MISSIONS</span><strong>{missions.filter((m)=>!['completed','cancelled','failed'].includes(m.status)).length}</strong></div><div className="ncc-top-actions"><button onClick={()=>void refresh()}>↻</button><button onClick={()=>setActive('settings')}>⚙</button></div></header><div className="ncc-heading"><div><span>INTELLIGENCE COMMAND CENTER</span><h1>{company?.name||'Workspace'}</h1></div><div className="ncc-workspace"><span>ACTIVE WORKSPACE</span><strong>{partners.find((p)=>p.id===access.office)?.name||access.office}</strong></div></div><div className="nx-title" aria-hidden="true"><h1>{company?.name||'Workspace'}</h1></div><div className="nx-metrics" aria-hidden="true"><article><span>Active requests</span><b>{activeOrders.length}</b></article><article><span>Completed</span><b>{completed.length}</b></article></div><div className="ncc-tagline">One Platform. Infinite Intelligence. <span>Connect. Automate. Understand. Evolve.</span></div>{activeOrders.length===0&&<div className="nx-empty" aria-hidden="true">Workspace is ready.</div>}{error&&<div className="ncc-error" role="alert">{error}</div>}{render()}</main>
+  const CurrentIcon=moduleIcon(active)
+  const moduleTitle=modules.find(([key])=>key===active)?.[1]||'Workspace'
+  const running=missions.filter(m=>!['completed','cancelled','failed'].includes(m.status)).length
+  return <div className={'ncc omega-experience '+(collapsed?'collapsed':'')}>
+    <aside className="ncc-rail omega-command-rail">
+      <button className="ncc-brand" aria-label="NEXUS command center" onClick={()=>{setActive('mission');setModuleQuery('')}}><NexusMark/><div><strong>NEXUS<span> Ω</span></strong><small>OMEGA COMMAND</small></div></button>
+      <div className="omega-workspace-identity"><span className="omega-workspace-avatar">{(company?.name||'Workspace').slice(0,1)}</span><div><strong>{company?.name||'Workspace'}</strong><small>Manager workspace</small></div></div>
+      <div className="nexus-company-rail"><CompanySwitcher access={access} onSelect={switchCompany}/></div>
+      <ExperienceNavigation modules={modules} active={active} query={moduleQuery} setQuery={setModuleQuery} onSelect={setActive}/>
+      <div className="ncc-rail-foot"><span className="ncc-avatar">{(access.user.name||'M').slice(0,1)}</span><div><strong>{access.user.name}</strong><small>Manager</small></div><button title="Sign out" aria-label="Sign out" onClick={async()=>{try{await account({op:'logout'},access.user.id);access.refresh()}catch(err){setError((err as Error).message)}}}><LogOut size={17}/></button></div>
+    </aside>
+    <main className="ncc-main omega-command-main">
+      <header className="ncc-topbar omega-command-top">
+        <button className="ncc-collapse" aria-label={collapsed?'Expand navigation':'Collapse navigation'} onClick={()=>setCollapsed(v=>!v)}><Menu size={19}/></button>
+        <div className="omega-breadcrumb"><span>Workspace</span><span>/</span><strong>{moduleTitle}</strong></div>
+        <div className="omega-telemetry" data-state={telemetryStatus}><i/><span>{telemetryStatus==='live'?'Telemetry connected':telemetryStatus==='connecting'?'Connecting':'Reconnecting'}</span></div>
+        <div className="ncc-mobile-module"><label>Workspace module<select value={active} onChange={e=>setActive(e.target.value as typeof active)}>{modules.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><button onClick={async()=>{try{await account({op:'logout'},access.user.id);access.refresh()}catch(err){setError((err as Error).message)}}}>Sign out</button></div>
+        <div className="ncc-top-actions"><button aria-label="Refresh workspace" title="Refresh workspace" onClick={()=>void refresh()}><RefreshCw size={17}/></button><button aria-label="Open settings" title="Settings" onClick={()=>setActive('settings')}><Settings size={17}/></button></div>
+      </header>
+      <div className={'nexus-company-main '+(active==='voice'?'nexus-company-live':'')}><CompanySwitcher access={access} onSelect={switchCompany} live={active==='voice'}/></div>
+      <div className="omega-command-heading"><div className="omega-module-icon"><CurrentIcon size={27}/></div><div><p>{company?.name||'Workspace'}</p><h1>{moduleTitle}</h1></div><div className="omega-heading-actions"><button className="ncc-ghost" onClick={()=>setActive('omega')}><LayoutGrid size={16}/> Intelligence centers</button><button className="ncc-primary" onClick={()=>setActive('voice')}><Mic size={16}/> Live intelligence</button></div></div>
+      <div className="nx-title" aria-hidden="true"><h1>{company?.name||'Workspace'}</h1></div>
+      <div className="nx-metrics" aria-hidden="true"><article><span>Active requests</span><b>{activeOrders.length}</b></article><article><span>Completed</span><b>{completed.length}</b></article></div>
+      {activeOrders.length===0&&<div className="nx-empty" aria-hidden="true">Workspace is ready.</div>}
+      {active==='mission'&&<><section className="omega-command-overview" aria-label="Workspace overview">
+       <article className="omega-overview-intro"><NexusMark size="large"/><div><h2>Enterprise operations at a glance</h2><p>Run missions, review authorized evidence and coordinate your workspace.</p></div><button className="ncc-primary" onClick={()=>setActive('omega')}>Explore intelligence centers</button></article>
+       <div className="omega-overview-metrics">{[['Active missions',running],['Agent activity profiles',agents.length],['Active requests',activeOrders.length],['Completed requests',completed.length]].map(([label,value])=><article key={label}><span>{label}</span><strong>{value}</strong></article>)}</div>
+      </section><div className="omega-shortcuts"><WorkspaceShortcut label="NEXUS Ω LIVE" description="Start a Live Conversation" icon={Mic} open={()=>setActive('voice')}/><WorkspaceShortcut label="Agent Swarm" description="Inspect recorded agent activity" icon={Network} open={()=>setActive('swarm')}/><WorkspaceShortcut label="Workflow Automation" description="Configure authorized workflows" icon={Workflow} open={()=>setActive('workflows')}/></div></>}
+      {error&&<div className="ncc-error" role="alert">{error}</div>}
+      <div className="omega-module-content" data-module={active}>{render()}</div>
+    </main>
   </div>
 }

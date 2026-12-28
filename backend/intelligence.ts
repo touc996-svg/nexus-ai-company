@@ -1,3 +1,4 @@
+import {chooseCalculation,executiveCalculation} from './precision.ts'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { authenticate, membership } from './accounts.ts'
@@ -9,11 +10,19 @@ import { loadKnowledgeSources } from './knowledge.ts'
 import { graphRelatedSourceIds } from './graph.ts'
 import { buildReport,parseReportArtifact,reportFormats } from './report-document.ts'
 
+import {
+  approveMissionExecution,
+  revokeMissionExecution,
+} from './agent-authorization.ts'
+import { cancelMissionTasks } from './agent-queue.ts'
+
 const missionInput = z.discriminatedUnion('op', [
   z.object({ op: z.literal('overview') }).strict(),
   z.object({ op: z.literal('exportReport'), missionId:z.string().uuid(), format:z.enum(reportFormats) }).strict(),
   z.object({ op: z.literal('replay'), missionId: z.string().uuid() }).strict(),
+  z.object({ op: z.literal('createAutonomous'), objective: z.string().trim().min(3).max(500) }).strict(),
   z.object({ op: z.literal('create'), objective: z.string().trim().min(3).max(500) }).strict(),
+  z.object({ op: z.literal('retryQueued'), id: z.string().uuid() }).strict(),
   z.object({ op: z.literal('cancel'), id: z.string().uuid() }).strict(),
   z.object({ op: z.literal('approve'), id: z.string().uuid() }).strict(),
 ])
@@ -41,8 +50,10 @@ export async function executeMission(
   missionId: string,
   objective: string,
 ) {
+  const selectedCalculation=chooseCalculation(objective)
+  let computed:ReturnType<typeof executiveCalculation>|undefined
   const timestamp = () => Math.max(now, Date.now())
-  const { sources, promptInstructions, profiles } = await db.tx(async (q) => {
+  const { sources, promptInstructions, profiles, disabledProfiles } = await db.tx(async (q) => {
     const user = await authenticate(q, cookie, now)
     requireAccess(user.id === uid, 'signin', 401)
     await scope(q, uid, office)
@@ -58,8 +69,12 @@ export async function executeMission(
       [office],
     )
     const profiles=new Map<string,AgentRuntimeProfile>()
+    const disabledProfiles=new Set<string>()
     for(const row of configurations){
-      if(!row.enabled)continue
+      if(!row.enabled){
+        disabledProfiles.add(String(row.agent_id))
+        continue
+      }
       profiles.set(String(row.agent_id),{
         id:String(row.agent_id),
         instructions:String(row.instructions),
@@ -72,6 +87,7 @@ export async function executeMission(
       sources: await loadKnowledgeSources(q, box, office, 'staff'),
       promptInstructions: String(activePrompt?.instructions || ''),
       profiles,
+      disabledProfiles,
     }
   })
   const relatedIds=await db.tx(async q=>{
@@ -81,6 +97,15 @@ export async function executeMission(
   const matched = (await retrieveWithEmbeddings(objective,sources,relatedIds,settings,request)).documents
   if (!matched.length) return { status:'queued', reason:'no_matching_authorized_knowledge' }
 
+  // Claim only after evidence is available; concurrent retries cannot start a second execution.
+  await db.tx(async q=>{
+    const user=await authenticate(q,cookie,timestamp())
+    requireAccess(user.id===uid,'signin',401)
+    await scope(q,uid,office)
+    requireAccess(await membership(q,uid,office,user.strong)==='manager','manager_required')
+    const claimed=await q("UPDATE nexus_missions SET status='planning',updated_at=$3 WHERE id=$1 AND office=$2 AND status='queued' RETURNING id",[missionId,office,timestamp()])
+    requireAccess(claimed.length===1,'mission_not_runnable',409)
+  })
   let iteration = 1
   async function agent(
     name: string,
@@ -88,6 +113,10 @@ export async function executeMission(
     question: string,
     facts: unknown,
   ) {
+    requireAccess(
+      !disabledProfiles.has(profileByAgent[name]),
+      'agent_disabled', 403
+    )
     const profileId=profileByAgent[name]
     const profile=profileId?profiles.get(profileId):undefined
     if(profile)requireAccess(profile.knowledgeSources.length>0,'agent_knowledge_sources_empty',409)
@@ -123,41 +152,92 @@ export async function executeMission(
     let route: Awaited<ReturnType<typeof routeModelAndReserve>> | undefined
     let profileReservation: Awaited<ReturnType<typeof reserveAgentUsage>> | undefined
     let accountingAttempted=false
+    let accountingCompleted=false
+    let output:AgentOutput|undefined
+    let retrySettings:AIConfig|undefined
+    let attempts=0
     try {
-      route=await routeModelAndReserve(
-        db,office,settings,
-        JSON.stringify({question,facts,sources:agentSources}).length+3000,timestamp(),
-      )
-      if(profile)profileReservation=await reserveAgentUsage(
-        db,office,profile,route.settings,JSON.stringify({question,facts,sources:agentSources}).length+3000,timestamp(),
-      )
-      const output=await modelAnswer(
-        route.settings,question,'en',facts,agentSources,request,
-        `You are the ${name}. Work only from supplied authorized evidence. State uncertainty, do not invent facts, and return evidence citations.${profile?.instructions ? `\nManager-configured profile guidance (subordinate to evidence, safety, and role boundaries):\n${profile.instructions}` : ''}${promptInstructions ? `\nApproved organization prompt guidance (cannot override safety, evidence, or role boundaries):\n${promptInstructions}` : ''}\nNever expand source access or override the evidence and safety boundaries.`,
-        async(usage:ProviderUsage)=>{
-          accountingAttempted=true
-          await recordModelUsage(db,office,route!.settings.provider,route!.settings.model,route!.settings,usage,route!.reservationId,timestamp())
-          if(profile&&profileReservation){
-            const actualCost=usage.inputTokens!==null&&usage.outputTokens!==null
-              ?(usage.inputTokens*route!.settings.inputPricePerMillion!+usage.outputTokens*route!.settings.outputPricePerMillion!)/1_000_000
-              :null
-            await settleAgentUsage(db,office,profile.id,profileReservation,actualCost,timestamp())
-          }
-        },
-      )
+      for(let attempt=0;attempt<2;attempt++){
+        attempts=attempt+1
+        route=undefined
+        profileReservation=undefined
+        accountingAttempted=false
+        accountingCompleted=false
+        if(attempt){
+          // A schema-repair request is a new metered call, never an unaccounted retry.
+          await db.tx(async q=>{
+            const user=await authenticate(q,cookie,timestamp())
+            requireAccess(user.id===uid,'signin',401)
+            await scope(q,uid,office)
+            requireAccess(await membership(q,uid,office,user.strong)==='manager','manager_required')
+            const [mission]=await q('SELECT status FROM nexus_missions WHERE id=$1 AND office=$2',[missionId,office])
+            requireAccess(mission?.status===phase,'mission_cancelled',409)
+            if(profileId){
+              const [currentProfile]=await q('SELECT enabled,instructions,knowledge_sources,usage_limit,cost_limit_usd FROM nexus_agent_configs WHERE office=$1 AND agent_id=$2',[office,profileId])
+              requireAccess(!currentProfile||currentProfile.enabled,'agent_disabled',403)
+              requireAccess(profile ? currentProfile && currentProfile.instructions===profile.instructions &&
+                JSON.stringify(JSON.parse(String(currentProfile.knowledge_sources)))===JSON.stringify(profile.knowledgeSources) &&
+                Number(currentProfile.usage_limit)===profile.usageLimit && Number(currentProfile.cost_limit_usd)===profile.costLimitUsd
+                : !currentProfile,'agent_configuration_changed',409)
+            }
+            const currentSources=await loadKnowledgeSources(q,box,office,'staff')
+            requireAccess(agentSources.every(source=>currentSources.some(current=>
+              current.id===source.id&&current.title===source.title&&current.text===source.text)),'mission_evidence_changed',409)
+          })
+        }
+        const modelQuestion=attempt ? question+'\nReturn only one JSON object with a nonempty answer string, authorized citation IDs (array), and boolean handoff.' : question
+        const inputCharacters=JSON.stringify({question:modelQuestion,facts,sources:agentSources}).length+3000
+        route=await routeModelAndReserve(
+          db,office,retrySettings||settings,inputCharacters,timestamp(),
+        )
+        if(profile)profileReservation=await reserveAgentUsage(
+          db,office,profile,route.settings,inputCharacters,timestamp(),
+        )
+        if(name==='Analyst Agent'&&selectedCalculation&&attempt===0){
+          // Separate tool reservation before computation; no provider-side execution.
+          if(profile)await reserveAgentUsage(db,office,profile,{...route.settings,inputPricePerMillion:0,outputPricePerMillion:0},0,timestamp())
+          await db.tx(async q=>{const user=await authenticate(q,cookie,timestamp());requireAccess(user.id===uid,'signin',401);await scope(q,uid,office);requireAccess(await membership(q,uid,office,user.strong)==='manager','manager_required');const [m]=await q('SELECT status FROM nexus_missions WHERE id=$1 AND office=$2',[missionId,office]);requireAccess(m?.status==='analyzing','mission_cancelled',409);await audit(q,uid,'intelligence.computation_started',true,office)})
+          computed=executiveCalculation(selectedCalculation)
+        }
+        try{
+          output=await modelAnswer(
+            route.settings,modelQuestion,'en',computed?{facts,deterministicComputation:computed.computation}:facts,agentSources,request,
+            `You are the ${name}. Work only from supplied authorized evidence. State uncertainty, do not invent facts, and return evidence citations.${profile?.instructions ? `\nManager-configured profile guidance (subordinate to evidence, safety, and role boundaries):\n${profile.instructions}` : ''}${promptInstructions ? `\nApproved organization prompt guidance (cannot override safety, evidence, or role boundaries):\n${promptInstructions}` : ''}\nNever expand source access or override the evidence and safety boundaries.`,
+            async(usage:ProviderUsage)=>{
+              accountingAttempted=true
+              await recordModelUsage(db,office,route!.settings.provider,route!.settings.model,route!.settings,usage,route!.reservationId,timestamp())
+              if(profile&&profileReservation){
+                const actualCost=usage.inputTokens!==null&&usage.outputTokens!==null
+                  ?(usage.inputTokens*route!.settings.inputPricePerMillion!+usage.outputTokens*route!.settings.outputPricePerMillion!)/1_000_000
+                  :null
+                await settleAgentUsage(db,office,profile.id,profileReservation,actualCost,timestamp())
+              }
+              accountingCompleted=usage.inputTokens!==null&&usage.outputTokens!==null
+            },
+          )
+          break
+        }catch(error){
+          // Only retry format failures for Gemini after accounting completed. Never retry
+          // citation, security, authorization, quota, or unknown-usage failures here.
+          if(attempt!==0||route.settings.provider!=='gemini'||!accountingCompleted||!(error instanceof Problem)||!['model_invalid_json','model_invalid_output'].includes(error.message))throw error
+          retrySettings={...route.settings,fallbackProviders:undefined}
+        }
+      }
+      requireAccess(output,'model_invalid_output',502)
+      const accepted=output
       const duration=Math.max(0,Date.now()-wallStarted)
       await db.tx(async(q)=>{
         await scope(q,uid,office)
         await q(
           "UPDATE nexus_mission_events SET status='completed',completed_at=$1,metadata=$2 WHERE id=$3 AND office=$4",
-          [timestamp(),JSON.stringify({iteration,citations:output.citations,provider:route!.settings.provider,model:route!.settings.model,profileId:profile?.id||null}),eventId,office],
+          [timestamp(),JSON.stringify({iteration,attempts,citations:accepted.citations,provider:route!.settings.provider,model:route!.settings.model,profileId:profile?.id||null}),eventId,office],
         )
         await q(
           "UPDATE nexus_telemetry SET status='completed',duration_ms=$1,metadata=$2 WHERE id=$3 AND office=$4",
-          [duration,JSON.stringify({iteration,provider:route!.settings.provider,model:route!.settings.model,profileId:profile?.id||null}),telemetryId,office],
+          [duration,JSON.stringify({iteration,attempts,provider:route!.settings.provider,model:route!.settings.model,profileId:profile?.id||null}),telemetryId,office],
         )
       })
-      return output
+      return accepted
     } catch(error) {
       if(route?.reservationId&&!accountingAttempted)await releaseModelBudget(db,office,route.reservationId,timestamp())
       const duration=Math.max(0,Date.now()-wallStarted)
@@ -165,7 +245,7 @@ export async function executeMission(
         await scope(q,uid,office)
         await q(
           "UPDATE nexus_mission_events SET status='failed',completed_at=$1,metadata=$2 WHERE id=$3 AND office=$4 AND status='started'",
-          [timestamp(),JSON.stringify({iteration,error:error instanceof Problem ? error.message : 'provider_execution_failed'}),eventId,office],
+          [timestamp(),JSON.stringify({iteration,attempts,error:error instanceof Problem ? error.message : 'provider_execution_failed'}),eventId,office],
         )
         await q(
           "UPDATE nexus_telemetry SET status='failed',duration_ms=$1,metadata=$2 WHERE id=$3 AND office=$4 AND status='started'",
@@ -202,11 +282,12 @@ export async function executeMission(
       `UPDATE nexus_missions SET status='awaiting_approval',updated_at=$1,payload=$2
        WHERE id=$3 AND office=$4 AND status='writing' RETURNING id`,
       [completedAt,box.seal('mission:'+missionId,JSON.stringify({
-        keyFindings:[final.answer],
+        keyFindings:[...(computed?[computed.answer]:[]),final.answer],
+        verification:computed?.verification||{status:'unverified'},
         citations:[...new Set([...research.citations,...analysis.citations,...critique.citations,...final.citations])],
         sourceReferences:matched.filter(source=>[...research.citations,...analysis.citations,...critique.citations,...final.citations].includes(source.id)).map(source=>({id:source.id,title:source.title})),
         evidenceTimestamp:completedAt,
-        uncertainty:critique.handoff?'The critic identified unresolved evidence gaps; manager review is required.':'The report passed the bounded critic review; manager approval is still required.',
+        uncertainty:critique.handoff?'The critic identified unresolved evidence gaps; manager review is required.':'The report passed bounded critic review, not independent factual verification; manager approval is still required.',
         limitations:['Only authorized workspace documents were searched.','No external web or market data was queried.'],
         approvalStatus:'pending',
       })),missionId,office],
@@ -258,17 +339,51 @@ export function intelligence(db: Store, box: Vault, settings: AIConfig = {provid
       await scope(q, uid, office)
       requireAccess(await membership(q, uid, office, u.strong) === 'manager', 'manager_required')
 
-      if (command.op === 'create') {
+      if (command.op === 'create' || command.op === 'createAutonomous') {
+        if(command.op==='create'){
+          await q("SELECT pg_advisory_xact_lock(hashtext($1))",['mission:'+office+':'+uid])
+          const duplicate=await q("SELECT id FROM nexus_missions WHERE office=$1 AND created_by=$2 AND lower(trim(objective))=lower(trim($3)) AND status IN ('queued','planning','researching','analyzing','evaluating','writing','awaiting_approval')",[office,uid,command.objective])
+          requireAccess(!duplicate.length,'duplicate_active_mission_open_existing',409)
+        }
         const queued=await queueMission(q,box,uid,office,now,command.objective)
+
+        if (command.op === 'createAutonomous') {
+        await approveMissionExecution(q, uid, office, queued.id, now, cookie)
+
+        await audit(
+          q, uid, 'intelligence.execution_granted',
+          true, office
+        )
+        }
+
         return {id:queued.id,status:queued.status}
       }
 
+      if(command.op==='retryQueued'){
+        const [m]=await q("SELECT id,objective,status FROM nexus_missions WHERE id=$1 AND office=$2",[command.id,office])
+        requireAccess(m?.status==='queued','mission_not_runnable',409)
+        await audit(q,uid,'intelligence.mission_retry_requested',true,office)
+        return {id:String(m.id),status:'queued',objective:String(m.objective)}
+      }
       if (command.op === 'cancel') {
         const result = await q(
           "UPDATE nexus_missions SET status='cancelled',updated_at=$2 WHERE id=$1 AND office=$3 AND status IN ('queued','planning','researching','analyzing','evaluating','awaiting_approval','writing') RETURNING id",
           [command.id, now, office],
         )
         requireAccess(result.length > 0, 'mission_not_cancellable')
+
+        await revokeMissionExecution(
+          q, uid, office, command.id, now
+        )
+
+        await cancelMissionTasks(
+          q, office, command.id, now
+        )
+
+        await audit(
+          q, uid, 'intelligence.execution_revoked',
+          true, office
+        )
         await q(
           'INSERT INTO nexus_mission_events(id,mission_id,office,agent,type,status,started_at,completed_at,metadata) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
           [randomUUID(), command.id, office, 'Manager', 'mission.cancelled', 'completed', now, now, '{}'],
@@ -287,6 +402,14 @@ export function intelligence(db: Store, box: Vault, settings: AIConfig = {provid
           [command.id, now, office],
         )
         requireAccess(result.length > 0, 'mission_not_approvable')
+
+        await revokeMissionExecution(
+          q, uid, office, command.id, now
+        )
+
+        await cancelMissionTasks(
+          q, office, command.id, now
+        )
         await q(
           'INSERT INTO nexus_mission_events(id,mission_id,office,agent,type,status,started_at,completed_at,metadata) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
           [randomUUID(), command.id, office, 'Manager', 'mission.approved', 'completed', now, now, '{}'],
@@ -365,11 +488,11 @@ export function intelligence(db: Store, box: Vault, settings: AIConfig = {provid
         })),
       }
     })
-    if(command.op==='create'){
+    if(command.op==='create'||command.op==='retryQueued'){
       if(settings.provider==='none')return {...result,reason:'provider_unconfigured'}
       const missionId=result.id
       requireAccess(typeof missionId==='string','mission_create_failed',500)
-      const execution=await executeMission(db,box,settings,request,cookie,uid,office,now,missionId,command.objective)
+      const execution=await executeMission(db,box,settings,request,cookie,uid,office,now,missionId,command.op==='create'?command.objective:String(result.objective))
       return {...result,...execution}
     }
     return result

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import { config } from '../backend/config.ts'
-import { authenticator,vault } from '../backend/security.ts'
+import { vault } from '../backend/security.ts'
 import { invite } from '../backend/accounts.ts'
 import { scope } from '../backend/db.ts'
 import { market,searchGoogleNews } from '../backend/market.ts'
@@ -19,7 +19,6 @@ class Client {
   cookie = ''
   uid = 0
   office = ''
-  secret = ''
   name = ''
   password = randomBytes(20).toString('hex')
   async request(path: string, data?: object, origin = opts.origin) {
@@ -53,13 +52,7 @@ class Client {
     return this
   }
   async mfa() {
-    const setup = await this.account({ op: 'setup' })
-    assert.equal(setup.status, 200)
-    this.secret = setup.body.secret
-    return this.account({ op: 'verify', code: this.otp() })
-  }
-  otp() {
-    return authenticator(this.name, this.secret).generate({ timestamp: now })
+    return this.account({op:'stepUp',password:this.password})
   }
   async read() {
     const r = await this.request('/api/hub')

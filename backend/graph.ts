@@ -45,18 +45,22 @@ export async function indexDocumentGraph(q: SQL, office: string, source: { id: s
   }
 }
 
-export async function graphRelatedSourceIds(q: SQL, office: string, query: string) {
-  if (!query.trim()) return []
-  // Join current source records so deleted documents cannot contribute stale hits.
-  // This is document-mention retrieval, not a claim of semantic relationship extraction.
-  const rows = await q(
-    `SELECT DISTINCT r.source_document AS id
-     FROM nexus_relationships r JOIN nexus_entities e ON e.id=r.source_id AND e.office=r.office
-     JOIN knowledge k ON k.id=r.source_document AND k.office=r.office
-     WHERE r.office=$1 AND r.kind='document_mentions' AND r.source_document IS NOT NULL
-       AND length(e.name)>1 AND position(lower(e.name) in lower($2))>0
-     ORDER BY id LIMIT 100`,
-    [office,query],
-  )
-  return rows.map((row) => String(row.id))
+/** Expand one shared documented concept hop, restricted to the caller's loaded sources. */
+export async function graphRelatedSourceIds(q: SQL, office: string, query: string, allowedIds?: string[]) {
+  if (!query.trim() || (allowedIds && !allowedIds.length)) return []
+  const rows = await q(`SELECT DISTINCT r.source_document AS id, lower(e.name) AS concept
+    FROM nexus_relationships r JOIN nexus_entities e ON e.id=r.source_id AND e.office=r.office
+    JOIN knowledge k ON k.id=r.source_document AND k.office=r.office
+    WHERE r.office=$1 AND r.kind='document_mentions' AND length(e.name)>1
+      AND ($2::text[] IS NULL OR r.source_document=ANY($2::text[]))
+    ORDER BY id,concept LIMIT 4000`, [office, allowedIds ?? null])
+  return expandDocumentMentions(rows.map(row=>({id:String(row.id),concept:String(row.concept)})),query)
+}
+
+export function expandDocumentMentions(rows: {id:string;concept:string}[], query:string) {
+  const normalized=query.toLowerCase()
+  const direct=new Set(rows.filter(r=>r.concept.length>1 && normalized.includes(r.concept.toLowerCase())).map(r=>r.id))
+  const concepts=new Set(rows.filter(r=>direct.has(r.id)).map(r=>r.concept.toLowerCase()))
+  const related=new Set(rows.filter(r=>concepts.has(r.concept.toLowerCase())&&!direct.has(r.id)).map(r=>r.id))
+  return [...direct].sort().concat([...related].sort()).slice(0,100)
 }

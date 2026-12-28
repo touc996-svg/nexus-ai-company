@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url'
 import mammoth from 'mammoth'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { Problem } from './db.ts'
@@ -64,7 +65,7 @@ export async function extractDocumentText(mime: string, bytes: Uint8Array): Prom
       throw new Problem(400, 'document_invalid')
     }
   } else if (mime === 'application/pdf') {
-    const loading = getDocument({ data: Uint8Array.from(bytes), stopAtErrors: true, useSystemFonts: false })
+    const loading = getDocument({ data: Uint8Array.from(bytes), stopAtErrors: true, useSystemFonts: false, standardFontDataUrl: fileURLToPath(new URL('../node_modules/pdfjs-dist/standard_fonts/',import.meta.url)) })
     let document: Awaited<typeof loading.promise> | undefined
     try {
       document = await loading.promise

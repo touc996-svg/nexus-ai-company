@@ -1,0 +1,16 @@
+# Template only. Review repository, revision, image, secrets and origin before applying.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nexus
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/touc996-svg/nexus-ai-company.git
+    targetRevision: REPLACE_WITH_REVIEWED_COMMIT
+    path: deploy/kubernetes
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nexus
+  syncPolicy: {}
